@@ -476,7 +476,8 @@ namespace osu.Game.Rulesets.Mania
                         Height = 200,
                     },
                 };
-                // TODO: health graph
+
+                yield return new HealthGraphPanel(scoreWithReplayData);
             }
 
             return new ExtendedRankingRulesetContent(

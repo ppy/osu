@@ -14,6 +14,7 @@ using osu.Game.Beatmaps.Legacy;
 using osu.Game.Graphics;
 using osu.Game.Localisation;
 using osu.Game.Localisation.Catch;
+using osu.Game.Online.Placeholders;
 using osu.Game.Rulesets.Catch.Beatmaps;
 using osu.Game.Rulesets.Catch.Difficulty;
 using osu.Game.Rulesets.Catch.Edit;
@@ -301,15 +302,24 @@ namespace osu.Game.Rulesets.Catch
 
         public override ExtendedRankingRulesetContent CreateStatisticsForResults(IScoreInfo score, IBeatmap playableBeatmap)
         {
+            IEnumerable<Drawable> rightColumn()
+            {
+                if (score is not IScoreWithReplayData scoreWithReplayData || scoreWithReplayData.HitEvents.Count == 0)
+                {
+                    yield return new MessagePlaceholder(ResultsScreenStrings.NoReplayDataPlaceholder);
+
+                    yield break;
+                }
+
+                yield return new HealthGraphPanel(scoreWithReplayData);
+            }
+
             return new ExtendedRankingRulesetContent(
                 LeftColumn: () =>
                 [
                     // TODO: performance breakdown
                 ],
-                RightColumn: () =>
-                [
-                    // TODO: health graph
-                ]);
+                RightColumn: rightColumn);
         }
 
         /// <seealso cref="CatchHitObject.ApplyDefaultsToSelf"/>

@@ -224,6 +224,13 @@ namespace osu.Game.Tests.Visual.RankingV2
                 HitEvents = TestSceneHitEventTimingDistributionGraph.CreateDistributedHitEvents(RNG.NextDouble(-30, 30), RNG.NextDouble(10, 50)),
             };
 
+            var graph = new List<HealthValue>();
+
+            for (int i = 0; i < 300; ++i)
+                graph.Add(new HealthValue(1000 * i, RNG.NextDouble()));
+
+            newScore.HealthGraph = graph;
+
             setUp?.Invoke(newScore);
 
             score.Value = newScore;
