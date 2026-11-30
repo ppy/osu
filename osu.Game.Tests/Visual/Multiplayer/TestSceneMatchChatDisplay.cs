@@ -5,6 +5,7 @@ using System;
 using System.Linq;
 using NUnit.Framework;
 using osu.Framework.Allocation;
+using osu.Framework.Extensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Testing;
@@ -12,6 +13,7 @@ using osu.Game.Graphics.Cursor;
 using osu.Game.Online.API;
 using osu.Game.Online.API.Requests.Responses;
 using osu.Game.Online.Chat;
+using osu.Game.Online.Multiplayer;
 using osu.Game.Online.Rooms;
 using osu.Game.Overlays;
 using osu.Game.Overlays.Chat;
@@ -121,7 +123,15 @@ namespace osu.Game.Tests.Visual.Multiplayer
             sendRegularMessages();
             checkScrolledToBottom();
 
-            const int messages_per_call = 10;
+            AddStep("start countdown", () =>
+            {
+                MultiplayerClient.StartCountdown(new TournamentCountdown
+                {
+                    TimeRemaining = TimeSpan.FromSeconds(10)
+                }).WaitSafely();
+            });
+
+            const int messages_per_call = 3;
             AddRepeatStep("add many messages", () =>
             {
                 for (int i = 0; i < messages_per_call; i++)
@@ -133,7 +143,9 @@ namespace osu.Game.Tests.Visual.Multiplayer
                         Timestamp = DateTimeOffset.Now
                     });
                 }
-            }, Channel.MAX_HISTORY / messages_per_call + 5);
+            }, 40);
+
+            AddUntilStep("countdown info messages arrived", () => testChannel.Messages.OfType<InfoMessage>().Count(), () => Is.GreaterThanOrEqualTo(5));
 
             AddAssert("Ensure no adjacent day separators", () =>
             {
