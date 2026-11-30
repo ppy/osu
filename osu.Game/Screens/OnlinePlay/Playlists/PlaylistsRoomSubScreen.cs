@@ -163,7 +163,7 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
         }
 
         [BackgroundDependencyLoader]
-        private void load()
+        private void load(OverlayColourProvider colourProvider)
         {
             if (idleTracker != null)
                 isIdle.BindTo(idleTracker.IsIdle);
@@ -222,7 +222,7 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
                                                     new Box
                                                     {
                                                         RelativeSizeAxes = Axes.Both,
-                                                        Colour = Color4Extensions.FromHex(@"3e3a44") // Temporary.
+                                                        Colour = colourProvider.Background4,
                                                     },
                                                     new GridContainer
                                                     {

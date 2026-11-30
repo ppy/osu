@@ -6,10 +6,16 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq;
 using osu.Framework.Allocation;
+using osu.Framework.Graphics;
+using osu.Framework.Graphics.Containers;
+using osu.Framework.Graphics.Shapes;
 using osu.Framework.Threading;
+using osu.Game.Graphics;
 using osu.Game.Online.Chat;
 using osu.Game.Online.Multiplayer;
 using osu.Game.Online.Rooms;
+using osu.Game.Overlays;
+using Container = osu.Framework.Graphics.Containers.Container;
 
 namespace osu.Game.Screens.OnlinePlay.Match.Components
 {
@@ -21,9 +27,17 @@ namespace osu.Game.Screens.OnlinePlay.Match.Components
         [Resolved]
         private MultiplayerClient? multiplayerClient { get; set; }
 
+        [Resolved]
+        private OverlayColourProvider? colourProvider { get; set; }
+
+        [Resolved]
+        private OsuColour colours { get; set; } = null!;
+
         private readonly Room room;
         private readonly bool leaveChannelOnDispose;
 
+        private Box countdownBackground = null!;
+        private TextFlowContainer countdownText = null!;
         private TournamentCountdown? countdown;
         private double countdownChangeTime;
         private ScheduledDelegate? countdownUpdateDelegate;
@@ -33,6 +47,42 @@ namespace osu.Game.Screens.OnlinePlay.Match.Components
         {
             this.room = room;
             this.leaveChannelOnDispose = leaveChannelOnDispose;
+        }
+
+        [BackgroundDependencyLoader]
+        private void load()
+        {
+            AddInternal(new Container
+            {
+                RelativeSizeAxes = Axes.X,
+                AutoSizeAxes = Axes.Y,
+                Depth = float.MinValue,
+                Padding = new MarginPadding(3),
+                Child = new Container
+                {
+                    RelativeSizeAxes = Axes.X,
+                    AutoSizeAxes = Axes.Y,
+                    AutoSizeEasing = Easing.Out,
+                    AutoSizeDuration = 300,
+                    Masking = true,
+                    CornerRadius = 7,
+                    Children = new Drawable[]
+                    {
+                        countdownBackground = new Box
+                        {
+                            RelativeSizeAxes = Axes.Both,
+                            Colour = colourProvider?.Background3 ?? colours.Gray4,
+                        },
+                        countdownText = new TextFlowContainer(t => t.Font = OsuFont.Style.Caption1.With(weight: FontWeight.SemiBold))
+                        {
+                            RelativeSizeAxes = Axes.X,
+                            AutoSizeAxes = Axes.Y,
+                            BypassAutoSizeAxes = Axes.Y,
+                            Padding = new MarginPadding(8),
+                        },
+                    }
+                }
+            });
         }
 
         protected override void LoadComplete()
@@ -63,9 +113,9 @@ namespace osu.Game.Screens.OnlinePlay.Match.Components
 
         private void onRoomUpdated() => Scheduler.AddOnce(() =>
         {
-            Debug.Assert(multiplayerClient?.Room != null);
+            Debug.Assert(multiplayerClient != null);
 
-            var newCountdown = multiplayerClient.Room.ActiveCountdowns.OfType<TournamentCountdown>().SingleOrDefault();
+            var newCountdown = multiplayerClient.Room?.ActiveCountdowns.OfType<TournamentCountdown>().SingleOrDefault();
 
             if (newCountdown != countdown)
             {
@@ -73,7 +123,7 @@ namespace osu.Game.Screens.OnlinePlay.Match.Components
                 countdownChangeTime = Time.Current;
             }
 
-            scheduleNextCountdownUpdate();
+            onCountdownTick();
         });
 
         private TimeSpan countdownTimeRemaining
@@ -114,22 +164,40 @@ namespace osu.Game.Screens.OnlinePlay.Match.Components
                 countdownUpdateDelegate?.Cancel();
                 countdownUpdateDelegate = null;
             }
+        }
 
-            void onCountdownTick()
+        private void onCountdownTick()
+        {
+            if (countdown == null)
             {
-                if (Channel.Value == null)
-                    return;
+                countdownText.BypassAutoSizeAxes = Axes.Y;
+                return;
+            }
 
-                int secondsRemaining = (int)countdownTimeRemaining.TotalSeconds;
+            countdownText.BypassAutoSizeAxes = Axes.None;
 
-                if (secondsRemaining > 0 && (secondsRemaining % 60 == 0 || secondsRemaining == 30 || secondsRemaining == 10 || secondsRemaining <= 5))
-                    Channel.Value.AddNewMessages(new InfoMessage($@"{countdown.Reason ?? "Countdown"} ends in {secondsRemaining} seconds."));
+            int secondsRemaining = (int)countdownTimeRemaining.TotalSeconds;
 
-                if (secondsRemaining == 0)
-                    Channel.Value.AddNewMessages(new InfoMessage($@"{countdown.Reason ?? "Countdown"} has ended."));
+            if (secondsRemaining > 0)
+            {
+                countdownText.Text = $@"{countdown.Reason ?? "Countdown"} ends in {secondsRemaining} seconds.";
 
-                if (secondsRemaining > 0)
-                    scheduleNextCountdownUpdate();
+                if (secondsRemaining > 30)
+                    countdownText.Colour = colourProvider?.Content1 ?? Colour4.White;
+                else if (secondsRemaining > 5)
+                    countdownText.Colour = colours.Orange1;
+                else
+                    countdownText.Colour = colours.Red0;
+
+                if (secondsRemaining % 60 == 0 || secondsRemaining == 30 || secondsRemaining == 10 || secondsRemaining <= 5)
+                    countdownBackground.FlashColour(colourProvider?.Background1 ?? colours.Gray7, 1000, Easing.OutSine);
+
+                scheduleNextCountdownUpdate();
+            }
+            else
+            {
+                countdownText.Text = $@"{countdown.Reason ?? "Countdown"} has ended.";
+                countdownUpdateDelegate = Scheduler.AddDelayed(() => countdownText.BypassAutoSizeAxes = Axes.Y, 5000);
             }
         }
 

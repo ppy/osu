@@ -127,7 +127,7 @@ namespace osu.Game.Tests.Visual.Multiplayer
             {
                 MultiplayerClient.StartCountdown(new TournamentCountdown
                 {
-                    TimeRemaining = TimeSpan.FromSeconds(10)
+                    TimeRemaining = TimeSpan.FromSeconds(60)
                 }).WaitSafely();
             });
 
@@ -145,8 +145,6 @@ namespace osu.Game.Tests.Visual.Multiplayer
                 }
             }, 40);
 
-            AddUntilStep("countdown info messages arrived", () => testChannel.Messages.OfType<InfoMessage>().Count(), () => Is.GreaterThanOrEqualTo(5));
-
             AddAssert("Ensure no adjacent day separators", () =>
             {
                 var indices = chatDisplay.FillFlow.OfType<DaySeparator>().Select(ds => chatDisplay.FillFlow.IndexOf(ds));
@@ -161,6 +159,15 @@ namespace osu.Game.Tests.Visual.Multiplayer
             });
 
             checkScrolledToBottom();
+
+            AddStep("countdown with custom message", () =>
+            {
+                MultiplayerClient.StartCountdown(new TournamentCountdown
+                {
+                    TimeRemaining = TimeSpan.FromSeconds(10),
+                    Reason = "Pick phase"
+                }).WaitSafely();
+            });
         }
 
         private void sendRegularMessages()
