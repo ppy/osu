@@ -116,15 +116,19 @@ namespace osu.Game.Beatmaps.Drawables
             {
             }
 
-            protected override ArchiveDownloadRequest<IBeatmapSetInfo> CreateDownloadRequest(IBeatmapSetInfo set)
-                => new BundledBeatmapDownloadRequest(set, PreferNoVideo.Value);
+            public override void Download(IBeatmapSetInfo model, bool isAutomaticDownload = false)
+            {
+                // Bundled beatmap downloads bypass safeties and always include video.
+                // They also use a custom endpoint which does not require login or authentication.
+                base.Download(new BundledBeatmapDownloadRequest(model), null);
+            }
 
             public class BundledBeatmapDownloadRequest : DownloadBeatmapSetRequest
             {
                 protected override string Uri => $"https://assets.ppy.sh/client-resources/bundled/{Model.OnlineID}.osz";
 
-                public BundledBeatmapDownloadRequest(IBeatmapSetInfo beatmapSetInfo, bool minimiseDownloadSize)
-                    : base(beatmapSetInfo, minimiseDownloadSize)
+                public BundledBeatmapDownloadRequest(IBeatmapSetInfo beatmapSetInfo)
+                    : base(beatmapSetInfo, false)
                 {
                 }
             }

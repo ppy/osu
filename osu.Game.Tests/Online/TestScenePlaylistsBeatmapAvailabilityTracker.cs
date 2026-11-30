@@ -278,8 +278,10 @@ namespace osu.Game.Tests.Online
             {
             }
 
-            protected override ArchiveDownloadRequest<IBeatmapSetInfo> CreateDownloadRequest(IBeatmapSetInfo set)
-                => new TestDownloadRequest(set);
+            public override void Download(IBeatmapSetInfo model, bool isAutomaticDownload = false)
+            {
+                base.Download(new TestDownloadRequest(model), null);
+            }
         }
 
         internal class TestDownloadRequest : ArchiveDownloadRequest<IBeatmapSetInfo>

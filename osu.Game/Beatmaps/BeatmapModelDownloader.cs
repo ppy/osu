@@ -17,9 +17,6 @@ namespace osu.Game.Beatmaps
 
         public readonly Bindable<bool> PreferNoVideo = new Bindable<bool>();
 
-        protected override ArchiveDownloadRequest<IBeatmapSetInfo> CreateDownloadRequest(IBeatmapSetInfo set) =>
-            new DownloadBeatmapSetRequest(set, PreferNoVideo.Value);
-
         public override ArchiveDownloadRequest<IBeatmapSetInfo>? GetExistingDownload(IBeatmapSetInfo model)
             => CurrentDownloads.Find(r => r.Model.OnlineID == model.OnlineID);
 
@@ -29,7 +26,7 @@ namespace osu.Game.Beatmaps
             beatmapManager = beatmapImporter;
         }
 
-        public void Download(IBeatmapSetInfo model, bool isAutomaticDownload = false)
+        public virtual void Download(IBeatmapSetInfo model, bool isAutomaticDownload = false)
         {
             if (PresentDialog != null)
             {
@@ -57,9 +54,9 @@ namespace osu.Game.Beatmaps
                 }
             }
 
-            base.Download(model, null);
+            base.Download(new DownloadBeatmapSetRequest(model, PreferNoVideo.Value), null);
         }
 
-        public void DownloadAsUpdate(BeatmapSetInfo originalModel) => Download(originalModel, originalModel);
+        public void DownloadAsUpdate(BeatmapSetInfo originalModel) => Download(new DownloadBeatmapSetRequest(originalModel, PreferNoVideo.Value), originalModel);
     }
 }

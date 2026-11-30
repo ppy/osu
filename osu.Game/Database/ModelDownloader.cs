@@ -39,18 +39,9 @@ namespace osu.Game.Database
             this.api = api;
         }
 
-        /// <summary>
-        /// Creates the download request for this <typeparamref name="T"/>.
-        /// </summary>
-        /// <param name="model">The <typeparamref name="T"/> to be downloaded.</param>
-        /// <returns>The request object.</returns>
-        protected abstract ArchiveDownloadRequest<T> CreateDownloadRequest(T model);
-
-        protected bool Download(T model, TModel? originalModel)
+        protected bool Download(ArchiveDownloadRequest<T> request, TModel? originalModel)
         {
-            if (!canDownload(model)) return false;
-
-            var request = CreateDownloadRequest(model);
+            if (!canDownload(request.Model)) return false;
 
             DownloadNotification notification = new DownloadNotification
             {
