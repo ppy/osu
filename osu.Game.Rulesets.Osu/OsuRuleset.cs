@@ -427,7 +427,7 @@ namespace osu.Game.Rulesets.Osu
                     Padding = new MarginPadding { Left = 5, }
                 };
 
-                // TODO: health graph
+                yield return new HealthGraphPanel(scoreWithReplayData);
             }
 
             return new ExtendedRankingRulesetContent(

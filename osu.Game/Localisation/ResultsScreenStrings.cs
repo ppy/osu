@@ -104,6 +104,11 @@ Unstable Rate: {2:0.00}", earlyAverage, lateAverage, unstableRate);
         /// </summary>
         public static LocalisableString TimingDistributionGraphPanelHeader => new TranslatableString(getKey(@"timing_distribution_graph_panel_header"), @"Timing Distribution");
 
+        /// <summary>
+        /// "Health"
+        /// </summary>
+        public static LocalisableString HealthGraphPanelHeader => new TranslatableString(getKey(@"health_graph_panel_header"), @"Health");
+
         private static string getKey(string key) => $@"{prefix}:{key}";
     }
 }
