@@ -29,6 +29,7 @@ namespace osu.Game.Online.API.Requests.Responses
         {
             Loss,
             Win,
+            Draw,
         }
     }
 }
