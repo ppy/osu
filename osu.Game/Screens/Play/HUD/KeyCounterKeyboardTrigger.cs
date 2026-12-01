@@ -10,6 +10,8 @@ namespace osu.Game.Screens.Play.HUD
     {
         public Key Key { get; }
 
+        public bool HandleRepeats { get; init; } = true;
+
         public KeyCounterKeyboardTrigger(Key key)
             : base(key.ToString())
         {
@@ -18,7 +20,7 @@ namespace osu.Game.Screens.Play.HUD
 
         protected override bool OnKeyDown(KeyDownEvent e)
         {
-            if (e.Key == Key)
+            if (e.Key == Key && (!e.Repeat || HandleRepeats))
             {
                 Activate();
             }
