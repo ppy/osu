@@ -22,7 +22,7 @@ namespace osu.Game.Screens.Play
         private UprightAspectMaintainingContainer uprightContainer = null!;
 
         // These values were taken from Figma
-        public const float LINE_HEIGHT = 4.5f;
+        public const float LINE_HEIGHT = 6f;
         public const float LABEL_FONT_SIZE = 15;
         private const float count_font_size = 21;
 

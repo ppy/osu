@@ -32,8 +32,6 @@ namespace osu.Game.Screens.Play.HUD
 
         public BindableColour4 AccentColour { get; } = new BindableColour4(Colour4.White);
 
-        private const float fade_height = 100f;
-
         private readonly DrawablePool<FlowBar> barPool = new DrawablePool<FlowBar>(5);
 
         private Container flow = null!;
@@ -81,7 +79,7 @@ namespace osu.Game.Screens.Play.HUD
                         new Box
                         {
                             RelativeSizeAxes = Axes.X,
-                            Height = fade_height,
+                            Height = 60,
                             Blending = new BlendingParameters
                             {
                                 Source = BlendingType.Zero,
@@ -235,6 +233,8 @@ namespace osu.Game.Screens.Play.HUD
                 ClearTransforms(targetMember: nameof(Height));
 
                 this.MoveToY(-1, duration)
+                    // Matches fade of ArgonKeyCounter
+                    .FadeTo(0.5f, 250, Easing.OutQuart)
                     .Expire();
             }
         }
