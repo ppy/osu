@@ -110,7 +110,7 @@ namespace osu.Game.Overlays.BeatmapSet.Buttons
                     return;
                 }
 
-                downloader.Download(beatmapSet);
+                downloader.Download(beatmapSet, noVideoOverride: noVideo);
             };
 
             localUser.BindTo(api.LocalUser);

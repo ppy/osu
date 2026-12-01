@@ -26,7 +26,7 @@ namespace osu.Game.Beatmaps
             beatmapManager = beatmapImporter;
         }
 
-        public virtual void Download(IBeatmapSetInfo model, bool isAutomaticDownload = false)
+        public virtual void Download(IBeatmapSetInfo model, bool isAutomaticDownload = false, bool? noVideoOverride = null)
         {
             if (PresentDialog != null)
             {
@@ -46,7 +46,7 @@ namespace osu.Game.Beatmaps
                     {
                         PresentDialog(new UpdateLocalConfirmationDialog(() =>
                         {
-                            DownloadAsUpdate(localModel);
+                            Download(new DownloadBeatmapSetRequest(localModel, noVideoOverride ?? PreferNoVideo.Value), localModel);
                         }));
                     }
 
@@ -54,7 +54,7 @@ namespace osu.Game.Beatmaps
                 }
             }
 
-            base.Download(new DownloadBeatmapSetRequest(model, PreferNoVideo.Value), null);
+            base.Download(new DownloadBeatmapSetRequest(model, noVideoOverride ?? PreferNoVideo.Value), null);
         }
 
         public void DownloadAsUpdate(BeatmapSetInfo originalModel) => Download(new DownloadBeatmapSetRequest(originalModel, PreferNoVideo.Value), originalModel);

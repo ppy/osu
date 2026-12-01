@@ -278,7 +278,7 @@ namespace osu.Game.Tests.Online
             {
             }
 
-            public override void Download(IBeatmapSetInfo model, bool isAutomaticDownload = false)
+            public override void Download(IBeatmapSetInfo model, bool isAutomaticDownload = false, bool? noVideoOverride = null)
             {
                 base.Download(new TestDownloadRequest(model), null);
             }

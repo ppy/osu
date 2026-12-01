@@ -116,7 +116,7 @@ namespace osu.Game.Beatmaps.Drawables
             {
             }
 
-            public override void Download(IBeatmapSetInfo model, bool isAutomaticDownload = false)
+            public override void Download(IBeatmapSetInfo model, bool isAutomaticDownload = false, bool? noVideoOverride = null)
             {
                 // Bundled beatmap downloads bypass safeties and always include video.
                 // They also use a custom endpoint which does not require login or authentication.
