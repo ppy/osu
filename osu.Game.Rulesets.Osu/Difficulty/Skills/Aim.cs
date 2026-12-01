@@ -59,7 +59,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
             const double skill_multiplier_snap = 78.6;
             const double skill_multiplier_agility = 33;
             const double skill_multiplier_flow = 250.5;
-            const double skill_multiplier_spinner = 22.0;
+            const double skill_multiplier_spinner = 30.0;
 
             if (current.BaseObject is Spinner)
                 return SpinnerEvaluator.EvaluateDifficultyOf(current) * skill_multiplier_spinner;
