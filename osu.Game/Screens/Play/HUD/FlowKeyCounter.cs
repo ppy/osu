@@ -38,7 +38,7 @@ namespace osu.Game.Screens.Play.HUD
 
         private Container flow = null!;
         private OsuSpriteText triggerName = null!;
-        private BufferedContainer mainContent = null!;
+        private CompositeDrawable mainContent = null!;
 
         private FlowBar? activeBar;
 
@@ -62,7 +62,7 @@ namespace osu.Game.Screens.Play.HUD
         private void load()
         {
             RelativeSizeAxes = Axes.Y;
-            Width = 50f;
+            Width = ArgonKeyCounter.WIDTH;
 
             Children = new Drawable[]
             {
@@ -82,14 +82,10 @@ namespace osu.Game.Screens.Play.HUD
                         {
                             RelativeSizeAxes = Axes.X,
                             Height = fade_height,
-                            Anchor = Anchor.TopLeft,
-                            Origin = Anchor.TopLeft,
                             Blending = new BlendingParameters
                             {
-                                RGBEquation = BlendingEquation.Add,
                                 Source = BlendingType.Zero,
                                 Destination = BlendingType.One,
-                                AlphaEquation = BlendingEquation.Add,
                                 SourceAlpha = BlendingType.Zero,
                                 DestinationAlpha = BlendingType.OneMinusSrcAlpha
                             },
@@ -106,7 +102,7 @@ namespace osu.Game.Screens.Play.HUD
                     Origin = Anchor.BottomCentre,
                     Text = Trigger.Name,
                     Alpha = 0,
-                    Font = OsuFont.Torus.With(size: 14, weight: FontWeight.Bold),
+                    Font = OsuFont.Torus.With(size: ArgonKeyCounter.LABEL_FONT_SIZE, weight: FontWeight.Bold),
                 }
             };
         }
@@ -211,7 +207,7 @@ namespace osu.Game.Screens.Play.HUD
                 Anchor = Anchor.BottomCentre;
                 Origin = Anchor.BottomCentre;
 
-                CornerRadius = 5;
+                CornerRadius = ArgonKeyCounter.LINE_HEIGHT / 2;
                 Masking = true;
 
                 InternalChild = new Box
