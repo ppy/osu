@@ -6,20 +6,21 @@ using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Game.Configuration;
 using osu.Game.Localisation.SkinComponents;
+using osu.Game.Overlays.Settings;
 using osuTK;
 
 namespace osu.Game.Screens.Play.HUD
 {
     public partial class FlowKeyCounterDisplay : KeyCounterDisplay
     {
-        [SettingSource(typeof(FlowKeyCounterDisplayStrings), nameof(FlowKeyCounterDisplayStrings.ShowKeyName))]
+        [SettingSource(typeof(SkinnableComponentStrings), nameof(SkinnableComponentStrings.ShowLabels))]
         public BindableBool ShowTriggerName { get; } = new BindableBool(true);
 
-        [SettingSource(typeof(FlowKeyCounterDisplayStrings), nameof(FlowKeyCounterDisplayStrings.FlowDuration))]
+        [SettingSource(typeof(SkinnableComponentStrings), nameof(SkinnableComponentStrings.VisibleRange), SettingControlType = typeof(SettingsTimeSlider<double>))]
         public BindableDouble FlowDuration { get; } = new BindableDouble(500)
         {
             MinValue = 250,
-            MaxValue = 2000,
+            MaxValue = 4000,
             Precision = 1,
         };
 

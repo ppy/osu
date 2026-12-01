@@ -40,6 +40,16 @@ namespace osu.Game.Localisation.SkinComponents
         public static LocalisableString ShowLabel => new TranslatableString(getKey(@"show_label"), @"Show label");
 
         /// <summary>
+        /// "Show labels"
+        /// </summary>
+        public static LocalisableString ShowLabels => new TranslatableString(getKey(@"show_labels"), @"Show labels");
+
+        /// <summary>
+        /// "Visible range"
+        /// </summary>
+        public static LocalisableString VisibleRange => new TranslatableString(getKey(@"visible_range"), @"Visible range");
+
+        /// <summary>
         /// "Colour"
         /// </summary>
         public static LocalisableString Colour => new TranslatableString(getKey(@"colour"), @"Colour");
