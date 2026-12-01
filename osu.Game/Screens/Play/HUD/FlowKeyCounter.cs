@@ -117,6 +117,7 @@ namespace osu.Game.Screens.Play.HUD
             AccentColour.BindValueChanged(col =>
             {
                 mainContent.BackgroundColour = col.NewValue.MultiplyAlpha(0);
+                mainContent.Colour = col.NewValue;
             }, true);
 
             ShowTriggerName.BindValueChanged(s =>
@@ -138,30 +139,21 @@ namespace osu.Game.Screens.Play.HUD
         {
             base.Activate(forwardPlayback);
 
-            activeBar = barPool.Get(bar =>
-            {
-                bar.Reset();
-                bar.Colour = AccentColour.Value;
-            });
+            flow.Add(activeBar = barPool.Get(bar => bar.Colour = AccentColour.Value));
 
-            flow.Add(activeBar);
             activeBar.Begin(FlowDuration.Value);
 
-            triggerName
-                .FadeColour(Colour4.White, 10, Easing.OutQuint);
+            triggerName.FadeColour(Colour4.White, 10, Easing.OutQuint);
         }
 
         protected override void Deactivate(bool forwardPlayback = true)
         {
             base.Deactivate(forwardPlayback);
 
-            var bar = activeBar;
+            activeBar?.Release(FlowDuration.Value);
             activeBar = null;
 
-            bar?.Release(FlowDuration.Value);
-
-            triggerName
-                .FadeColour(colours.Blue0, 200, Easing.OutQuart);
+            triggerName.FadeColour(colours.Blue0, 200, Easing.OutQuart);
         }
 
         private partial class FlowBar : PoolableDrawable
@@ -183,17 +175,14 @@ namespace osu.Game.Screens.Play.HUD
                 };
             }
 
-            public void Reset()
+            public void Begin(double duration)
             {
                 ClearTransforms(true);
 
                 Position = Vector2.Zero;
                 Height = 0;
                 Alpha = 1;
-            }
 
-            public void Begin(double duration)
-            {
                 this.ResizeHeightTo(1, duration);
             }
 
@@ -203,7 +192,7 @@ namespace osu.Game.Screens.Play.HUD
 
                 this.MoveToY(-1, duration)
                     // Matches fade of ArgonKeyCounter
-                    .FadeTo(0.5f, 250, Easing.OutQuart)
+                    .FadeTo(0.8f, 250, Easing.OutQuart)
                     .Expire();
             }
         }
