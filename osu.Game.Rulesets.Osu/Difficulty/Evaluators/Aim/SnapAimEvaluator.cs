@@ -164,11 +164,12 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
             if (current.Angle == null ||
                 previous.Angle == null ||
                 previous.BaseObject is Spinner ||
-                previous.Previous()?.BaseObject is Spinner)
+                previous.Previous(0)?.BaseObject is Spinner ||
+                (Math.Max(current.AdjustedDeltaTime, previous.AdjustedDeltaTime) > 1.1 * Math.Min(current.AdjustedDeltaTime, previous.AdjustedDeltaTime) && previous.BaseObject is not Slider))
                 return 1;
 
             const double note_limit = 6;
-            const double maximum_repetition_nerf = 0.18;
+            const double maximum_repetition_nerf = 0.19;
             const double maximum_vector_influence = 0.5;
 
             double constantAngleCount = 0;
@@ -181,7 +182,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
                     break;
 
                 // Only consider vectors in the same jump section, stopping to change rhythm ruins momentum
-                if (Math.Max(current.AdjustedDeltaTime, prevObj.AdjustedDeltaTime) > 1.1 * Math.Min(current.AdjustedDeltaTime, prevObj.AdjustedDeltaTime))
+                if (Math.Max(current.AdjustedDeltaTime, prevObj.AdjustedDeltaTime) > 1.1 * Math.Min(current.AdjustedDeltaTime, prevObj.AdjustedDeltaTime) && prevObj.BaseObject is not Slider)
                     break;
 
                 if (prevObj.NormalisedVectorAngle == null || current.NormalisedVectorAngle == null)
@@ -205,7 +206,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
 
             double baseNerf = 1 - maximum_repetition_nerf * DiffUtils.ReverseLerp(lastAngle, double.DegreesToRadians(180), double.DegreesToRadians(0)) * angleDifferenceAdjusted;
 
-            return DiffUtils.Pow(baseNerf + (1 - baseNerf) * vectorRepetition * maximum_vector_influence * stackFactor, 2);
+            return DiffUtils.Pow(baseNerf + (1 - baseNerf) * vectorRepetition * maximum_vector_influence * stackFactor, 2.5);
         }
 
         private static double highBpmBonus(double ms) => 1 / (1 - DiffUtils.Pow(0.03, DiffUtils.Pow(ms / 1000, 0.65)));
