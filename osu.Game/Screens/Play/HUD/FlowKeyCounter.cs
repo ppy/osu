@@ -36,7 +36,7 @@ namespace osu.Game.Screens.Play.HUD
 
         private Container flow = null!;
         private OsuSpriteText triggerName = null!;
-        private CompositeDrawable mainContent = null!;
+        private BufferedContainer mainContent = null!;
 
         private FlowBar? activeBar;
 
@@ -121,6 +121,11 @@ namespace osu.Game.Screens.Play.HUD
         protected override void LoadComplete()
         {
             base.LoadComplete();
+
+            AccentColour.BindValueChanged(col =>
+            {
+                mainContent.BackgroundColour = col.NewValue.MultiplyAlpha(0);
+            }, true);
 
             ShowTriggerName.BindValueChanged(s =>
             {
