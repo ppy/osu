@@ -30,7 +30,7 @@ namespace osu.Game.Beatmaps
         {
             if (PresentDialog != null)
             {
-                BeatmapSetInfo? localModel = model as BeatmapSetInfo ?? beatmapManager?.QueryBeatmapSet(s => s.OnlineID == model.OnlineID)?.Value.Detach();
+                BeatmapSetInfo? localModel = model as BeatmapSetInfo ?? beatmapManager?.QueryBeatmapSet(s => s.OnlineID == model.OnlineID)?.PerformRead(s => s.Detach());
 
                 if (localModel?.Status == BeatmapOnlineStatus.LocallyModified)
                 {
