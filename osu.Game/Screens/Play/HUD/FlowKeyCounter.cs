@@ -11,6 +11,7 @@ using osu.Framework.Graphics.Pooling;
 using osu.Framework.Graphics.Shapes;
 using osu.Framework.Timing;
 using osu.Game.Graphics;
+using osu.Game.Graphics.Containers;
 using osu.Game.Graphics.Sprites;
 using osuTK;
 using osuTK.Graphics;
@@ -34,7 +35,7 @@ namespace osu.Game.Screens.Play.HUD
         private readonly DrawablePool<FlowBar> barPool = new DrawablePool<FlowBar>(5);
 
         private Container flow = null!;
-        private OsuSpriteText triggerName = null!;
+        private OsuSpriteText keyNameText = null!;
         private BufferedContainer mainContent = null!;
 
         private FlowBar? activeBar;
@@ -90,15 +91,30 @@ namespace osu.Game.Screens.Play.HUD
                         },
                     },
                 },
-                triggerName = new OsuSpriteText
+                new Container
                 {
+                    AutoSizeAxes = Axes.Both,
                     Anchor = Anchor.BottomCentre,
                     Origin = Anchor.BottomCentre,
-                    Colour = colours.Blue0,
-                    Text = Trigger.Name,
-                    Alpha = 0,
-                    Font = OsuFont.Torus.With(size: ArgonKeyCounter.LABEL_FONT_SIZE, weight: FontWeight.Bold),
-                }
+                    Children = new Drawable[]
+                    {
+                        new UprightAspectMaintainingContainer
+                        {
+                            AutoSizeAxes = Axes.Both,
+                            Anchor = Anchor.Centre,
+                            Origin = Anchor.Centre,
+                            Child = keyNameText = new OsuSpriteText
+                            {
+                                Alpha = 0,
+                                Anchor = Anchor.Centre,
+                                Origin = Anchor.Centre,
+                                Colour = colours.Blue0,
+                                Text = Trigger.Name,
+                                Font = OsuFont.Torus.With(size: ArgonKeyCounter.LABEL_FONT_SIZE, weight: FontWeight.Bold),
+                            }
+                        }
+                    }
+                },
             };
         }
 
@@ -124,12 +140,12 @@ namespace osu.Game.Screens.Play.HUD
             {
                 if (s.NewValue)
                 {
-                    triggerName.FadeIn(200, Easing.OutQuint);
+                    keyNameText.FadeIn(200, Easing.OutQuint);
                     mainContent.TransformTo(nameof(Padding), new MarginPadding { Bottom = 14 }, 200, Easing.OutQuint);
                 }
                 else
                 {
-                    triggerName.FadeOut(200, Easing.OutQuint);
+                    keyNameText.FadeOut(200, Easing.OutQuint);
                     mainContent.TransformTo(nameof(Padding), new MarginPadding { Bottom = 0 }, 200, Easing.OutQuint);
                 }
             }, true);
@@ -143,7 +159,7 @@ namespace osu.Game.Screens.Play.HUD
 
             activeBar.Begin(FlowDuration.Value);
 
-            triggerName.FadeColour(Colour4.White, 10, Easing.OutQuint);
+            keyNameText.FadeColour(Colour4.White, 10, Easing.OutQuint);
         }
 
         protected override void Deactivate(bool forwardPlayback = true)
@@ -153,7 +169,7 @@ namespace osu.Game.Screens.Play.HUD
             activeBar?.Release(FlowDuration.Value);
             activeBar = null;
 
-            triggerName.FadeColour(colours.Blue0, 200, Easing.OutQuart);
+            keyNameText.FadeColour(colours.Blue0, 200, Easing.OutQuart);
         }
 
         private partial class FlowBar : PoolableDrawable
