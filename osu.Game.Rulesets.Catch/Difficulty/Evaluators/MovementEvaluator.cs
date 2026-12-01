@@ -28,8 +28,6 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
             double distanceAddition = (DiffUtils.Pow(Math.Abs(catchCurrent.DistanceMoved), 1.3) / 510);
             double sqrtStrain = Math.Sqrt(weightedStrainTime);
 
-            double edgeDashBonus = 0;
-
             // Direction change bonus.
             if (Math.Abs(catchCurrent.DistanceMoved) > 0.1)
             {
@@ -112,19 +110,16 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
             distanceAddition *= DiffUtils.Pow(0.7, linearSpacingCount);
 
             // Bonus for edge dashes.
-            if (catchCurrent.LastObject.DistanceToHyperDash <= 30.0f)
+            if (catchCurrent.LastObject.DistanceToHyperDash <= 30.0f && !catchCurrent.LastObject.HyperDash)
             {
-                if (!catchCurrent.LastObject.HyperDash)
-                {
-                    // Precision value (time window to hit the note) is lower for higher CS and for fixed distance to the hyperdash.
-                    edgeDashBonus += 2.9 + 0.1 * DiffUtils.Pow(circleSize, 0.8);
-                    if (current.Index >= 2 && catchLast.LastObject.HyperDash) // Edge dashes are harder when they appear right after a hyperdash.
-                        edgeDashBonus *= 1.3;
-                    if (catchLast != null && catchCurrent.MovementDirection == catchLast.MovementDirection)
-                        edgeDashBonus *= 0.75;
-                }
+                // Precision value (time window to hit the note) is lower for higher CS assuming the distance to the hyperdash is fixed.
+                double edgeDashMultiplier = 2.9 + 0.1 * DiffUtils.Pow(circleSize, 0.8);
+                if (current.Index >= 2 && catchLast.LastObject.HyperDash) // Edge dashes are harder when they appear right after a hyperdash.
+                    edgeDashMultiplier *= 1.3;
+                if (catchLast != null && catchCurrent.MovementDirection == catchLast.MovementDirection)
+                    edgeDashMultiplier *= 0.75;
 
-                distanceAddition *= 1.0 + edgeDashBonus * (30 - catchCurrent.LastObject.DistanceToHyperDash) / 30;
+                distanceAddition *= 1.0 + edgeDashMultiplier * (30 - catchCurrent.LastObject.DistanceToHyperDash) / 30;
             }
 
             // There is an edge case where horizontal back and forth sliders create "buzz" patterns which are repeated "movements" with a distance lower than
