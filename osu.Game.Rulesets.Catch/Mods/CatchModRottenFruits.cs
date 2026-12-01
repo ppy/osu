@@ -2,20 +2,17 @@
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
-using osu.Framework.Bindables;
+using osu.Framework.Graphics;
 using osu.Framework.Localisation;
-using osu.Framework.Audio;
+using osu.Framework.Utils;
 using osu.Game.Beatmaps;
-using osu.Game.Configuration;
 using osu.Game.Rulesets.Catch.Objects;
 using osu.Game.Rulesets.Catch.Objects.Drawables;
 using osu.Game.Rulesets.Catch.UI;
-using osu.Game.Rulesets.Objects.Drawables;
 using osu.Game.Rulesets.Mods;
-using osu.Game.Rulesets.UI;
-using osu.Framework.Graphics;
-using osu.Framework.Utils;
 using osu.Game.Rulesets.Objects;
+using osu.Game.Rulesets.Objects.Drawables;
+using osu.Game.Rulesets.UI;
 using osuTK;
 
 namespace osu.Game.Rulesets.Catch.Mods
@@ -24,7 +21,6 @@ namespace osu.Game.Rulesets.Catch.Mods
     {
         public override string Name => "Rotten Fruits";
         public override LocalisableString Description => "The fruit has gone bad... dodge it!";
-        public override double ScoreMultiplier => 0.1;
         public override string Acronym => "RF";
         public override Type[] IncompatibleMods => new[] { typeof(CatchModAutoplay), typeof(CatchModCinema) };
         public override ModType Type => ModType.Conversion;
