@@ -12,7 +12,6 @@ using osu.Framework.Graphics.Shapes;
 using osu.Framework.Timing;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Sprites;
-using osu.Game.Rulesets.UI;
 using osuTK;
 using osuTK.Graphics;
 
@@ -41,15 +40,9 @@ namespace osu.Game.Screens.Play.HUD
         private FlowBar? activeBar;
 
         [Resolved]
-        private GameplayClockContainer? gameplayClockContainer { get; set; }
+        private GameplayClockContainer? gameplayClock { get; set; }
 
-        [Resolved]
-        private IFrameStableClock? frameStableClock { get; set; }
-
-        private readonly ManualClock flowClockSource = new ManualClock
-        {
-            Rate = 1,
-        };
+        private readonly StopwatchClock clock = new StopwatchClock();
 
         public FlowKeyCounter(InputTrigger trigger)
             : base(trigger)
@@ -74,7 +67,7 @@ namespace osu.Game.Screens.Play.HUD
                         flow = new Container
                         {
                             RelativeSizeAxes = Axes.Both,
-                            Clock = new FramedClock(flowClockSource)
+                            Clock = new FramedClock(clock),
                         },
                         new Box
                         {
@@ -105,22 +98,17 @@ namespace osu.Game.Screens.Play.HUD
             };
         }
 
-        protected override void Update()
-        {
-            base.Update();
-
-            // Pause flow when gameplay pause.
-            bool running = gameplayClockContainer?.IsPaused.Value != true;
-
-            flowClockSource.IsRunning = running;
-
-            if (running)
-                flowClockSource.CurrentTime += Time.Elapsed;
-        }
-
         protected override void LoadComplete()
         {
             base.LoadComplete();
+
+            gameplayClock?.IsPaused.BindValueChanged(paused =>
+            {
+                if (paused.NewValue)
+                    clock.Stop();
+                else
+                    clock.Start();
+            }, true);
 
             AccentColour.BindValueChanged(col =>
             {
@@ -143,22 +131,11 @@ namespace osu.Game.Screens.Play.HUD
 
             IsActive.BindValueChanged(active =>
             {
-                if (frameStableClock?.IsCatchingUp.Value == true)
-                {
-                    endFlow();
-                    return;
-                }
-
                 if (active.NewValue)
                     beginFlow();
                 else
                     endFlow();
             }, true);
-
-            FlowDuration.BindValueChanged(_ => clearFlow());
-
-            if (gameplayClockContainer != null)
-                gameplayClockContainer.OnSeek += clearFlow;
         }
 
         private void beginFlow()
@@ -179,25 +156,6 @@ namespace osu.Game.Screens.Play.HUD
             activeBar = null;
 
             bar?.Release(FlowDuration.Value);
-        }
-
-        private void clearFlow()
-        {
-            foreach (var drawable in flow.Children)
-            {
-                drawable.ClearTransforms();
-                drawable.Expire();
-            }
-
-            activeBar = null;
-        }
-
-        protected override void Dispose(bool isDisposing)
-        {
-            base.Dispose(isDisposing);
-
-            if (gameplayClockContainer != null)
-                gameplayClockContainer.OnSeek -= clearFlow;
         }
 
         private partial class FlowBar : PoolableDrawable
