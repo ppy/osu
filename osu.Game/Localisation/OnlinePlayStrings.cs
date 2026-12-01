@@ -10,6 +10,41 @@ namespace osu.Game.Localisation
         private const string prefix = @"osu.Game.Resources.Localisation.OnlinePlay";
 
         /// <summary>
+        /// "Multiplayer"
+        /// </summary>
+        public static LocalisableString MultiplayerScreenTitle => new TranslatableString(getKey(@"multiplayer_screen_title"), @"Multiplayer");
+
+        /// <summary>
+        /// "Playlists"
+        /// </summary>
+        public static LocalisableString PlaylistsScreenTitle => new TranslatableString(getKey(@"playlists_screen_title"), @"Playlists");
+
+        /// <summary>
+        /// "Lounge"
+        /// </summary>
+        public static LocalisableString LoungeTitle => new TranslatableString(getKey(@"lounge_title"), @"Lounge");
+
+        /// <summary>
+        /// "Room"
+        /// </summary>
+        public static LocalisableString RoomTitle => new TranslatableString(getKey(@"room_title"), @"Room");
+
+        /// <summary>
+        /// "Playlist"
+        /// </summary>
+        public static LocalisableString PlaylistTitle => new TranslatableString(getKey(@"playlist_title"), @"Playlist");
+
+        /// <summary>
+        /// "Song Selection"
+        /// </summary>
+        public static LocalisableString SongSelectionTitle => new TranslatableString(getKey(@"song_selection_title"), @"Song Selection");
+
+        /// <summary>
+        /// "Style Selection"
+        /// </summary>
+        public static LocalisableString StyleSelectionTitle => new TranslatableString(getKey(@"style_selection_title"), @"Style Selection");
+
+        /// <summary>
         /// "Playlist durations longer than 2 weeks require an active osu!supporter tag."
         /// </summary>
         public static LocalisableString SupporterOnlyDurationNotice => new TranslatableString(getKey(@"supporter_only_duration_notice"), @"Playlist durations longer than 2 weeks require an active osu!supporter tag.");
@@ -40,11 +75,6 @@ namespace osu.Game.Localisation
         public static LocalisableString FooterButtonFreestyle => new TranslatableString(getKey(@"footer_button_freestyle"), @"Freestyle");
 
         /// <summary>
-        /// "{0} item(s)"
-        /// </summary>
-        public static LocalisableString PlaylistTrayItems(int count) => new TranslatableString(getKey(@"playlist_tray_items"), @"{0} item(s)", count);
-
-        /// <summary>
         /// "Manage items on previous screen"
         /// </summary>
         public static LocalisableString PlaylistTrayDescription => new TranslatableString(getKey(@"playlist_tray_description"), @"Manage items on previous screen");
@@ -73,6 +103,11 @@ namespace osu.Game.Localisation
         /// "Chat"
         /// </summary>
         public static LocalisableString Chat => new TranslatableString(getKey(@"chat"), @"Chat");
+
+        /// <summary>
+        /// "Close playlist"
+        /// </summary>
+        public static LocalisableString ClosePlaylist => new TranslatableString(getKey(@"close_playlist"), @"Close playlist");
 
         private static string getKey(string key) => $@"{prefix}:{key}";
     }

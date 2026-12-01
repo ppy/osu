@@ -61,6 +61,7 @@ namespace osu.Game.Rulesets.Catch.Scoring
             // Moving Fast
             Single<CatchModSynesthesia>(hasMultiplier: 0.8);
             // Pitch Adjust
+            Single<CatchModRottenFruits>(hasMultiplier: 0.1);
 
             #endregion
 

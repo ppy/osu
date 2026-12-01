@@ -86,6 +86,14 @@ namespace osu.Game.Screens.Select
                 if (dbBeatmapSet.Status != onlineBeatmapSet.Status && dbBeatmapSet.Status != BeatmapOnlineStatus.LocallyModified)
                     dbBeatmapSet.Status = onlineBeatmapSet.Status;
 
+                if (dbBeatmapSet.OnlineOffset != onlineBeatmapSet.OnlineOffset)
+                {
+                    dbBeatmapSet.OnlineOffset = onlineBeatmapSet.OnlineOffset;
+
+                    foreach (var dbBeatmap in dbBeatmapSet.Beatmaps)
+                        dbBeatmap.UserSettings.Offset = 0;
+                }
+
                 foreach (var dbBeatmap in dbBeatmapSet.Beatmaps)
                 {
                     if (onlineBeatmaps.TryGetValue(dbBeatmap.OnlineID, out var onlineBeatmap))
@@ -100,7 +108,6 @@ namespace osu.Game.Screens.Select
                         if (dbBeatmap.MatchesOnlineVersion && dbBeatmap.Status != onlineBeatmap.Status)
                             dbBeatmap.Status = onlineBeatmap.Status;
 
-                        onlineBeatmap.BeatmapSet = onlineBeatmapSet;
                         HashSet<string> userTags = onlineBeatmap.GetTopUserTags(confirmedOnly: true)
                                                                 .Select(t => t.Tag.Name)
                                                                 .ToHashSet();

@@ -10,6 +10,7 @@ using osu.Framework.Graphics.Sprites;
 using osu.Framework.Localisation;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Sprites;
+using osu.Game.Overlays;
 
 namespace osu.Game.Screens.Ranking.Statistics
 {
@@ -32,35 +33,36 @@ namespace osu.Game.Screens.Ranking.Statistics
         private OsuSpriteText spriteText = null!;
 
         [BackgroundDependencyLoader]
-        private void load()
+        private void load(OverlayColourProvider? colourProvider)
         {
             RelativeSizeAxes = Axes.X;
             AutoSizeAxes = Axes.Y;
 
-            InternalChild = new Container
+            InternalChildren = new Drawable[]
             {
-                AutoSizeAxes = Axes.Both,
-                Margin = new MarginPadding
+                new Container
                 {
-                    Horizontal = 10,
-                    Top = 5,
-                    Bottom = 20,
-                },
-                Children = new Drawable[]
-                {
-                    spriteText = new OsuSpriteText
+                    AutoSizeAxes = Axes.Both,
+                    Margin = new MarginPadding
                     {
-                        Text = text,
-                        Font = OsuFont.GetFont(size: 16, weight: FontWeight.Bold),
+                        Bottom = 20,
                     },
-                    new Box
+                    Children = new Drawable[]
                     {
-                        Anchor = Anchor.BottomCentre,
-                        Origin = Anchor.TopCentre,
-                        Margin = new MarginPadding { Top = 4 },
-                        RelativeSizeAxes = Axes.X,
-                        Height = 2,
-                        Colour = Color4Extensions.FromHex("#66FFCC")
+                        spriteText = new OsuSpriteText
+                        {
+                            Text = text,
+                            Font = OsuFont.GetFont(size: 16, weight: FontWeight.Bold),
+                        },
+                        new Box
+                        {
+                            Anchor = Anchor.BottomCentre,
+                            Origin = Anchor.TopCentre,
+                            Margin = new MarginPadding { Top = 4 },
+                            RelativeSizeAxes = Axes.X,
+                            Height = 2,
+                            Colour = colourProvider?.Highlight1 ?? Color4Extensions.FromHex("#66FFCC")
+                        }
                     }
                 }
             };
