@@ -209,11 +209,6 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
 
             MinimumJumpTime = AdjustedDeltaTime;
 
-            // Skip angle/distance calculation for instant spinners
-            if ((BaseObject is Spinner currSpinner && currSpinner.SpinsRequired <= 0) ||
-                (LastObject is Spinner lastSpinner && lastSpinner.SpinsRequired <= 0))
-                return;
-
             // We will scale distances by this factor, so we can assume a uniform CircleSize among beatmaps.
             float scalingFactor = NORMALISED_RADIUS / (float)BaseObject.Radius;
 
