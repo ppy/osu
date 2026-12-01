@@ -39,6 +39,12 @@ namespace osu.Game.Tests.Visual.Gameplay
             AddStep("color to white", () => counter.AccentColour.Value = Color4.White);
 
             AddStep("press X", () => InputManager.PressKey(Key.X));
+            AddWaitStep("wait", 2);
+            AddStep("release X", () => InputManager.ReleaseKey(Key.X));
+
+            AddStep("press X", () => InputManager.PressKey(Key.X));
+            AddStep("release X", () => InputManager.ReleaseKey(Key.X));
+            AddStep("press X", () => InputManager.PressKey(Key.X));
             AddStep("release X", () => InputManager.ReleaseKey(Key.X));
         }
     }
