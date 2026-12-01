@@ -42,6 +42,9 @@ namespace osu.Game.Screens.Play.HUD
         [Resolved]
         private GameplayClockContainer? gameplayClock { get; set; }
 
+        [Resolved]
+        private OsuColour colours { get; set; } = null!;
+
         private readonly StopwatchClock clock = new StopwatchClock();
 
         public FlowKeyCounter(InputTrigger trigger)
@@ -91,6 +94,7 @@ namespace osu.Game.Screens.Play.HUD
                 {
                     Anchor = Anchor.BottomCentre,
                     Origin = Anchor.BottomCentre,
+                    Colour = colours.Blue0,
                     Text = Trigger.Name,
                     Alpha = 0,
                     Font = OsuFont.Torus.With(size: ArgonKeyCounter.LABEL_FONT_SIZE, weight: FontWeight.Bold),
@@ -128,18 +132,12 @@ namespace osu.Game.Screens.Play.HUD
                     mainContent.TransformTo(nameof(Padding), new MarginPadding { Bottom = 0 }, 200, Easing.OutQuint);
                 }
             }, true);
-
-            IsActive.BindValueChanged(active =>
-            {
-                if (active.NewValue)
-                    beginFlow();
-                else
-                    endFlow();
-            }, true);
         }
 
-        private void beginFlow()
+        protected override void Activate(bool forwardPlayback = true)
         {
+            base.Activate(forwardPlayback);
+
             activeBar = barPool.Get(bar =>
             {
                 bar.Reset();
@@ -148,14 +146,22 @@ namespace osu.Game.Screens.Play.HUD
 
             flow.Add(activeBar);
             activeBar.Begin(FlowDuration.Value);
+
+            triggerName
+                .FadeColour(Colour4.White, 10, Easing.OutQuint);
         }
 
-        private void endFlow()
+        protected override void Deactivate(bool forwardPlayback = true)
         {
+            base.Deactivate(forwardPlayback);
+
             var bar = activeBar;
             activeBar = null;
 
             bar?.Release(FlowDuration.Value);
+
+            triggerName
+                .FadeColour(colours.Blue0, 200, Easing.OutQuart);
         }
 
         private partial class FlowBar : PoolableDrawable
