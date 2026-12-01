@@ -69,7 +69,7 @@ namespace osu.Game.Database
             if (autoDownloadConfig.Value)
             {
                 Text = NotificationsStrings.DownloadingBeatmapForReplay;
-                beatmapDownloader.Download(beatmapSetInfo);
+                beatmapDownloader.Download(beatmapSetInfo, isAutomaticDownload: true);
             }
             else
             {
