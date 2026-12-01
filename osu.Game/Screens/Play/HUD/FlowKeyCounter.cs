@@ -38,6 +38,8 @@ namespace osu.Game.Screens.Play.HUD
 
         private Container flow = null!;
         private OsuSpriteText triggerName = null!;
+        private BufferedContainer mainContent = null!;
+
         private FlowBar? activeBar;
 
         [Resolved]
@@ -65,7 +67,7 @@ namespace osu.Game.Screens.Play.HUD
             Children = new Drawable[]
             {
                 barPool,
-                new BufferedContainer
+                mainContent = new BufferedContainer
                 {
                     RelativeSizeAxes = Axes.Both,
                     Padding = new MarginPadding { Bottom = 14 },
@@ -103,6 +105,7 @@ namespace osu.Game.Screens.Play.HUD
                     Anchor = Anchor.BottomCentre,
                     Origin = Anchor.BottomCentre,
                     Text = Trigger.Name,
+                    Alpha = 0,
                     Font = OsuFont.Torus.With(size: 14, weight: FontWeight.Bold),
                 }
             };
@@ -128,9 +131,15 @@ namespace osu.Game.Screens.Play.HUD
             ShowTriggerName.BindValueChanged(s =>
             {
                 if (s.NewValue)
-                    triggerName.FadeIn(100);
+                {
+                    triggerName.FadeIn(200, Easing.OutQuint);
+                    mainContent.TransformTo(nameof(Padding), new MarginPadding { Bottom = 14 }, 200, Easing.OutQuint);
+                }
                 else
-                    triggerName.FadeOut(100);
+                {
+                    triggerName.FadeOut(200, Easing.OutQuint);
+                    mainContent.TransformTo(nameof(Padding), new MarginPadding { Bottom = 0 }, 200, Easing.OutQuint);
+                }
             }, true);
 
             IsActive.BindValueChanged(active =>
