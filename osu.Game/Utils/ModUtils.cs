@@ -11,6 +11,7 @@ using osu.Game.Online.API;
 using osu.Game.Online.Rooms;
 using osu.Game.Rulesets;
 using osu.Game.Rulesets.Mods;
+using osu.Game.Scoring;
 
 namespace osu.Game.Utils
 {
@@ -63,7 +64,7 @@ namespace osu.Game.Utils
                 {
                     var m = mods[j];
 
-                    if (candidate.Equals(m))
+                    if (candidate.GetType() == m.GetType())
                     {
                         invalidMods ??= new List<Mod>();
                         invalidMods.Add(m);
@@ -218,9 +219,7 @@ namespace osu.Game.Utils
 
             foreach (var apiMod in proposedMods)
             {
-                var mod = apiMod.ToMod(ruleset);
-
-                if (mod is UnknownMod)
+                if (!apiMod.TryCreateMod(ruleset, out var mod))
                 {
                     proposedWereValid = false;
                     continue;
@@ -273,9 +272,9 @@ namespace osu.Game.Utils
         {
             // Round multiplier values away from 1.00x to two significant digits.
             if (scoreMultiplier > 1)
-                scoreMultiplier = Math.Ceiling(Math.Round(scoreMultiplier * 100, 12)) / 100;
+                scoreMultiplier = Math.Ceiling(Math.Round(scoreMultiplier * 100, 4)) / 100;
             else
-                scoreMultiplier = Math.Floor(Math.Round(scoreMultiplier * 100, 12)) / 100;
+                scoreMultiplier = Math.Floor(Math.Round(scoreMultiplier * 100, 4)) / 100;
 
             return scoreMultiplier.ToLocalisableString("0.00x");
         }

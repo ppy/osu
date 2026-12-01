@@ -23,12 +23,12 @@ namespace osu.Game.Graphics.UserInterfaceV2
     public partial class FormDropdown<T> : OsuDropdown<T>, IFormControl
     {
         /// <summary>
-        /// Caption describing this slider bar, displayed on top of the controls.
+        /// Caption describing this control, displayed on top of the controls.
         /// </summary>
         public LocalisableString Caption { get; init; }
 
         /// <summary>
-        /// Hint text containing an extended description of this slider bar, displayed in a tooltip when hovering the caption.
+        /// Hint text containing an extended description of this control, displayed in a tooltip when hovering the caption.
         /// </summary>
         public LocalisableString HintText
         {
@@ -66,6 +66,7 @@ namespace osu.Game.Graphics.UserInterfaceV2
             get
             {
                 yield return Caption;
+                yield return HintText;
 
                 foreach (var item in MenuItems)
                     yield return item.Text.Value;
@@ -110,7 +111,10 @@ namespace osu.Game.Graphics.UserInterfaceV2
                     captionText = value;
 
                     if (caption.IsNotNull())
+                    {
                         caption.Caption = value;
+                        updateState();
+                    }
                 }
             }
 
@@ -151,9 +155,6 @@ namespace osu.Game.Graphics.UserInterfaceV2
             [BackgroundDependencyLoader]
             private void load()
             {
-                Masking = true;
-                CornerRadius = 5;
-
                 // We use our own background for more control.
                 Background.Alpha = 0;
 
@@ -233,6 +234,8 @@ namespace osu.Game.Graphics.UserInterfaceV2
             private void updateState()
             {
                 caption.Colour = Dropdown.Current.Disabled ? colourProvider.Background1 : colourProvider.Content2;
+                caption.Alpha = Caption == default ? 0 : 1;
+
                 label.Colour = Dropdown.Current.Disabled ? colourProvider.Background1 : colourProvider.Content1;
                 chevron.Colour = Dropdown.Current.Disabled ? colourProvider.Background1 : colourProvider.Content1;
                 DisabledColour = Colour4.White;
@@ -289,11 +292,15 @@ namespace osu.Game.Graphics.UserInterfaceV2
             [BackgroundDependencyLoader]
             private void load(OverlayColourProvider colourProvider)
             {
-                ItemsContainer.Padding = new MarginPadding(9);
+                ItemsContainer.Padding = new MarginPadding { Horizontal = 9, Vertical = 9 - FormControlBackground.BORDER_THICKNESS };
 
                 MaskingContainer.BorderThickness = FormControlBackground.BORDER_THICKNESS;
                 MaskingContainer.CornerExponent = FormControlBackground.CORNER_EXPONENT;
                 MaskingContainer.BorderColour = colourProvider.Highlight1;
+
+                ContentContainer.Masking = true;
+                ContentContainer.RelativeSizeAxes = Axes.X;
+                ContentContainer.Margin = new MarginPadding { Top = FormControlBackground.BORDER_THICKNESS };
             }
 
             protected override void AnimateOpen()
@@ -310,6 +317,21 @@ namespace osu.Game.Graphics.UserInterfaceV2
             {
                 base.AnimateClose();
                 this.TransformTo(nameof(Margin), new MarginPadding(), 300, Easing.OutQuint);
+            }
+
+            protected override void Update()
+            {
+                base.Update();
+
+                ContentContainer.Height = Math.Max(DrawHeight - FormControlBackground.BORDER_THICKNESS * 2.0f, 0.0f);
+            }
+
+            protected override void UpdateSize(Vector2 newSize)
+            {
+                if (newSize.Y > 0)
+                    newSize.Y = Math.Min(newSize.Y + FormControlBackground.BORDER_THICKNESS * 2.0f, MaxHeight);
+
+                base.UpdateSize(newSize);
             }
         }
     }
