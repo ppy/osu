@@ -111,7 +111,7 @@ namespace osu.Game.Screens.OnlinePlay.Match.Components
             Channel.Value = channelManager?.JoinChannel(new Channel { Id = room.ChannelId, Type = ChannelType.Multiplayer, Name = $"#lazermp_{room.RoomID.Value}" });
         }
 
-        private void onRoomUpdated() => Scheduler.AddOnce(() =>
+        private void onRoomUpdated()
         {
             Debug.Assert(multiplayerClient != null);
 
@@ -120,11 +120,13 @@ namespace osu.Game.Screens.OnlinePlay.Match.Components
             if (newCountdown != countdown)
             {
                 countdown = newCountdown;
+                // importantly, this write must NOT be scheduled.
+                // this ensures that countdowns elapse correctly even when this component's instance isn't actively updating.
                 countdownChangeTime = Time.Current;
             }
 
-            onCountdownTick();
-        });
+            Scheduler.AddOnce(onCountdownTick);
+        }
 
         private TimeSpan countdownTimeRemaining
         {
