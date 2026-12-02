@@ -114,7 +114,7 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
             {
                 // Precision value (time window to hit the note) is lower for higher CS assuming the distance to the hyperdash is fixed.
                 double edgeDashMultiplier = 2.9 + 0.1 * DiffUtils.Pow(circleSize, 0.8);
-                if (current.Index >= 2 && catchLast.LastObject.HyperDash) // Edge dashes are harder when they appear right after a hyperdash.
+                if (catchLast != null && catchLast.LastObject.HyperDash) // Edge dashes are harder when they appear right after a hyperdash.
                     edgeDashMultiplier *= 1.3;
                 if (catchLast != null && catchCurrent.MovementDirection == catchLast.MovementDirection)
                     edgeDashMultiplier *= 0.75;
