@@ -17,7 +17,7 @@ namespace osu.Game.Tests.Visual.Gameplay
             FlowKeyCounter counter;
             GameplayClockContainer gameplayClock;
 
-            var trigger = new KeyCounterKeyboardTrigger(Key.X)
+            var trigger = new TestSceneKeyCounter.KeyCounterKeyboardTrigger(Key.X)
             {
                 HandleRepeats = false,
             };
