@@ -89,6 +89,28 @@ namespace osu.Game.Screens.Play.HUD
                                 Color4.White.Opacity(0f)
                             ),
                         },
+                        // This box ensures that this skinnable component does not look broken when rotated by a non-multiple of 90 degrees.
+                        // The buffered container this is in is always axis-aligned, meaning that when rotation isn't a multiple of 90deg,
+                        // there's a triangular region of the backing buffer that is technically out of the bounds of the drawable.
+                        // The above gradiented box does not cover that region.
+                        // Therefore, if this is removed, and the component is rotated, the triangle-shaped area beyond the bounds
+                        // of the container will show a solid colour when any bar starts scrolling out of bounds.
+                        // You could say that this should be fixed by enabling masking on the top-level container here,
+                        // but that looks ugly because it leaves behind aliasing jaggies that even `MaskingSmoothness` cannot get rid of.
+                        new Box
+                        {
+                            RelativeSizeAxes = Axes.X,
+                            Height = ArgonKeyCounter.WIDTH,
+                            Anchor = Anchor.TopLeft,
+                            Origin = Anchor.BottomLeft,
+                            Blending = new BlendingParameters
+                            {
+                                Source = BlendingType.Zero,
+                                Destination = BlendingType.One,
+                                SourceAlpha = BlendingType.Zero,
+                                DestinationAlpha = BlendingType.Zero
+                            }
+                        }
                     },
                 },
                 new Container

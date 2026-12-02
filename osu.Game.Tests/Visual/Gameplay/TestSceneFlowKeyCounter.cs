@@ -45,6 +45,7 @@ namespace osu.Game.Tests.Visual.Gameplay
             AddToggleStep("hide trigger name", hidden => counter.ShowTriggerName.Value = !hidden);
             AddStep("color to red", () => counter.AccentColour.Value = Color4.Red);
             AddStep("color to white", () => counter.AccentColour.Value = Color4.White);
+            AddStep("rotate counter", () => counter.Rotation = 30);
 
             AddStep("press X", () => InputManager.PressKey(Key.X));
             AddWaitStep("wait", 2);
