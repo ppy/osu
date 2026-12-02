@@ -14,5 +14,7 @@ namespace osu.Game.Screens.RankingV2
     public interface IResultsScreenV2
     {
         Bindable<ScreenFooterContent?> FooterContent { get; }
+
+        Bindable<ExtendedResultsView?> ActiveExtendedView { get; }
     }
 }
