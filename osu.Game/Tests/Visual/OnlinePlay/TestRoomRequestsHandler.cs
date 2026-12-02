@@ -234,6 +234,12 @@ namespace osu.Game.Tests.Visual.OnlinePlay
                     });
                     return true;
                 }
+
+                case JoinChannelRequest joinChannel:
+                {
+                    joinChannel.TriggerSuccess();
+                    return true;
+                }
             }
 
             List<APIBeatmap> createResponseBeatmaps(params int[] beatmapIds)
