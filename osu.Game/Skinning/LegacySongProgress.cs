@@ -73,8 +73,6 @@ namespace osu.Game.Skinning
                     Size = new Vector2(4),
                 }
             };
-
-            OnSeek = time => player?.Seek(time);
         }
 
         protected override void UpdateProgress(double progress, bool isIntro)
@@ -132,7 +130,12 @@ namespace osu.Game.Skinning
             float relativeAngle = rad / (2 * MathF.PI);
 
             scheduledSeek?.Cancel();
-            scheduledSeek = Schedule(() => OnSeek?.Invoke(LastHitTime * relativeAngle));
+            scheduledSeek = Schedule(() =>
+            {
+                double seekTarget = LastHitTime * relativeAngle;
+                player?.Seek(seekTarget);
+                OnSeek?.Invoke(seekTarget);
+            });
         }
     }
 }
