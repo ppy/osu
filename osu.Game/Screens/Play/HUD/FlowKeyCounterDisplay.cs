@@ -16,7 +16,7 @@ namespace osu.Game.Screens.Play.HUD
         [SettingSource(typeof(SkinnableComponentStrings), nameof(SkinnableComponentStrings.ShowLabels))]
         public BindableBool ShowTriggerName { get; } = new BindableBool(true);
 
-        [SettingSource(typeof(SkinnableComponentStrings), nameof(SkinnableComponentStrings.VisibleRange), SettingControlType = typeof(SettingsTimeSlider<double>))]
+        [SettingSource(typeof(SkinnableComponentStrings), nameof(SkinnableComponentStrings.VisibleTimeRange), SettingControlType = typeof(SettingsTimeSlider<double>))]
         public BindableDouble FlowDuration { get; } = new BindableDouble(500)
         {
             MinValue = 250,

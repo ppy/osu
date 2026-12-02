@@ -45,9 +45,9 @@ namespace osu.Game.Localisation.SkinComponents
         public static LocalisableString ShowLabels => new TranslatableString(getKey(@"show_labels"), @"Show labels");
 
         /// <summary>
-        /// "Visible range"
+        /// "Visible time range"
         /// </summary>
-        public static LocalisableString VisibleRange => new TranslatableString(getKey(@"visible_range"), @"Visible range");
+        public static LocalisableString VisibleTimeRange => new TranslatableString(getKey(@"visible_range"), @"Visible time range");
 
         /// <summary>
         /// "Colour"
