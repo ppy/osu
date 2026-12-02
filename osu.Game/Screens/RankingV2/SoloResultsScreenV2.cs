@@ -8,6 +8,7 @@ using osu.Framework.Bindables;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
+using osu.Framework.Screens;
 using osu.Game.Graphics;
 using osu.Game.Online;
 using osu.Game.Overlays;
@@ -105,13 +106,24 @@ namespace osu.Game.Screens.RankingV2
             Mods.Value = score.Value.Mods.Select(m => m.ToMod(ruleset)).ToArray();
         }
 
+        public override bool OnExiting(ScreenExitEvent e)
+        {
+            if (ActiveExtendedView.Value != null)
+            {
+                SetExtendedView(null);
+                return true;
+            }
+
+            return base.OnExiting(e);
+        }
+
         #region IResultsScreenV2
 
         Bindable<ScreenFooterContent?> IResultsScreenV2.FooterContent => FooterContent;
 
         public IBindable<ExtendedResultsView?> ActiveExtendedView => activeExtendedView;
 
-        public void SetExtendedView(ExtendedResultsView? newView, ResultsScreenTransition? customTransition)
+        public void SetExtendedView(ExtendedResultsView? newView, ResultsScreenTransition? customTransition = null)
         {
             if (newView == null)
             {
