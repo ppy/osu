@@ -11,7 +11,10 @@ namespace osu.Game.Screens.RankingV2
     public partial class ResultsScreenFooterButton : ScreenFooterButton
     {
         private readonly ExtendedResultsView boundView;
-        private readonly Bindable<ExtendedResultsView?> currentView = new Bindable<ExtendedResultsView?>();
+        private readonly IBindable<ExtendedResultsView?> currentView = new Bindable<ExtendedResultsView?>();
+
+        [Resolved]
+        private IResultsScreenV2? resultsScreenV2 { get; set; }
 
         public ResultsScreenFooterButton(ExtendedResultsView boundView)
         {
@@ -19,7 +22,7 @@ namespace osu.Game.Screens.RankingV2
         }
 
         [BackgroundDependencyLoader]
-        private void load(IResultsScreenV2? resultsScreenV2)
+        private void load()
         {
             if (resultsScreenV2 == null)
                 return;
@@ -34,9 +37,9 @@ namespace osu.Game.Screens.RankingV2
             Action = () =>
             {
                 if (currentView.Value != boundView)
-                    currentView.Value = boundView;
+                    resultsScreenV2?.SetExtendedView(boundView);
                 else
-                    currentView.Value = null;
+                    resultsScreenV2?.SetExtendedView(null);
             };
             currentView.BindValueChanged(_ => OverlayState.Value = currentView.Value == boundView ? Visibility.Visible : Visibility.Hidden, true);
         }

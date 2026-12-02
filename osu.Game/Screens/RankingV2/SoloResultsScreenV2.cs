@@ -6,6 +6,7 @@ using System.Linq;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
 using osu.Framework.Graphics;
+using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
 using osu.Game.Graphics;
 using osu.Game.Online;
@@ -16,6 +17,7 @@ using osu.Game.Screens.Play;
 using osu.Game.Screens.RankingV2.Argon;
 using osu.Game.Screens.RankingV2.Extended;
 using osu.Game.Skinning;
+using osuTK;
 
 namespace osu.Game.Screens.RankingV2
 {
@@ -35,10 +37,11 @@ namespace osu.Game.Screens.RankingV2
 
         private SkinnableContainer mainScreen = null!;
 
-        private InputBlockingContainer extendedViews = null!;
+        private Container extendedView = null!;
         private Drawable ranking = null!;
         private Drawable moreStatistics = null!;
         private Drawable catalogue = null!;
+        private readonly Bindable<ExtendedResultsView?> activeExtendedView = new Bindable<ExtendedResultsView?>();
 
         public SoloResultsScreenV2(IScoreInfo score)
         {
@@ -54,7 +57,7 @@ namespace osu.Game.Screens.RankingV2
                 {
                     RelativeSizeAxes = Axes.Both,
                 },
-                extendedViews = new InputBlockingContainer
+                extendedView = new Container
                 {
                     RelativeSizeAxes = Axes.Both,
                     Alpha = 0,
@@ -92,7 +95,6 @@ namespace osu.Game.Screens.RankingV2
             base.LoadComplete();
 
             score.BindValueChanged(_ => updateScore(), true);
-            ActiveExtendedView.BindValueChanged(updateExtendedView, true);
         }
 
         private void updateScore()
@@ -103,41 +105,65 @@ namespace osu.Game.Screens.RankingV2
             Mods.Value = score.Value.Mods.Select(m => m.ToMod(ruleset)).ToArray();
         }
 
-        private void updateExtendedView(ValueChangedEvent<ExtendedResultsView?> val)
-        {
-            if (val.NewValue == null)
-            {
-                mainScreen.FadeIn(400, Easing.InOutQuint);
-                extendedViews.FadeOut(400, Easing.InOutQuint);
-
-                // if `ArgonResultsFooter` is present in `mainScreen` as a skinnable, it'll have taken out a lease on `FooterContent`.
-                // in that case there's no need to manage the footer content.
-                if (!FooterContent.Disabled)
-                    FooterContent.Value = ScreenFooterContent.Legacy(AllowUserExit);
-
-                return;
-            }
-
-            mainScreen.FadeOut(400, Easing.InOutQuint);
-            extendedViews.FadeIn(400, Easing.InOutQuint);
-
-            (ranking.Alpha, moreStatistics.Alpha, catalogue.Alpha) = ActiveExtendedView.Value switch
-            {
-                ExtendedResultsView.Ranking => (1, 0, 0),
-                ExtendedResultsView.MoreStatistics => (0, 1, 0),
-                ExtendedResultsView.Catalogue => (0, 0, 1),
-                _ => throw new ArgumentOutOfRangeException(nameof(ActiveExtendedView), ActiveExtendedView.Value, null)
-            };
-
-            if (!FooterContent.Disabled && val.OldValue == null)
-                FooterContent.Value = ArgonResultsFooter.CreateFooterContent(colours);
-        }
-
         #region IResultsScreenV2
 
         Bindable<ScreenFooterContent?> IResultsScreenV2.FooterContent => FooterContent;
 
-        public Bindable<ExtendedResultsView?> ActiveExtendedView { get; } = new Bindable<ExtendedResultsView?>();
+        public IBindable<ExtendedResultsView?> ActiveExtendedView => activeExtendedView;
+
+        public void SetExtendedView(ExtendedResultsView? newView, ResultsScreenTransition? customTransition)
+        {
+            if (newView == null)
+            {
+                (customTransition ?? defaultExtendedViewIn).Invoke(mainScreen, extendedView, FooterContent);
+            }
+            else
+            {
+                (customTransition ?? defaultExtendedViewOut).Invoke(mainScreen, extendedView, FooterContent);
+
+                (ranking.Alpha, moreStatistics.Alpha, catalogue.Alpha) = newView switch
+                {
+                    ExtendedResultsView.Ranking => (1, 0, 0),
+                    ExtendedResultsView.MoreStatistics => (0, 1, 0),
+                    ExtendedResultsView.Catalogue => (0, 0, 1),
+                    _ => throw new ArgumentOutOfRangeException(nameof(ActiveExtendedView), ActiveExtendedView.Value, null)
+                };
+            }
+
+            activeExtendedView.Value = newView;
+        }
+
+        private void defaultExtendedViewIn(Drawable mainScreen, Drawable extendedView, Bindable<ScreenFooterContent> footerContent)
+        {
+            mainScreen.Anchor = mainScreen.Origin = Anchor.TopLeft;
+            mainScreen.Position = Vector2.Zero;
+            mainScreen.FadeIn(400, Easing.InOutQuint);
+
+            extendedView.Anchor = extendedView.Origin = Anchor.TopLeft;
+            extendedView.Position = Vector2.Zero;
+            extendedView.FadeOut(400, Easing.InOutQuint);
+
+            // if `ArgonResultsFooter` is present in `mainScreen` as a skinnable, it'll have taken out a lease on `FooterContent`.
+            // in that case there's no need to manage the footer content.
+            if (!footerContent.Disabled)
+                footerContent.Value = ScreenFooterContent.Legacy(showBackButton: true);
+        }
+
+        private void defaultExtendedViewOut(Drawable mainScreen, Drawable extendedView, Bindable<ScreenFooterContent> footerContent)
+        {
+            mainScreen.Anchor = mainScreen.Origin = Anchor.TopLeft;
+            mainScreen.Position = Vector2.Zero;
+            mainScreen.FadeOut(400, Easing.InOutQuint);
+
+            extendedView.Anchor = extendedView.Origin = Anchor.TopLeft;
+            extendedView.Position = Vector2.Zero;
+            extendedView.FadeIn(400, Easing.InOutQuint);
+
+            // if `ArgonResultsFooter` is present in `mainScreen` as a skinnable, it'll have taken out a lease on `FooterContent`.
+            // in that case there's no need to manage the footer content.
+            if (!footerContent.Disabled && activeExtendedView.Value == null)
+                footerContent.Value = ArgonResultsFooter.CreateFooterContent(colours);
+        }
 
         #endregion
     }
