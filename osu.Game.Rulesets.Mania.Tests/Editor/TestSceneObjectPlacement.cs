@@ -26,7 +26,42 @@ namespace osu.Game.Rulesets.Mania.Tests.Editor
             AddStep("Seek to 0", () => EditorClock.Seek(0));
             AddStep("Select note", () => InputManager.Key(Key.Number2));
             placeObject();
-            AddAssert("No notes placed", () => EditorBeatmap.HitObjects.All(x => x.StartTime >= 0));
+
+            allNotesValidTime();
+        }
+
+        [Test]
+        public void TestHoldPlacementBeforeTrackStart()
+        {
+            AddStep("Seek to 0", () => EditorClock.Seek(0));
+
+            placeObject();
+
+            AddStep("Select hold", () => InputManager.Key(Key.Number3));
+
+            AddStep("move mouse to centre of last column", () => InputManager.MoveMouseTo(this.ChildrenOfType<Column>().Last().ScreenSpaceDrawQuad.Centre));
+            AddStep("begin placement", () => InputManager.PressButton(MouseButton.Left));
+            AddStep("move mouse to centre of last column", () => InputManager.MoveMouseTo(this.ChildrenOfType<Column>().Last().ScreenSpaceDrawQuad.TopLeft));
+            AddStep("end placement", () => InputManager.ReleaseButton(MouseButton.Left));
+
+            allNotesValidTime();
+        }
+
+        [Test]
+        public void TestHoldWithNoDurationNotePlacementBeforeTrackStart()
+        {
+            AddStep("Seek to 0", () => EditorClock.Seek(0));
+
+            placeObject();
+
+            AddStep("Select hold", () => InputManager.Key(Key.Number3));
+
+            AddStep("move mouse to centre of last column", () => InputManager.MoveMouseTo(this.ChildrenOfType<Column>().Last().ScreenSpaceDrawQuad.Centre));
+            AddStep("begin placement", () => InputManager.PressButton(MouseButton.Left));
+            AddStep("move mouse to centre of last column", () => InputManager.MoveMouseTo(this.ChildrenOfType<Column>().Last().ScreenSpaceDrawQuad.Centre));
+            AddStep("end placement", () => InputManager.ReleaseButton(MouseButton.Left));
+
+            allNotesValidTime();
         }
 
         [Test]
@@ -103,6 +138,15 @@ namespace osu.Game.Rulesets.Mania.Tests.Editor
             AddStep("place note", () => InputManager.Click(MouseButton.Left));
 
             AddAssert("beatmap has one note", () => EditorBeatmap.HitObjects.OfType<Note>(), () => Has.One.Items);
+        }
+
+        private void allNotesValidTime()
+        {
+            AddAssert("No notes placed", () =>
+            {
+                double minimumValidTime = EditorBeatmap.ControlPointInfo.TimingPoints.First().Time;
+                return EditorBeatmap.HitObjects.All(x => x.StartTime >= minimumValidTime);
+            });
         }
 
         private void emptyBeatmap()

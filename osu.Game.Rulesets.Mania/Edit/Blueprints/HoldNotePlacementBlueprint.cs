@@ -92,7 +92,7 @@ namespace osu.Game.Rulesets.Mania.Edit.Blueprints
         public override void EndPlacement(bool commit)
         {
             // Matching osu!stable's editor behaviour, zero duration holds become notes where possible.
-            if (commit && Precision.AlmostEquals(HitObject.Duration, 0))
+            if (commit && IsValidForPlacement && Precision.AlmostEquals(HitObject.Duration, 0))
             {
                 placementHandler.CommitPlacement(new Note
                 {
