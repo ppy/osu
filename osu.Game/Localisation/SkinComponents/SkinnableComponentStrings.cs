@@ -40,6 +40,16 @@ namespace osu.Game.Localisation.SkinComponents
         public static LocalisableString ShowLabel => new TranslatableString(getKey(@"show_label"), @"Show label");
 
         /// <summary>
+        /// "Show labels"
+        /// </summary>
+        public static LocalisableString ShowLabels => new TranslatableString(getKey(@"show_labels"), @"Show labels");
+
+        /// <summary>
+        /// "Visible time range"
+        /// </summary>
+        public static LocalisableString VisibleTimeRange => new TranslatableString(getKey(@"visible_range"), @"Visible time range");
+
+        /// <summary>
         /// "Colour"
         /// </summary>
         public static LocalisableString Colour => new TranslatableString(getKey(@"colour"), @"Colour");
@@ -69,6 +79,16 @@ namespace osu.Game.Localisation.SkinComponents
         /// </summary>
         public static LocalisableString CollapseDuringGameplayDescription =>
             new TranslatableString(getKey(@"if_enabled_the_leaderboard_will"), @"If enabled, the leaderboard will become more compact during active gameplay.");
+
+        /// <summary>
+        /// "Opacity"
+        /// </summary>
+        public static LocalisableString Opacity => new TranslatableString(getKey(@"opacity"), @"Opacity");
+
+        /// <summary>
+        /// "Animation sequence"
+        /// </summary>
+        public static LocalisableString AnimationSequence => new TranslatableString(getKey(@"animation_sequence"), @"Animation sequence");
 
         private static string getKey(string key) => $@"{prefix}:{key}";
     }

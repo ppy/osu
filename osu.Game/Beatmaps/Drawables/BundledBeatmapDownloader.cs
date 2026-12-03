@@ -12,7 +12,6 @@ using System.Text.RegularExpressions;
 using osu.Framework.Allocation;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
-using osu.Game.Database;
 using osu.Game.Online;
 using osu.Game.Online.API;
 using osu.Game.Online.API.Requests;
@@ -92,7 +91,7 @@ namespace osu.Game.Beatmaps.Drawables
 
                 // Note that this is downloading the beatmaps even if they are already downloaded.
                 // We could rely more on `BeatmapDownloadTracker`'s exposed state to avoid this.
-                beatmapDownloader.Download(beatmapSet);
+                beatmapDownloader.Download(beatmapSet, isAutomaticDownload: true);
             }
         }
 
@@ -112,20 +111,24 @@ namespace osu.Game.Beatmaps.Drawables
 
         private class BundledBeatmapModelDownloader : BeatmapModelDownloader
         {
-            public BundledBeatmapModelDownloader(IModelImporter<BeatmapSetInfo> beatmapImporter, IAPIProvider api)
+            public BundledBeatmapModelDownloader(BeatmapManager beatmapImporter, IAPIProvider api)
                 : base(beatmapImporter, api)
             {
             }
 
-            protected override ArchiveDownloadRequest<IBeatmapSetInfo> CreateDownloadRequest(IBeatmapSetInfo set, bool minimiseDownloadSize)
-                => new BundledBeatmapDownloadRequest(set, minimiseDownloadSize);
+            public override void Download(IBeatmapSetInfo model, bool isAutomaticDownload = false, bool? noVideoOverride = null)
+            {
+                // Bundled beatmap downloads bypass safeties and always include video.
+                // They also use a custom endpoint which does not require login or authentication.
+                base.Download(new BundledBeatmapDownloadRequest(model), null);
+            }
 
             public class BundledBeatmapDownloadRequest : DownloadBeatmapSetRequest
             {
                 protected override string Uri => $"https://assets.ppy.sh/client-resources/bundled/{Model.OnlineID}.osz";
 
-                public BundledBeatmapDownloadRequest(IBeatmapSetInfo beatmapSetInfo, bool minimiseDownloadSize)
-                    : base(beatmapSetInfo, minimiseDownloadSize)
+                public BundledBeatmapDownloadRequest(IBeatmapSetInfo beatmapSetInfo)
+                    : base(beatmapSetInfo, false)
                 {
                 }
             }
@@ -187,6 +190,13 @@ namespace osu.Game.Beatmaps.Drawables
             @"1841885 cYsmix - triangles.osz",
             // winner of https://osu.ppy.sh/home/news/2023-02-01-twin-trials-contest-beatmapping-phase
             @"1971987 James Landino - Aresene's Bazaar.osz",
+            // locus 2025 https://osu.ppy.sh/home/news/2025-08-21-locus-2025-results
+            "2412244 Kry.exe - Rift Walker.osz",
+            "2412260 Koto Spirit - Locus of Hexagram.osz",
+            "2412232 Will Stetson - Of Our Time.osz",
+            "2412292 ArXe - Locus Amoenus (feat. Megurine Luka).osz",
+            "2412328 Akiri - Vespera Stella.osz",
+            "2412331 takehirotei - Haiboku no Altra Vita.osz",
         };
 
         private static readonly string[] bundled_osu =
@@ -460,7 +470,6 @@ namespace osu.Game.Beatmaps.Drawables
             @"2055329 miraie & blackwinterwells - facade.osz",
             @"2069877 Sephid - Thunderstrike 1988.osz",
             @"2119716 Aethoro - Snowy.osz",
-            @"2120379 Synthion - VIVIDVELOCITY.osz",
             @"2124805 Frums (unknown ""lambda"") - 19ZZ.osz",
             @"2127811 Wiklund - Joy of Living (Cut Ver.).osz",
         };

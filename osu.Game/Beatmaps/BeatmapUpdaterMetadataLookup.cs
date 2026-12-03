@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using osu.Framework.Platform;
+using osu.Game.Extensions;
 using osu.Game.Online.API;
 
 namespace osu.Game.Beatmaps
@@ -76,6 +77,8 @@ namespace osu.Game.Beatmaps
                 {
                     beatmapInfo.Status = res.BeatmapStatus;
                     beatmapInfo.Metadata.Author.OnlineID = res.AuthorID;
+                    beatmapInfo.Metadata.UserTags.Clear();
+                    beatmapInfo.Metadata.UserTags.AddRange(res.UserTags);
                 }
             }
 
@@ -88,6 +91,14 @@ namespace osu.Game.Beatmaps
                 beatmapSet.Status = representative.BeatmapSetStatus ?? BeatmapOnlineStatus.None;
                 beatmapSet.DateRanked = representative.DateRanked;
                 beatmapSet.DateSubmitted = representative.DateSubmitted;
+
+                if (beatmapSet.OnlineOffset != representative.OnlineOffset)
+                {
+                    beatmapSet.OnlineOffset = representative.OnlineOffset;
+
+                    foreach (var beatmap in beatmapSet.Beatmaps)
+                        beatmap.UserSettings.Offset = 0;
+                }
             }
         }
 
