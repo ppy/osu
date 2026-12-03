@@ -428,11 +428,13 @@ namespace osu.Game.Skinning
             });
         }
 
-        public void Rename(Live<SkinInfo> skin, string newName)
+        public void Rename(Live<SkinInfo> skin, string newName) => UpdateMetadata(skin, s => s.Name = newName);
+
+        public void UpdateMetadata(Live<SkinInfo> skin, Action<SkinInfo> performUpdate)
         {
             skin.PerformWrite(s =>
             {
-                s.Name = newName;
+                performUpdate(s);
                 skinImporter.UpdateSkinIniMetadata(s, s.Realm!);
             });
         }
