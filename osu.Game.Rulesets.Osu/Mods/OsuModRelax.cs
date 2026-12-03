@@ -37,7 +37,7 @@ namespace osu.Game.Rulesets.Osu.Mods
 
         private bool isDownState;
         private bool wasLeft;
-        private double previousTime;
+        private double lastProcessTime;
 
         private OsuInputManager osuInputManager = null!;
 
@@ -88,11 +88,8 @@ namespace osu.Game.Rulesets.Osu.Mods
 
             foreach (var h in playfield.HitObjectContainer.AliveObjects.OfType<DrawableOsuHitObject>())
             {
-                // Perfect timing is handled by the hitcircle itself. If we're using Perfect Timing, we don't need to look ahead.
-                float relaxLeniency = PerfectTiming.Value ? 0 : RELAX_LENIENCY;
-
                 // we are not yet close enough to the object.
-                if (time < h.HitObject.StartTime - relaxLeniency)
+                if (time < h.HitObject.StartTime - RELAX_LENIENCY)
                     break;
 
                 // already hit or beyond the hittable end time.
@@ -130,20 +127,16 @@ namespace osu.Game.Rulesets.Osu.Mods
             else if (isDownState && time - lastStateChangeTime > AutoGenerator.KEY_UP_DELAY)
                 changeState(false);
 
-            previousTime = time;
+            lastProcessTime = time;
 
             void handleHitCircle(DrawableHitCircle circle)
             {
                 Debug.Assert(circle.HitObject.HitWindows != null);
 
-                // If we use perfect timing, we click the circle exactly on time.
                 if (PerfectTiming.Value)
                 {
-                    // Use previousTime and current time to detect crossing the hit window
-                    if (previousTime < circle.HitObject.StartTime && time >= circle.HitObject.StartTime)
-                    {
-                        requiresHit = true;
-                    }
+                    // Trigger a click only when crossing the start time value.
+                    requiresHit |= lastProcessTime < circle.HitObject.StartTime && time >= circle.HitObject.StartTime;
                 }
                 else
                 {
