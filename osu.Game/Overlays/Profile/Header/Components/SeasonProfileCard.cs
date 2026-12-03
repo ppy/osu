@@ -53,13 +53,7 @@ namespace osu.Game.Overlays.Profile.Header.Components
 
         private void updateDisplay()
         {
-            if (User.Value == null)
-            {
-                Hide();
-                return;
-            }
-
-            var stats = User.Value.User.CurrentSeasonStatistics;
+            var stats = User.Value?.User.CurrentSeasonStatistics;
 
             if (stats == null)
             {
@@ -67,17 +61,17 @@ namespace osu.Game.Overlays.Profile.Header.Components
                 return;
             }
 
+            Show();
+
             var divisionName = getDivisionName(stats);
 
             Value.Text = divisionName;
             Value.Colour = OsuColour.ForRankingTier(stats.Division.Tier);
 
             Clear();
+
             LoadComponentAsync(new SeasonDivisionBadge(stats.Division), Add);
-
             TooltipContent = new SeasonTooltipData(colourProvider, stats, divisionName);
-
-            Show();
         }
 
         private LocalisableString getDivisionName(APISeasonStatistics stats)
