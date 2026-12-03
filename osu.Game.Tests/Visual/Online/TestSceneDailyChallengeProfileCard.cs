@@ -6,7 +6,7 @@ using NUnit.Framework;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
 using osu.Framework.Graphics;
-using osu.Framework.Graphics.Shapes;
+using osu.Framework.Graphics.Containers;
 using osu.Framework.Testing;
 using osu.Game.Online.API.Requests.Responses;
 using osu.Game.Overlays;
@@ -14,11 +14,10 @@ using osu.Game.Overlays.Profile;
 using osu.Game.Overlays.Profile.Header.Components;
 using osu.Game.Rulesets.Osu;
 using osu.Game.Scoring;
-using osuTK;
 
 namespace osu.Game.Tests.Visual.Online
 {
-    public partial class TestSceneUserProfileDailyChallenge : OsuManualInputManagerTestScene
+    public partial class TestSceneDailyChallengeProfileCard : OsuManualInputManagerTestScene
     {
         [Cached]
         private readonly Bindable<UserProfileData?> userProfileData = new Bindable<UserProfileData?>(new UserProfileData(new APIUser(), new OsuRuleset().RulesetInfo));
@@ -26,26 +25,18 @@ namespace osu.Game.Tests.Visual.Online
         [Cached]
         private OverlayColourProvider colourProvider = new OverlayColourProvider(OverlayColourScheme.Pink);
 
-        private DailyChallengeStatsDisplay display = null!;
+        private DailyChallengeProfileCard display = null!;
 
         [SetUpSteps]
         public void SetUpSteps()
         {
-            AddStep("create", () =>
+            AddStep("create", () => Child = new Container
             {
-                Clear();
-                Add(new Box
-                {
-                    RelativeSizeAxes = Axes.Both,
-                    Colour = colourProvider.Background2,
-                });
-                Add(display = new DailyChallengeStatsDisplay
-                {
-                    Anchor = Anchor.Centre,
-                    Origin = Anchor.Centre,
-                    Scale = new Vector2(1f),
-                    User = { BindTarget = userProfileData },
-                });
+                AutoSizeAxes = Axes.Y,
+                Width = 300,
+                Anchor = Anchor.Centre,
+                Origin = Anchor.Centre,
+                Child = display = new DailyChallengeProfileCard { User = { BindTarget = userProfileData } },
             });
 
             AddStep("set local user", () => update(s => s.UserID = API.LocalUser.Value.Id));
