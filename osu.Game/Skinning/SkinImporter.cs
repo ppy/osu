@@ -79,8 +79,7 @@ namespace osu.Game.Skinning
                         if (!string.IsNullOrEmpty(decodedSkinIni.SkinInfo.Name))
                             skinInfo.Name = decodedSkinIni.SkinInfo.Name;
 
-                        if (!string.IsNullOrEmpty(decodedSkinIni.SkinInfo.Creator))
-                            skinInfo.Creator = decodedSkinIni.SkinInfo.Creator;
+                        skinInfo.Creator = decodedSkinIni.SkinInfo.Creator;
                     }
                 }
 
