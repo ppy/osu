@@ -807,7 +807,7 @@ namespace osu.Game.Overlays.SkinEditor
         {
             protected override OsuDropdown<GlobalSkinnableContainerLookup?> CreateDropdown() => new LocalisedDropdownControl();
 
-            protected new partial class LocalisedDropdownControl : DropdownControl
+            protected partial class LocalisedDropdownControl : DropdownControl
             {
                 protected override LocalisableString GenerateItemText(GlobalSkinnableContainerLookup? item)
                 {
