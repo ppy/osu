@@ -21,7 +21,7 @@ namespace osu.Game.Rulesets.Catch.Difficulty
 {
     public class CatchDifficultyCalculator : DifficultyCalculator
     {
-        private const double difficulty_multiplier = 6.02;
+        private const double difficulty_multiplier = 5.965;
 
         public override int Version => 20260706;
 
