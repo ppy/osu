@@ -44,7 +44,7 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
         private void load(OsuColour colours)
         {
             DarkerColour = colours.Green3;
-            LighterColour = colours.Green1;
+            LighterColour = colours.Green4;
         }
 
         protected override void LoadComplete()
