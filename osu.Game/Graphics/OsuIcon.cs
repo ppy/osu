@@ -149,6 +149,7 @@ namespace osu.Game.Graphics
         public static IconUsage ModApproachDifferent => get(OsuIconMapping.ModApproachDifferent);
         public static IconUsage ModAutopilot => get(OsuIconMapping.ModAutopilot);
         public static IconUsage ModAutoplay => get(OsuIconMapping.ModAutoplay);
+        public static IconUsage ModRottenFruits => get(OsuIconMapping.ModRottenFruits);
         public static IconUsage ModBarrelRoll => get(OsuIconMapping.ModBarrelRoll);
         public static IconUsage ModBlinds => get(OsuIconMapping.ModBlinds);
         public static IconUsage ModBloom => get(OsuIconMapping.ModBloom);
@@ -572,6 +573,9 @@ namespace osu.Game.Graphics
 
             [Description(@"Mods/mod-autoplay")]
             ModAutoplay,
+
+            [Description(@"Mods/mod-rotten-fruits")]
+            ModRottenFruits,
 
             [Description(@"Mods/mod-barrel-roll")]
             ModBarrelRoll,

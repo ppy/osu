@@ -3,9 +3,11 @@
 
 using System;
 using osu.Framework.Graphics;
+using osu.Framework.Graphics.Sprites;
 using osu.Framework.Localisation;
 using osu.Framework.Utils;
 using osu.Game.Beatmaps;
+using osu.Game.Graphics;
 using osu.Game.Rulesets.Catch.Objects;
 using osu.Game.Rulesets.Catch.Objects.Drawables;
 using osu.Game.Rulesets.Catch.UI;
@@ -21,6 +23,7 @@ namespace osu.Game.Rulesets.Catch.Mods
     {
         public override string Name => "Rotten Fruits";
         public override LocalisableString Description => "The fruit has gone bad... dodge it!";
+        public override IconUsage? Icon => OsuIcon.ModRottenFruits;
         public override string Acronym => "RF";
         public override Type[] IncompatibleMods => new[] { typeof(CatchModAutoplay), typeof(CatchModCinema) };
         public override ModType Type => ModType.Conversion;
