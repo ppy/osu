@@ -4,6 +4,7 @@
 using osu.Framework.Allocation;
 using osu.Framework.Audio;
 using osu.Framework.Bindables;
+using osu.Framework.Extensions.ObjectExtensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Shapes;
 using osu.Game.Graphics.Containers;
@@ -66,8 +67,12 @@ namespace osu.Game.Overlays
 
         protected void RemoveAudioAdjustments()
         {
-            audio?.Tracks.RemoveAdjustment(AdjustableProperty.Volume, audioVolume);
-            audio?.Samples.RemoveAdjustment(AdjustableProperty.Volume, audioVolume);
+            if (audio.IsNotNull())
+            {
+                audio.Tracks.RemoveAdjustment(AdjustableProperty.Volume, audioVolume);
+                audio.Samples.RemoveAdjustment(AdjustableProperty.Volume, audioVolume);
+            }
+
             drawableRuleset?.Audio.RemoveAdjustment(AdjustableProperty.Volume, audioVolume);
         }
 
