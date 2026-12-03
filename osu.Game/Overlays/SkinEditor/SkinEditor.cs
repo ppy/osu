@@ -805,17 +805,10 @@ namespace osu.Game.Overlays.SkinEditor
 
         public partial class WorkingLayerDropdown : SettingsDropdown<GlobalSkinnableContainerLookup?>
         {
-            protected override OsuDropdown<GlobalSkinnableContainerLookup?> CreateDropdown() => new DropdownControl();
+            protected override OsuDropdown<GlobalSkinnableContainerLookup?> CreateDropdown() => new LocalisedDropdownControl();
 
-            protected new partial class DropdownControl : OsuDropdown<GlobalSkinnableContainerLookup?>
+            protected new partial class LocalisedDropdownControl : DropdownControl
             {
-                public DropdownControl()
-                {
-                    RelativeSizeAxes = Axes.X;
-                }
-
-                protected override DropdownMenu CreateMenu() => base.CreateMenu().With(m => m.MaxHeight = 200);
-
                 protected override LocalisableString GenerateItemText(GlobalSkinnableContainerLookup? item)
                 {
                     if (item == null)
