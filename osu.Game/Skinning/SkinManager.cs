@@ -74,6 +74,7 @@ namespace osu.Game.Skinning
         {
             ID = SkinInfo.RANDOM_SKIN,
             Name = "<Random Skin>",
+            Protected = true,
         }.ToLiveUnmanaged();
 
         public override bool PauseImports

@@ -1417,6 +1417,9 @@ namespace osu.Game
                 // Turns out we don't really want this.
                 foreach (var skin in SkinManager.GetAllUsableSkins())
                 {
+                    if (skin.Value.Protected)
+                        continue;
+
                     if (skin.Value.Creator == "Unknown")
                         SkinManager.UpdateMetadata(skin, s => s.Creator = string.Empty);
                 }
