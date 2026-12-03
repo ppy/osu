@@ -14,6 +14,7 @@ using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Cursor;
 using osu.Framework.Graphics.Shapes;
+using osu.Framework.Localisation;
 using osu.Framework.Logging;
 using osu.Framework.Screens;
 using osu.Game.Audio;
@@ -75,9 +76,9 @@ namespace osu.Game.Screens.OnlinePlay.Multiplayer
         /// </summary>
         private const float row_padding = 10;
 
-        public override string Title { get; }
+        public override string Description { get; }
 
-        public override string ShortTitle => "room";
+        public override LocalisableString Title => OnlinePlayStrings.RoomTitle;
 
         public override bool? ApplyModTrackAdjustments => true;
 
@@ -162,7 +163,7 @@ namespace osu.Game.Screens.OnlinePlay.Multiplayer
         {
             this.room = room;
 
-            Title = room.RoomID == null ? "New room" : room.Name;
+            Description = room.RoomID == null ? "New room" : room.Name;
             Activity.Value = new UserActivity.InLobby(room);
 
             Padding = new MarginPadding
@@ -173,7 +174,7 @@ namespace osu.Game.Screens.OnlinePlay.Multiplayer
         }
 
         [BackgroundDependencyLoader]
-        private void load()
+        private void load(OverlayColourProvider colourProvider)
         {
             sampleStart = audio.Samples.Get(@"SongSelect/confirm-selection");
 
@@ -228,7 +229,7 @@ namespace osu.Game.Screens.OnlinePlay.Multiplayer
                                                     new Box
                                                     {
                                                         RelativeSizeAxes = Axes.Both,
-                                                        Colour = Color4Extensions.FromHex(@"3e3a44") // Temporary.
+                                                        Colour = colourProvider.Background4,
                                                     },
                                                     new GridContainer
                                                     {

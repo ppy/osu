@@ -168,7 +168,7 @@ namespace osu.Game.Overlays.SkinEditor
                                                     {
                                                         new EditorMenuItem(Web.CommonStrings.ButtonsSave, MenuItemType.Standard, () => Save()) { Hotkey = new Hotkey(PlatformAction.Save) },
                                                         new EditorMenuItem(CommonStrings.Export, MenuItemType.Standard, () => skins.ExportCurrentSkin()) { Action = { Disabled = !RuntimeInfo.IsDesktop } },
-                                                        new EditorMenuItem(EditorStrings.EditExternally, MenuItemType.Standard, () => _ = editExternally()) { Action = { Disabled = !RuntimeInfo.IsDesktop } },
+                                                        new EditorMenuItem(LocalisableString.Interpolate($@"{EditorStrings.EditExternally}..."), MenuItemType.Standard, () => _ = editExternally()) { Action = { Disabled = !RuntimeInfo.IsDesktop } },
                                                         new OsuMenuItemSpacer(),
                                                         new EditorMenuItem(CommonStrings.RevertToDefault, MenuItemType.Destructive, () => dialogOverlay?.Push(new RevertConfirmDialog(revert))),
                                                         new OsuMenuItemSpacer(),
@@ -407,7 +407,7 @@ namespace osu.Game.Overlays.SkinEditor
                 {
                     Children = new Drawable[]
                     {
-                        new SettingsDropdown<GlobalSkinnableContainerLookup?>
+                        new WorkingLayerDropdown
                         {
                             Items = availableTargets.Select(t => t.Lookup).Distinct(),
                             Current = selectedTarget,
@@ -800,6 +800,22 @@ namespace osu.Game.Overlays.SkinEditor
                 HeaderText = CommonStrings.RevertToDefault;
                 BodyText = SkinEditorStrings.RevertToDefaultDescription;
                 DangerousAction = revert;
+            }
+        }
+
+        public partial class WorkingLayerDropdown : SettingsDropdown<GlobalSkinnableContainerLookup?>
+        {
+            protected override OsuDropdown<GlobalSkinnableContainerLookup?> CreateDropdown() => new LocalisedDropdownControl();
+
+            protected partial class LocalisedDropdownControl : DropdownControl
+            {
+                protected override LocalisableString GenerateItemText(GlobalSkinnableContainerLookup? item)
+                {
+                    if (item == null)
+                        return base.GenerateItemText(item);
+
+                    return item.GetWorkingLayerDescription();
+                }
             }
         }
 

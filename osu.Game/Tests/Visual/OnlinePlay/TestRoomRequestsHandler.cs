@@ -250,6 +250,12 @@ namespace osu.Game.Tests.Visual.OnlinePlay
                     roomToClose.EndDate = DateTimeOffset.UtcNow;
                     closePlaylistRequest.TriggerSuccess();
                     return true;
+
+                case JoinChannelRequest joinChannel:
+                {
+                    joinChannel.TriggerSuccess();
+                    return true;
+                }
             }
 
             List<APIBeatmap> createResponseBeatmaps(params int[] beatmapIds)
