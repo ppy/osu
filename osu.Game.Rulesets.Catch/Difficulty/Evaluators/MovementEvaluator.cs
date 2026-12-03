@@ -117,7 +117,7 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
                 if (catchLast != null && catchLast.LastObject.HyperDash) // Edge dashes are harder when they appear right after a hyperdash.
                     edgeDashMultiplier *= 1.3;
                 if (catchLast != null && catchCurrent.MovementDirection == catchLast.MovementDirection)
-                    edgeDashMultiplier *= 0.75;
+                    edgeDashMultiplier *= 0.75; // Edge dashes in the middle of the streams are easier for both precision and positioning.
 
                 distanceAddition *= 1.0 + edgeDashMultiplier * (30 - catchCurrent.LastObject.DistanceToHyperDash) / 30;
             }
