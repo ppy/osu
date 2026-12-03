@@ -7,6 +7,7 @@ using osu.Framework.Allocation;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Testing;
 using osu.Game.Configuration;
+using osu.Game.Rulesets.Mania.Objects;
 using osu.Game.Rulesets.Mania.UI;
 using osu.Game.Tests.Visual;
 using osuTK.Input;
@@ -61,7 +62,7 @@ namespace osu.Game.Rulesets.Mania.Tests.Editor
         public void TestNoTwoObjectsAtSameTimeAndColumn()
         {
             AddStep("change seek setting to false", () => config.SetValue(OsuSetting.EditorAutoSeekOnPlacement, false));
-            AddStep("clear beatmap", () => EditorBeatmap.Clear());
+            emptyBeatmap();
 
             AddStep("select note placement tool", () => InputManager.Key(Key.Number2));
             AddStep("move mouse to centre of last column", () => InputManager.MoveMouseTo(this.ChildrenOfType<Column>().Last().ScreenSpaceDrawQuad.Centre));
@@ -77,6 +78,41 @@ namespace osu.Game.Rulesets.Mania.Tests.Editor
             AddStep("move mouse to centre of last column", () => InputManager.MoveMouseTo(this.ChildrenOfType<Column>().Last().ScreenSpaceDrawQuad.Centre));
             AddStep("place note", () => InputManager.Click(MouseButton.Left));
             AddAssert("beatmap has 2 objects", () => EditorBeatmap.HitObjects, () => Has.Count.EqualTo(2));
+        }
+
+        [Test]
+        public void TestHoldPlacement()
+        {
+            emptyBeatmap();
+
+            AddStep("Seek to 4000", () => EditorClock.Seek(4000));
+            AddStep("Select hold", () => InputManager.Key(Key.Number3));
+
+            AddStep("move mouse to centre of last column", () => InputManager.MoveMouseTo(this.ChildrenOfType<Column>().Last().ScreenSpaceDrawQuad.Centre));
+            AddStep("begin placement", () => InputManager.PressButton(MouseButton.Left));
+            AddStep("move mouse to centre of last column", () => InputManager.MoveMouseTo(this.ChildrenOfType<Column>().Last().ScreenSpaceDrawQuad.TopLeft));
+            AddStep("end placement", () => InputManager.ReleaseButton(MouseButton.Left));
+
+            AddAssert("beatmap has one hold", () => EditorBeatmap.HitObjects.OfType<HoldNote>(), () => Has.One.Items);
+        }
+
+        [Test]
+        public void TestHoldWithNoDurationNotePlacement()
+        {
+            emptyBeatmap();
+
+            AddStep("Seek to 4000", () => EditorClock.Seek(4000));
+            AddStep("Select hold", () => InputManager.Key(Key.Number3));
+
+            AddStep("move mouse to centre of last column", () => InputManager.MoveMouseTo(this.ChildrenOfType<Column>().Last().ScreenSpaceDrawQuad.Centre));
+            AddStep("place note", () => InputManager.Click(MouseButton.Left));
+
+            AddAssert("beatmap has one note", () => EditorBeatmap.HitObjects.OfType<Note>(), () => Has.One.Items);
+        }
+
+        private void emptyBeatmap()
+        {
+            AddStep("clear beatmap", () => EditorBeatmap.Clear());
         }
 
         private void placeObject()
