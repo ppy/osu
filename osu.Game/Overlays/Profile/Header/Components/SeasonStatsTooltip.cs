@@ -172,8 +172,15 @@ namespace osu.Game.Overlays.Profile.Header.Components
             };
         }
 
+        private SeasonTooltipData? lastContent;
+
         public void SetContent(SeasonTooltipData content)
         {
+            if (content == lastContent)
+                return;
+
+            lastContent = content;
+
             var statistics = content.Statistics;
             var colourProvider = content.ColourProvider;
 
