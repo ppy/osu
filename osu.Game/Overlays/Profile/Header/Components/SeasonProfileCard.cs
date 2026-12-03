@@ -1,7 +1,6 @@
 // Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
-using System.Diagnostics;
 using System.Linq;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
@@ -86,9 +85,7 @@ namespace osu.Game.Overlays.Profile.Header.Components
             if (stats.Season.RulesetID == null || stats.Season.VariantID == null)
                 return stats.Division.Name;
 
-            var ruleset = rulesets.GetRuleset(stats.Season.RulesetID.Value)?.CreateInstance();
-
-            Debug.Assert(ruleset != null);
+            var ruleset = rulesets.GetRuleset(stats.Season.RulesetID.Value)!.CreateInstance();
 
             if (!ruleset.GameplayVariants.Any())
                 return stats.Division.Name;
