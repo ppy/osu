@@ -128,6 +128,12 @@ namespace osu.Game.Overlays.Profile.Header.Components
                     Texture = textures.Get(division.ImageUrl),
                 };
             }
+
+            protected override void LoadComplete()
+            {
+                base.LoadComplete();
+                this.FadeInFromZero(500, Easing.OutQuint);
+            }
         }
     }
 }
