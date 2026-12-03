@@ -27,10 +27,6 @@ namespace osu.Game.Rulesets.Mania.Edit.Blueprints
         [Resolved]
         private IScrollingInfo scrollingInfo { get; set; } = null!;
 
-        protected override bool IsValidForPlacement => base.IsValidForPlacement && (PlacementActive == PlacementState.Waiting || Precision.DefinitelyBigger(HitObject.Duration, 0));
-
-        private bool isValidForNotePlacement => base.IsValidForPlacement && Precision.AlmostEquals(HitObject.Duration, 0);
-
         public HoldNotePlacementBlueprint()
             : base(new HoldNote())
         {
@@ -96,7 +92,7 @@ namespace osu.Game.Rulesets.Mania.Edit.Blueprints
         public override void EndPlacement(bool commit)
         {
             // Matching osu!stable's editor behaviour, zero duration holds become notes where possible.
-            if (commit && !IsValidForPlacement && isValidForNotePlacement)
+            if (commit && Precision.AlmostEquals(HitObject.Duration, 0))
             {
                 placementHandler.CommitPlacement(new Note
                 {
