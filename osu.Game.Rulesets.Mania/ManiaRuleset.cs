@@ -468,7 +468,7 @@ namespace osu.Game.Rulesets.Mania
                     yield break;
                 }
 
-                yield return new StatisticItemPanel("Timing Distribution")
+                yield return new StatisticItemPanel(ResultsScreenStrings.TimingDistributionGraphPanelHeader)
                 {
                     Child = new HitEventTimingDistributionGraph(scoreWithReplayData.HitEvents)
                     {
