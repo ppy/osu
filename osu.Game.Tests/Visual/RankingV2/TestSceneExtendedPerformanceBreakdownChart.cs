@@ -24,6 +24,8 @@ namespace osu.Game.Tests.Visual.RankingV2
         [Cached]
         private OverlayColourProvider colourProvider = new OverlayColourProvider(OverlayColourScheme.Blue);
 
+        private int count = 6;
+
         [Test]
         public void TestAppearance()
         {
@@ -101,6 +103,8 @@ namespace osu.Game.Tests.Visual.RankingV2
 
             AddSliderStep("pie count", 0, 10, 6, count =>
             {
+                this.count = count;
+
                 if (chart.IsNotNull())
                 {
                     var performance = new TestPerformanceAttributes(count, RNG.NextDouble);
@@ -113,8 +117,8 @@ namespace osu.Game.Tests.Visual.RankingV2
             {
                 if (chart.IsNotNull())
                 {
-                    var performance = new TestPerformanceAttributes(5, () => val);
-                    var perfectPerformance = new TestPerformanceAttributes(5, () => 1);
+                    var performance = new TestPerformanceAttributes(count, () => val);
+                    var perfectPerformance = new TestPerformanceAttributes(count, () => 1);
                     chart.SetPerformance(new PerformanceBreakdown(performance, perfectPerformance));
                 }
             });
