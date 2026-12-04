@@ -17,6 +17,8 @@ namespace osu.Game.Online.Rooms
     [JsonObject(MemberSerialization.OptIn)]
     public partial class Room : INotifyPropertyChanged
     {
+        public const int DELETION_GRACE_MINUTES = 5;
+
         public event PropertyChangedEventHandler? PropertyChanged;
 
         /// <summary>
@@ -279,8 +281,6 @@ namespace osu.Game.Online.Rooms
             set => SetField(ref pinned, value);
         }
 
-        private const int deletion_grace_minutes = 5;
-
         public TimeSpan? DeletionGracePeriodRemaining
         {
             get
@@ -288,14 +288,12 @@ namespace osu.Game.Online.Rooms
                 if (Type != MatchType.Playlists)
                     return null;
 
-                return startDate?.AddMinutes(deletion_grace_minutes) - DateTimeOffset.Now;
+                return startDate?.AddMinutes(DELETION_GRACE_MINUTES) - DateTimeOffset.Now;
             }
         }
 
         [MemberNotNullWhen(true, nameof(DeletionGracePeriodRemaining))]
         public bool InDeletionGracePeriod => DeletionGracePeriodRemaining > TimeSpan.Zero && !HasEnded;
-
-        public bool DeletedEarly => EndDate - StartDate <= TimeSpan.FromMinutes(deletion_grace_minutes);
 
         [JsonProperty("id")]
         private long? roomId;
