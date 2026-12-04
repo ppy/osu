@@ -23,6 +23,11 @@ namespace osu.Game.Screens.RankingV2.Legacy
 
         public override bool ReceivePositionalInputAt(Vector2 screenSpacePos) => true;
 
+        [Resolved]
+        private IResultsScreenV2? results { get; set; }
+
+        private readonly IBindable<ExtendedResultsView?> activeExtendedView = new Bindable<ExtendedResultsView?>();
+
         [BackgroundDependencyLoader]
         private void load(IBindable<IScoreInfo> _)
         {
@@ -36,8 +41,11 @@ namespace osu.Game.Screens.RankingV2.Legacy
                 AccentColour = Colour4.BlueViolet,
                 Text = ResultsScreenStrings.LegacyOnlineRankingButtonText,
                 Size = new Vector2(200, 30) * LegacySkin.STABLE_MAGIC_SCALE_FACTOR,
-                Action = () => { },
+                Action = () => results?.SetExtendedView(ExtendedResultsView.MoreStatistics),
             };
+
+            if (results != null)
+                activeExtendedView.BindTo(results.ActiveExtendedView);
         }
 
         #region ISerialisableDrawable

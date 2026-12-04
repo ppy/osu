@@ -1,14 +1,25 @@
 // Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
+using System;
 using System.Linq;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
 using osu.Framework.Graphics;
+using osu.Framework.Graphics.Containers;
+using osu.Framework.Graphics.Shapes;
+using osu.Framework.Layout;
+using osu.Framework.Screens;
+using osu.Framework.Utils;
+using osu.Game.Graphics;
+using osu.Game.Graphics.Containers;
+using osu.Game.Online;
 using osu.Game.Overlays;
 using osu.Game.Scoring;
 using osu.Game.Screens.Footer;
 using osu.Game.Screens.Play;
+using osu.Game.Screens.RankingV2.Argon;
+using osu.Game.Screens.RankingV2.Extended;
 using osu.Game.Skinning;
 
 namespace osu.Game.Screens.RankingV2
@@ -18,14 +29,33 @@ namespace osu.Game.Screens.RankingV2
         [Cached(typeof(IBindable<IScoreInfo>))]
         private Bindable<IScoreInfo> score = new Bindable<IScoreInfo>();
 
+        [Cached(typeof(IBindable<ScoreBasedUserStatisticsUpdate?>))]
+        private Bindable<ScoreBasedUserStatisticsUpdate?> statisticsUpdate = new Bindable<ScoreBasedUserStatisticsUpdate?>();
+
         [Cached]
         private OverlayColourProvider colourProvider = new OverlayColourProvider(OverlayColourScheme.Blue);
 
+        [Resolved]
+        private OsuColour colours { get; set; } = null!;
+
+        private readonly Bindable<ExtendedResultsView?> activeExtendedView = new Bindable<ExtendedResultsView?>();
+        private readonly LayoutValue drawSizeLayout;
+
+        private OsuScrollContainer scroll = null!;
+
         private SkinnableContainer mainScreen = null!;
+
+        private Container extendedView = null!;
+        private Drawable extendedScreenHeightEnforcer = null!;
+        private Drawable ranking = null!;
+        private Drawable moreStatistics = null!;
+        private Drawable catalogue = null!;
 
         public SoloResultsScreenV2(IScoreInfo score)
         {
             this.score.Value = score;
+
+            AddLayout(drawSizeLayout = new LayoutValue(Invalidation.DrawSize));
         }
 
         [BackgroundDependencyLoader]
@@ -33,9 +63,55 @@ namespace osu.Game.Screens.RankingV2
         {
             InternalChildren =
             [
-                mainScreen = new SkinnableContainer(new GlobalSkinnableContainerLookup(GlobalSkinnableContainers.Results))
+                scroll = new OsuScrollContainer
                 {
                     RelativeSizeAxes = Axes.Both,
+                    Child = new FillFlowContainer
+                    {
+                        RelativeSizeAxes = Axes.X,
+                        AutoSizeAxes = Axes.Y,
+                        Children =
+                        [
+                            mainScreen = new SkinnableContainer(new GlobalSkinnableContainerLookup(GlobalSkinnableContainers.Results))
+                            {
+                                RelativeSizeAxes = Axes.X,
+                            },
+                            extendedView = new Container
+                            {
+                                RelativeSizeAxes = Axes.X,
+                                AutoSizeAxes = Axes.Y,
+                                AutoSizeEasing = Easing.OutQuint,
+                                AutoSizeDuration = 300,
+                                Padding = new MarginPadding
+                                {
+                                    Bottom = ScreenFooter.HEIGHT,
+                                },
+                                Children = new[]
+                                {
+                                    new Box
+                                    {
+                                        RelativeSizeAxes = Axes.Both,
+                                        Colour = Colour4.Black,
+                                        Alpha = 0.6f,
+                                    },
+                                    extendedScreenHeightEnforcer = Empty(),
+                                    ranking = new Container
+                                    {
+                                        RelativeSizeAxes = Axes.Both,
+                                        Child = new ScreenWhiteBox.UnderConstructionMessage(@"Ranking"),
+                                        Alpha = 0,
+                                    },
+                                    moreStatistics = new MoreStatisticsView(),
+                                    catalogue = new Container
+                                    {
+                                        RelativeSizeAxes = Axes.Both,
+                                        Child = new ScreenWhiteBox.UnderConstructionMessage(@"Catalogue"),
+                                        Alpha = 0,
+                                    },
+                                },
+                            }
+                        ],
+                    },
                 },
             ];
         }
@@ -48,10 +124,39 @@ namespace osu.Game.Screens.RankingV2
         {
             base.LoadComplete();
 
-            score.BindValueChanged(_ => updateState(), true);
+            score.BindValueChanged(_ => updateScore(), true);
         }
 
-        private void updateState()
+        protected override void Update()
+        {
+            base.Update();
+
+            if (!drawSizeLayout.IsValid)
+            {
+                // Scroll containers autosize their content along the scrolling axis.
+                // The main screen and the subscreens here must occupy the full vertical height of the screen.
+                // This creates a problem as the naive solution of specifying relative sizing along Y axis will result in zero height.
+                // This does the height transfer manually instead to make work.
+                mainScreen.Height = DrawHeight;
+                extendedScreenHeightEnforcer.Height = DrawHeight - ScreenFooter.HEIGHT;
+                drawSizeLayout.Validate();
+            }
+
+            // To help the user out, automatically scroll to the relevant view once the user has scrolled enough on their own.
+            // TODO: When the user is dragging, this results in an instant jump.
+            // This isn't easy to fix (would need to override baseline framework scroll behaviour somehow) and it's not even clear if that's helpful.
+            const double scroll_threshold = 200;
+
+            if (Precision.AlmostEquals(scroll.Current, scroll.Target, 10))
+            {
+                if (activeExtendedView.Value == null && scroll.Current > scroll_threshold)
+                    SetExtendedView(lastView);
+                else if (activeExtendedView.Value != null && scroll.Current < DrawHeight - scroll_threshold)
+                    SetExtendedView(null);
+            }
+        }
+
+        private void updateScore()
         {
             // `SkinnableModDisplay` binds to the global mods bindable to read mods to display
             // setting it here seems less bad than adjusting that component to receive an `IScoreInfo` and magically decide what to show.
@@ -59,9 +164,72 @@ namespace osu.Game.Screens.RankingV2
             Mods.Value = score.Value.Mods.Select(m => m.ToMod(ruleset)).ToArray();
         }
 
-        #region IResultsScreenV2
+        public override bool OnExiting(ScreenExitEvent e)
+        {
+            if (activeExtendedView.Value != null)
+            {
+                SetExtendedView(null);
+                return true;
+            }
+
+            return base.OnExiting(e);
+        }
+
+        #region Transition management
 
         Bindable<ScreenFooterContent?> IResultsScreenV2.FooterContent => FooterContent;
+
+        public IBindable<ExtendedResultsView?> ActiveExtendedView => activeExtendedView;
+
+        /// <summary>
+        /// Tracks the last extended view that the user has seen.
+        /// Used to coordinate transitions.
+        /// </summary>
+        private ExtendedResultsView lastView = ExtendedResultsView.MoreStatistics;
+
+        public void SetExtendedView(ExtendedResultsView? newView)
+        {
+            lastView = activeExtendedView.Value ?? lastView;
+
+            if (newView == null)
+            {
+                scroll.ScrollTo(mainScreen);
+
+                // if `ArgonResultsFooter` is present in `mainScreen` as a skinnable, it'll have taken out a lease on `FooterContent`.
+                // in that case there's no need to manage the footer content.
+                if (!FooterContent.Disabled)
+                    FooterContent.Value = ScreenFooterContent.Legacy(showBackButton: true);
+            }
+            else
+            {
+                scroll.ScrollTo(extendedView);
+
+                // if `ArgonResultsFooter` is present in `mainScreen` as a skinnable, it'll have taken out a lease on `FooterContent`.
+                // in that case there's no need to manage the footer content.
+                if (!FooterContent.Disabled && activeExtendedView.Value == null)
+                    FooterContent.Value = ArgonResultsFooter.CreateFooterContent(colours);
+
+                if (lastView != newView)
+                {
+                    // If scrolling in from the main view, perform the fades instantly
+                    // so that the old content isn't visible while the scroll down from main view occurs.
+                    double duration = activeExtendedView.Value == null ? 0 : 300;
+                    getExtendedView(lastView)?.FadeOut(duration, Easing.InOutQuint);
+                    getExtendedView(newView).FadeIn(duration, Easing.InOutQuint);
+                }
+            }
+
+            activeExtendedView.Value = newView;
+        }
+
+        private Drawable? getExtendedView(ExtendedResultsView? view) => view switch
+        {
+            ExtendedResultsView.Ranking => ranking,
+            ExtendedResultsView.MoreStatistics => moreStatistics,
+            ExtendedResultsView.Catalogue => catalogue,
+            null => null,
+            _ => throw new ArgumentOutOfRangeException(nameof(view), view, null),
+        };
 
         #endregion
     }
