@@ -42,6 +42,7 @@ namespace osu.Game.Screens.RankingV2.Extended
         private OsuSpriteText totalText = null!;
         private Box totalBar = null!;
 
+        private const float pie_height = 200;
         private const float outer_diameter = 150;
         private const float text_radius = outer_diameter / 2 + 5;
 
@@ -75,10 +76,10 @@ namespace osu.Game.Screens.RankingV2.Extended
                 [
                     pieContainer = new Container
                     {
-                        AutoSizeAxes = Axes.Both,
+                        AutoSizeAxes = Axes.X,
+                        Height = pie_height,
                         Anchor = Anchor.TopCentre,
                         Origin = Anchor.TopCentre,
-                        Child = Empty().With(d => d.Size = new Vector2(2 * text_radius)),
                     },
                     new Container
                     {
@@ -195,6 +196,7 @@ namespace osu.Game.Screens.RankingV2.Extended
 
             if (keys.Length == 0)
             {
+                pieContainer.Height = 0;
                 pieContainer.Clear();
                 reveal();
                 return;
@@ -212,10 +214,10 @@ namespace osu.Game.Screens.RankingV2.Extended
                 colours.Red1,
             ];
 
-            // if there is more than one slice present, add radial spacing between the slices
-            // and also additionally move the slices away from the centre a little bit.
-            float sliceSpacing = keys.Length > 1 ? 0.02f : 0;
-            float innerDiameter = keys.Length > 1 ? 15 : 0;
+            const float padding = 5;
+
+            // if there is more than one slice present, move the slices away from the centre a little bit.
+            float innerDiameter = keys.Length > 1 ? padding : 0;
 
             for (int i = 0; i < keys.Length; ++i)
             {
@@ -229,12 +231,12 @@ namespace osu.Game.Screens.RankingV2.Extended
 
                 toLoad.Add(new CircularProgress
                 {
-                    Progress = sliceProportion * (1 - 2 * sliceSpacing),
-                    Rotation = 360f * ((i + sliceSpacing) * sliceProportion),
+                    Progress = sliceProportion,
+                    Rotation = 360f * (i * sliceProportion),
                     Colour = seriesColour,
                     X = innerDiameter / 2 * unitX,
                     Y = innerDiameter / 2 * unitY,
-                    Size = new Vector2((float)((outer_diameter - innerDiameter + 5) * relativeValue)),
+                    Size = new Vector2((float)((outer_diameter - innerDiameter - padding) * relativeValue)),
                     Anchor = Anchor.Centre,
                     Origin = Anchor.Centre,
                 });
@@ -261,7 +263,7 @@ namespace osu.Game.Screens.RankingV2.Extended
                     Y = unitY * text_radius,
                     Colour = seriesColour,
                     Text = attributes[key].DisplayName,
-                    Font = OsuFont.Style.Body.With(weight: FontWeight.Bold),
+                    Font = OsuFont.Style.Body.With(weight: FontWeight.SemiBold),
                 });
 
                 bool valueInsideSlice = relativeValue > 0.6;
@@ -269,6 +271,7 @@ namespace osu.Game.Screens.RankingV2.Extended
                 {
                     Anchor = Anchor.Centre,
                     Origin = valueInsideSlice ? Anchor.Centre : textAnchor,
+                    Font = OsuFont.Style.Caption2,
                     Text = relativeValue.ToLocalisableString(@"P0"),
                     Colour = valueInsideSlice ? colourProvider.Background5 : seriesColour,
                     X = unitX * innerDiameter / 2 + unitX * (outer_diameter - innerDiameter) / 2 * (valueInsideSlice ? (float)relativeValue / 2 : (float)relativeValue + 0.04f),
@@ -278,6 +281,7 @@ namespace osu.Game.Screens.RankingV2.Extended
 
             LoadComponentsAsync(toLoad, loaded =>
             {
+                pieContainer.Height = pie_height;
                 pieContainer.Clear();
                 pieContainer.AddRange(loaded);
 
