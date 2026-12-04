@@ -109,6 +109,16 @@ Unstable Rate: {2:0.00}", earlyAverage, lateAverage, unstableRate);
         /// </summary>
         public static LocalisableString HealthGraphPanelHeader => new TranslatableString(getKey(@"health_graph_panel_header"), @"Health");
 
+        /// <summary>
+        /// "Performance Breakdown"
+        /// </summary>
+        public static LocalisableString PerformanceBreakdownPanelHeader => new TranslatableString(getKey(@"performance_breakdown_panel_header"), @"Performance Breakdown");
+
+        /// <summary>
+        /// "Achieved PP"
+        /// </summary>
+        public static LocalisableString PerformanceBreakdownAchievedPP => new TranslatableString(getKey(@"performance_breakdown_achieved_pp"), @"Achieved PP");
+
         private static string getKey(string key) => $@"{prefix}:{key}";
     }
 }
