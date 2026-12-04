@@ -3,7 +3,6 @@
 
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
-using osu.Framework.Graphics;
 using osu.Game.Screens.Footer;
 
 namespace osu.Game.Screens.RankingV2
@@ -18,8 +17,6 @@ namespace osu.Game.Screens.RankingV2
 
         IBindable<ExtendedResultsView?> ActiveExtendedView { get; }
 
-        void SetExtendedView(ExtendedResultsView? newView, ResultsScreenTransition? customTransition = null);
+        void SetExtendedView(ExtendedResultsView? newView);
     }
-
-    public delegate void ResultsScreenTransition(Drawable mainScreen, Drawable extendedView, Bindable<ScreenFooterContent> footerContent);
 }

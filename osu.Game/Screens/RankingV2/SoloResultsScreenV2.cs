@@ -8,8 +8,11 @@ using osu.Framework.Bindables;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
+using osu.Framework.Layout;
 using osu.Framework.Screens;
+using osu.Framework.Utils;
 using osu.Game.Graphics;
+using osu.Game.Graphics.Containers;
 using osu.Game.Online;
 using osu.Game.Overlays;
 using osu.Game.Scoring;
@@ -18,7 +21,6 @@ using osu.Game.Screens.Play;
 using osu.Game.Screens.RankingV2.Argon;
 using osu.Game.Screens.RankingV2.Extended;
 using osu.Game.Skinning;
-using osuTK;
 
 namespace osu.Game.Screens.RankingV2
 {
@@ -36,17 +38,24 @@ namespace osu.Game.Screens.RankingV2
         [Resolved]
         private OsuColour colours { get; set; } = null!;
 
+        private readonly Bindable<ExtendedResultsView?> activeExtendedView = new Bindable<ExtendedResultsView?>();
+        private readonly LayoutValue drawSizeLayout;
+
+        private OsuScrollContainer scroll = null!;
+
         private SkinnableContainer mainScreen = null!;
 
         private Container extendedView = null!;
+        private Drawable extendedScreenHeightEnforcer = null!;
         private Drawable ranking = null!;
         private Drawable moreStatistics = null!;
         private Drawable catalogue = null!;
-        private readonly Bindable<ExtendedResultsView?> activeExtendedView = new Bindable<ExtendedResultsView?>();
 
         public SoloResultsScreenV2(IScoreInfo score)
         {
             this.score.Value = score;
+
+            AddLayout(drawSizeLayout = new LayoutValue(Invalidation.DrawSize));
         }
 
         [BackgroundDependencyLoader]
@@ -54,36 +63,56 @@ namespace osu.Game.Screens.RankingV2
         {
             InternalChildren =
             [
-                mainScreen = new SkinnableContainer(new GlobalSkinnableContainerLookup(GlobalSkinnableContainers.Results))
+                scroll = new OsuScrollContainer
                 {
                     RelativeSizeAxes = Axes.Both,
-                },
-                extendedView = new Container
-                {
-                    RelativeSizeAxes = Axes.Both,
-                    Alpha = 0,
-                    Children = new[]
+                    Child = new FillFlowContainer
                     {
-                        new Box
-                        {
-                            RelativeSizeAxes = Axes.Both,
-                            Colour = Colour4.Black,
-                            Alpha = 0.6f,
-                        },
-                        ranking = new ScreenWhiteBox.UnderConstructionMessage(@"Ranking")
-                        {
-                            Alpha = 0,
-                        },
-                        moreStatistics = new MoreStatisticsView
-                        {
-                            Alpha = 0,
-                        },
-                        catalogue = new ScreenWhiteBox.UnderConstructionMessage(@"Catalogue")
-                        {
-                            Alpha = 0,
-                        },
-                    }
-                }
+                        RelativeSizeAxes = Axes.X,
+                        AutoSizeAxes = Axes.Y,
+                        Children =
+                        [
+                            mainScreen = new SkinnableContainer(new GlobalSkinnableContainerLookup(GlobalSkinnableContainers.Results))
+                            {
+                                RelativeSizeAxes = Axes.X,
+                            },
+                            extendedView = new Container
+                            {
+                                RelativeSizeAxes = Axes.X,
+                                AutoSizeAxes = Axes.Y,
+                                AutoSizeEasing = Easing.OutQuint,
+                                AutoSizeDuration = 300,
+                                Padding = new MarginPadding
+                                {
+                                    Bottom = ScreenFooter.HEIGHT,
+                                },
+                                Children = new[]
+                                {
+                                    new Box
+                                    {
+                                        RelativeSizeAxes = Axes.Both,
+                                        Colour = Colour4.Black,
+                                        Alpha = 0.6f,
+                                    },
+                                    extendedScreenHeightEnforcer = Empty(),
+                                    ranking = new Container
+                                    {
+                                        RelativeSizeAxes = Axes.Both,
+                                        Child = new ScreenWhiteBox.UnderConstructionMessage(@"Ranking"),
+                                        Alpha = 0,
+                                    },
+                                    moreStatistics = new MoreStatisticsView(),
+                                    catalogue = new Container
+                                    {
+                                        RelativeSizeAxes = Axes.Both,
+                                        Child = new ScreenWhiteBox.UnderConstructionMessage(@"Catalogue"),
+                                        Alpha = 0,
+                                    },
+                                },
+                            }
+                        ],
+                    },
+                },
             ];
         }
 
@@ -98,6 +127,35 @@ namespace osu.Game.Screens.RankingV2
             score.BindValueChanged(_ => updateScore(), true);
         }
 
+        protected override void Update()
+        {
+            base.Update();
+
+            if (!drawSizeLayout.IsValid)
+            {
+                // Scroll containers autosize their content along the scrolling axis.
+                // The main screen and the subscreens here must occupy the full vertical height of the screen.
+                // This creates a problem as the naive solution of specifying relative sizing along Y axis will result in zero height.
+                // This does the height transfer manually instead to make work.
+                mainScreen.Height = DrawHeight;
+                extendedScreenHeightEnforcer.Height = DrawHeight - ScreenFooter.HEIGHT;
+                drawSizeLayout.Validate();
+            }
+
+            // To help the user out, automatically scroll to the relevant view once the user has scrolled enough on their own.
+            // TODO: When the user is dragging, this results in an instant jump.
+            // This isn't easy to fix (would need to override baseline framework scroll behaviour somehow) and it's not even clear if that's helpful.
+            const double scroll_threshold = 200;
+
+            if (Precision.AlmostEquals(scroll.Current, scroll.Target, 10))
+            {
+                if (activeExtendedView.Value == null && scroll.Current > scroll_threshold)
+                    SetExtendedView(lastView);
+                else if (activeExtendedView.Value != null && scroll.Current < DrawHeight - scroll_threshold)
+                    SetExtendedView(null);
+            }
+        }
+
         private void updateScore()
         {
             // `SkinnableModDisplay` binds to the global mods bindable to read mods to display
@@ -108,7 +166,7 @@ namespace osu.Game.Screens.RankingV2
 
         public override bool OnExiting(ScreenExitEvent e)
         {
-            if (ActiveExtendedView.Value != null)
+            if (activeExtendedView.Value != null)
             {
                 SetExtendedView(null);
                 return true;
@@ -117,65 +175,61 @@ namespace osu.Game.Screens.RankingV2
             return base.OnExiting(e);
         }
 
-        #region IResultsScreenV2
+        #region Transition management
 
         Bindable<ScreenFooterContent?> IResultsScreenV2.FooterContent => FooterContent;
 
         public IBindable<ExtendedResultsView?> ActiveExtendedView => activeExtendedView;
 
-        public void SetExtendedView(ExtendedResultsView? newView, ResultsScreenTransition? customTransition = null)
+        /// <summary>
+        /// Tracks the last extended view that the user has seen.
+        /// Used to coordinate transitions.
+        /// </summary>
+        private ExtendedResultsView lastView = ExtendedResultsView.MoreStatistics;
+
+        public void SetExtendedView(ExtendedResultsView? newView)
         {
+            lastView = activeExtendedView.Value ?? lastView;
+
             if (newView == null)
             {
-                (customTransition ?? defaultExtendedViewIn).Invoke(mainScreen, extendedView, FooterContent);
+                scroll.ScrollTo(mainScreen);
+
+                // if `ArgonResultsFooter` is present in `mainScreen` as a skinnable, it'll have taken out a lease on `FooterContent`.
+                // in that case there's no need to manage the footer content.
+                if (!FooterContent.Disabled)
+                    FooterContent.Value = ScreenFooterContent.Legacy(showBackButton: true);
             }
             else
             {
-                (customTransition ?? defaultExtendedViewOut).Invoke(mainScreen, extendedView, FooterContent);
+                scroll.ScrollTo(extendedView);
 
-                (ranking.Alpha, moreStatistics.Alpha, catalogue.Alpha) = newView switch
+                // if `ArgonResultsFooter` is present in `mainScreen` as a skinnable, it'll have taken out a lease on `FooterContent`.
+                // in that case there's no need to manage the footer content.
+                if (!FooterContent.Disabled && activeExtendedView.Value == null)
+                    FooterContent.Value = ArgonResultsFooter.CreateFooterContent(colours);
+
+                if (lastView != newView)
                 {
-                    ExtendedResultsView.Ranking => (1, 0, 0),
-                    ExtendedResultsView.MoreStatistics => (0, 1, 0),
-                    ExtendedResultsView.Catalogue => (0, 0, 1),
-                    _ => throw new ArgumentOutOfRangeException(nameof(ActiveExtendedView), ActiveExtendedView.Value, null)
-                };
+                    // If scrolling in from the main view, perform the fades instantly
+                    // so that the old content isn't visible while the scroll down from main view occurs.
+                    double duration = activeExtendedView.Value == null ? 0 : 300;
+                    getExtendedView(lastView)?.FadeOut(duration, Easing.InOutQuint);
+                    getExtendedView(newView).FadeIn(duration, Easing.InOutQuint);
+                }
             }
 
             activeExtendedView.Value = newView;
         }
 
-        private void defaultExtendedViewIn(Drawable mainScreen, Drawable extendedView, Bindable<ScreenFooterContent> footerContent)
+        private Drawable? getExtendedView(ExtendedResultsView? view) => view switch
         {
-            mainScreen.Anchor = mainScreen.Origin = Anchor.TopLeft;
-            mainScreen.Position = Vector2.Zero;
-            mainScreen.FadeIn(400, Easing.InOutQuint);
-
-            extendedView.Anchor = extendedView.Origin = Anchor.TopLeft;
-            extendedView.Position = Vector2.Zero;
-            extendedView.FadeOut(400, Easing.InOutQuint);
-
-            // if `ArgonResultsFooter` is present in `mainScreen` as a skinnable, it'll have taken out a lease on `FooterContent`.
-            // in that case there's no need to manage the footer content.
-            if (!footerContent.Disabled)
-                footerContent.Value = ScreenFooterContent.Legacy(showBackButton: true);
-        }
-
-        private void defaultExtendedViewOut(Drawable mainScreen, Drawable extendedView, Bindable<ScreenFooterContent> footerContent)
-        {
-            mainScreen.Anchor = mainScreen.Origin = Anchor.TopLeft;
-            mainScreen.Position = Vector2.Zero;
-            mainScreen.FadeOut(400, Easing.InOutQuint);
-
-            extendedView.Anchor = extendedView.Origin = Anchor.TopLeft;
-            extendedView.Position = Vector2.Zero;
-            extendedView.FadeIn(400, Easing.InOutQuint);
-
-            // if `ArgonResultsFooter` is present in `mainScreen` as a skinnable, it'll have taken out a lease on `FooterContent`.
-            // in that case there's no need to manage the footer content.
-            if (!footerContent.Disabled && activeExtendedView.Value == null)
-                footerContent.Value = ArgonResultsFooter.CreateFooterContent(colours);
-        }
+            ExtendedResultsView.Ranking => ranking,
+            ExtendedResultsView.MoreStatistics => moreStatistics,
+            ExtendedResultsView.Catalogue => catalogue,
+            null => null,
+            _ => throw new ArgumentOutOfRangeException(nameof(view), view, null),
+        };
 
         #endregion
     }
