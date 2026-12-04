@@ -10,6 +10,7 @@ using osu.Game.Rulesets.Difficulty.Preprocessing;
 using osu.Game.Rulesets.Difficulty.Skills;
 using osu.Game.Rulesets.Difficulty.Utils;
 using osu.Game.Rulesets.Mods;
+using osu.Game.Rulesets.Objects;
 using osu.Game.Rulesets.Osu.Difficulty.Preprocessing;
 using osu.Game.Rulesets.Osu.Difficulty.Skills;
 using osu.Game.Rulesets.Osu.Difficulty.Utils;
@@ -165,7 +166,31 @@ namespace osu.Game.Rulesets.Osu.Difficulty
             // If the map has less than two OsuHitObjects, the enumerator will not return anything.
             for (int i = 1; i < beatmap.HitObjects.Count; i++)
             {
-                objects.Add(new OsuDifficultyHitObject(beatmap.HitObjects[i], beatmap.HitObjects[i - 1], clockRate, objects, objects.Count));
+                var current = beatmap.HitObjects[i];
+                HitObject? previous = null;
+
+                if (current is Spinner spinner && spinner.SpinsRequired <= 0)
+                    continue;
+
+                int lookBack = 1;
+
+                while (i - lookBack >= 0)
+                {
+                    previous = beatmap.HitObjects[i - lookBack];
+
+                    if (previous is not Spinner lastSpinner || lastSpinner.SpinsRequired > 0)
+                    {
+                        break;
+                    }
+
+                    lookBack++;
+                }
+
+                // Didn't find any valid previous object, skip
+                if (previous == null)
+                    continue;
+
+                objects.Add(new OsuDifficultyHitObject(current, previous, clockRate, objects, objects.Count));
             }
 
             return objects;
