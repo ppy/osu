@@ -97,7 +97,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
                 combinedSnapDifficulty = DiffUtils.Norm(combined_snap_norm_exponent, snapDifficulty, agilityDifficulty);
             }
 
-            if (Mods.Any(m => m is OsuModRelax))
+            if (Mods.Any(m => m is OsuModRelax relax && relax.PerfectTiming.Value == false))
             {
                 combinedSnapDifficulty *= 0.75;
                 flowDifficulty *= 0.6;
