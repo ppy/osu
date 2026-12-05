@@ -213,6 +213,9 @@ namespace osu.Game.Online.Leaderboards
         {
             foreach (ScoreInfo score in scores)
             {
+                if (score.PP != null)
+                    continue;
+
                 var difficultyCalculationTask = difficultyCache.GetDifficultyAsync(score.BeatmapInfo!, score.Ruleset, score.Mods, default);
                 difficultyCalculationTask.WaitSafely();
                 var attributes = difficultyCalculationTask.GetResultSafely();
