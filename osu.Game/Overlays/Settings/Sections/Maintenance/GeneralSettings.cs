@@ -29,9 +29,9 @@ namespace osu.Game.Overlays.Settings.Sections.Maintenance
 
             AddRange(new Drawable[]
             {
-                new SettingsButton
+                new SettingsButtonV2
                 {
-                    Text = DebugSettingsStrings.ImportFiles,
+                    Text = LocalisableString.Interpolate($@"{DebugSettingsStrings.ImportFiles}..."),
                     Action = () =>
                     {
                         if (selector != null)
@@ -40,12 +40,19 @@ namespace osu.Game.Overlays.Settings.Sections.Maintenance
                             performer?.PerformFromScreen(menu => menu.Push(new FileImportScreen()));
                     },
                 },
-                new SettingsButton
+                new SettingsButtonV2
                 {
-                    Text = DebugSettingsStrings.RunLatencyCertifier,
+                    Text = LocalisableString.Interpolate($@"{DebugSettingsStrings.RunLatencyCertifier}..."),
                     Action = () => performer?.PerformFromScreen(menu => menu.Push(new LatencyCertifierScreen()))
                 }
             });
+        }
+
+        protected override void Dispose(bool isDisposing)
+        {
+            base.Dispose(isDisposing);
+
+            selector?.Dispose();
         }
     }
 }

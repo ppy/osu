@@ -22,7 +22,9 @@ namespace osu.Game.Online
         /// <summary>
         /// The current connection opened by this connector.
         /// </summary>
-        public PersistentEndpointClient? CurrentConnection { get; private set; }
+        public PersistentEndpointClient? CurrentConnection => currentConnection;
+
+        private PersistentEndpointClient? currentConnection;
 
         protected readonly IAPIProvider API;
 
@@ -70,7 +72,6 @@ namespace osu.Game.Online
         {
             switch (apiState.Value)
             {
-                case APIState.Failing:
                 case APIState.Offline:
                     await disconnect(true).ConfigureAwait(true);
                     break;
@@ -84,6 +85,9 @@ namespace osu.Game.Online
 
         private async Task connect()
         {
+            if (isConnected.Value)
+                return;
+
             cancelExistingConnect();
             // reset retry delay to default.
             retryDelay = 3000;
@@ -110,12 +114,12 @@ namespace osu.Game.Online
                     try
                     {
                         // importantly, rebuild the connection each attempt to get an updated access token.
-                        CurrentConnection = await BuildConnectionAsync(cancellationToken).ConfigureAwait(false);
-                        CurrentConnection.Closed += ex => onConnectionClosed(ex, cancellationToken);
+                        currentConnection = await BuildConnectionAsync(cancellationToken).ConfigureAwait(false);
+                        currentConnection.Closed += ex => onConnectionClosed(ex, cancellationToken);
 
                         cancellationToken.ThrowIfCancellationRequested();
 
-                        await CurrentConnection.ConnectAsync(cancellationToken).ConfigureAwait(false);
+                        await currentConnection.ConnectAsync(cancellationToken).ConfigureAwait(false);
 
                         Logger.Log($"{ClientName} connected!", LoggingTarget.Network);
                         isConnected.Value = true;
@@ -150,7 +154,7 @@ namespace osu.Game.Online
             // compare: https://github.com/peppy/osu-stable-reference/blob/013c3010a9d495e3471a9c59518de17006f9ad89/osu!/Online/BanchoClient.cs#L539
             retryDelay = Math.Min(120000, (int)(retryDelay * 1.5));
 
-            Logger.Log($"{ClientName} connect attempt failed: {exception.Message}. Next attempt in {thisDelay / 1000:N0} seconds.", LoggingTarget.Network);
+            Logger.Log($"{ClientName} connect attempt failed. Next attempt in {thisDelay / 1000:N0} seconds.\n{exception}", LoggingTarget.Network);
             await Task.Delay(thisDelay, cancellationToken).ConfigureAwait(false);
         }
 
@@ -173,7 +177,7 @@ namespace osu.Game.Online
 
             // make sure a disconnect wasn't triggered (and this is still the active connection).
             if (!hasBeenCancelled)
-                await Task.Run(connect, default).ConfigureAwait(false);
+                await Task.Run(connect, CancellationToken.None).ConfigureAwait(false);
         }
 
         protected Task Disconnect() => disconnect(true);
@@ -190,14 +194,14 @@ namespace osu.Game.Online
 
             try
             {
-                if (CurrentConnection != null)
-                    await CurrentConnection.DisposeAsync().ConfigureAwait(false);
+                isConnected.Value = false;
+                var connectionToDispose = Interlocked.Exchange(ref currentConnection, null);
+
+                if (connectionToDispose != null)
+                    await connectionToDispose.DisposeAsync().ConfigureAwait(false);
             }
             finally
             {
-                isConnected.Value = false;
-                CurrentConnection = null;
-
                 if (takeLock)
                     connectionLock.Release();
             }

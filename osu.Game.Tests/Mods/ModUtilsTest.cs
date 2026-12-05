@@ -6,8 +6,13 @@ using System.Collections.Generic;
 using System.Linq;
 using Moq;
 using NUnit.Framework;
+using NUnit.Framework.Legacy;
+using osu.Framework.Bindables;
 using osu.Framework.Extensions.TypeExtensions;
+using osu.Framework.Graphics;
 using osu.Framework.Localisation;
+using osu.Game.Configuration;
+using osu.Game.Online.API;
 using osu.Game.Online.Rooms;
 using osu.Game.Rulesets;
 using osu.Game.Rulesets.Catch;
@@ -30,6 +35,17 @@ namespace osu.Game.Tests.Mods
             var mod = new Mock<CustomMod1>();
             Assert.That(ModUtils.CheckCompatibleSet(new[] { mod.Object, mod.Object }, out var invalid), Is.False);
             Assert.That(invalid, Is.EquivalentTo(new[] { mod.Object }));
+        }
+
+        [Test]
+        public void TestModIsNotCompatibleWithItselfEvenIfSettingsDiffer()
+        {
+            var mod1 = new Mock<CustomMod3>();
+            var mod2 = new Mock<CustomMod3>();
+            mod2.Setup(m => m.Setting).Returns(new BindableBool(true));
+
+            Assert.That(ModUtils.CheckCompatibleSet(new[] { mod1.Object, mod2.Object }, out var invalid), Is.False);
+            Assert.That(invalid, Is.EquivalentTo(new[] { mod2.Object }));
         }
 
         [Test]
@@ -196,7 +212,7 @@ namespace osu.Game.Tests.Mods
             Assert.That(isValid, Is.EqualTo(expectedInvalid.Length == 0));
 
             if (isValid)
-                Assert.IsNull(invalid);
+                ClassicAssert.Null(invalid);
             else
                 Assert.That(invalid?.Select(t => t.GetType()), Is.EquivalentTo(expectedInvalid));
         }
@@ -214,21 +230,29 @@ namespace osu.Game.Tests.Mods
         [Test]
         public void TestFormatScoreMultiplier()
         {
-            Assert.AreEqual(ModUtils.FormatScoreMultiplier(0.9999).ToString(), "0.99x");
-            Assert.AreEqual(ModUtils.FormatScoreMultiplier(1.0).ToString(), "1.00x");
-            Assert.AreEqual(ModUtils.FormatScoreMultiplier(1.0001).ToString(), "1.01x");
+            Assert.Multiple(() =>
+            {
+                Assert.That(ModUtils.FormatScoreMultiplier(0.9999).ToString(), Is.EqualTo("0.99x"));
+                Assert.That(ModUtils.FormatScoreMultiplier(1.0).ToString(), Is.EqualTo("1.00x"));
+                Assert.That(ModUtils.FormatScoreMultiplier(1.0001).ToString(), Is.EqualTo("1.01x"));
 
-            Assert.AreEqual(ModUtils.FormatScoreMultiplier(0.899999999999999).ToString(), "0.90x");
-            Assert.AreEqual(ModUtils.FormatScoreMultiplier(0.9).ToString(), "0.90x");
-            Assert.AreEqual(ModUtils.FormatScoreMultiplier(0.900000000000001).ToString(), "0.90x");
+                Assert.That(ModUtils.FormatScoreMultiplier(0.899999999999999).ToString(), Is.EqualTo("0.90x"));
+                Assert.That(ModUtils.FormatScoreMultiplier(0.9).ToString(), Is.EqualTo("0.90x"));
+                Assert.That(ModUtils.FormatScoreMultiplier(0.900000000000001).ToString(), Is.EqualTo("0.90x"));
 
-            Assert.AreEqual(ModUtils.FormatScoreMultiplier(1.099999999999999).ToString(), "1.10x");
-            Assert.AreEqual(ModUtils.FormatScoreMultiplier(1.1).ToString(), "1.10x");
-            Assert.AreEqual(ModUtils.FormatScoreMultiplier(1.100000000000001).ToString(), "1.10x");
+                Assert.That(ModUtils.FormatScoreMultiplier(1.099999999999999).ToString(), Is.EqualTo("1.10x"));
+                Assert.That(ModUtils.FormatScoreMultiplier(1.1).ToString(), Is.EqualTo("1.10x"));
+                Assert.That(ModUtils.FormatScoreMultiplier(1.100000000000001).ToString(), Is.EqualTo("1.10x"));
 
-            Assert.AreEqual(ModUtils.FormatScoreMultiplier(1.045).ToString(), "1.05x");
-            Assert.AreEqual(ModUtils.FormatScoreMultiplier(1.05).ToString(), "1.05x");
-            Assert.AreEqual(ModUtils.FormatScoreMultiplier(1.055).ToString(), "1.06x");
+                Assert.That(ModUtils.FormatScoreMultiplier(1.045).ToString(), Is.EqualTo("1.05x"));
+                Assert.That(ModUtils.FormatScoreMultiplier(1.05).ToString(), Is.EqualTo("1.05x"));
+                Assert.That(ModUtils.FormatScoreMultiplier(1.055).ToString(), Is.EqualTo("1.06x"));
+
+                Assert.That(ModUtils.FormatScoreMultiplier(1.1799999952316285).ToString(), Is.EqualTo("1.18x"));
+                Assert.That(ModUtils.FormatScoreMultiplier(1.1599999904632567).ToString(), Is.EqualTo("1.16x"));
+                Assert.That(ModUtils.FormatScoreMultiplier(1.1400000095367431).ToString(), Is.EqualTo("1.14x"));
+                Assert.That(ModUtils.FormatScoreMultiplier(1.1200000047683716).ToString(), Is.EqualTo("1.12x"));
+            });
         }
 
         private static readonly object[] multiplayer_mod_test_scenarios =
@@ -309,7 +333,7 @@ namespace osu.Game.Tests.Mods
             Assert.That(isValid, Is.EqualTo(scenario.InvalidTypes.Length == 0));
 
             if (isValid)
-                Assert.IsNull(invalidMods);
+                ClassicAssert.Null(invalidMods);
             else
                 Assert.That(invalidMods?.Select(t => t.GetType()), Is.EquivalentTo(scenario.InvalidTypes));
         }
@@ -318,12 +342,12 @@ namespace osu.Game.Tests.Mods
         public void TestPlaylistsModScenarios()
         {
             // The rest are tested by TestMultiplayerModScenarios.
-            Assert.IsTrue(ModUtils.IsValidModForMatch(new OsuModHardRock(), false, MatchType.Playlists, false));
-            Assert.IsTrue(ModUtils.IsValidModForMatch(new OsuModHardRock(), true, MatchType.Playlists, false));
-            Assert.IsTrue(ModUtils.IsValidModForMatch(new OsuModDoubleTime(), false, MatchType.Playlists, false));
-            Assert.IsTrue(ModUtils.IsValidModForMatch(new OsuModDoubleTime(), true, MatchType.Playlists, false));
-            Assert.IsTrue(ModUtils.IsValidModForMatch(new ModAdaptiveSpeed(), false, MatchType.Playlists, false));
-            Assert.IsTrue(ModUtils.IsValidModForMatch(new ModAdaptiveSpeed(), true, MatchType.Playlists, false));
+            ClassicAssert.True(ModUtils.IsValidModForMatch(new OsuModHardRock(), false, MatchType.Playlists, false));
+            ClassicAssert.True(ModUtils.IsValidModForMatch(new OsuModHardRock(), true, MatchType.Playlists, false));
+            ClassicAssert.True(ModUtils.IsValidModForMatch(new OsuModDoubleTime(), false, MatchType.Playlists, false));
+            ClassicAssert.True(ModUtils.IsValidModForMatch(new OsuModDoubleTime(), true, MatchType.Playlists, false));
+            ClassicAssert.True(ModUtils.IsValidModForMatch(new ModAdaptiveSpeed(), false, MatchType.Playlists, false));
+            ClassicAssert.True(ModUtils.IsValidModForMatch(new ModAdaptiveSpeed(), true, MatchType.Playlists, false));
         }
 
         [Test]
@@ -388,6 +412,138 @@ namespace osu.Game.Tests.Mods
             });
         }
 
+        [Test]
+        public void TestInstantiateValidModsForRuleset_ValidInput()
+        {
+            APIMod[] mods =
+            [
+                new APIMod(new OsuModDoubleTime()),
+                new APIMod(new OsuModDifficultyAdjust { CircleSize = { Value = 4 }, ApproachRate = { Value = 5 } }),
+                new APIMod(new OsuModClassic { ClassicHealth = { Value = false, } }),
+                new APIMod(new OsuModBarrelRoll { Direction = { Value = RotationDirection.Counterclockwise, } }),
+                new APIMod
+                {
+                    Acronym = "AD",
+                    Settings =
+                    {
+                        [@"style"] = @"Decelerate3",
+                    },
+                },
+                new APIMod(new OsuModDepth()),
+            ];
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(ModUtils.InstantiateValidModsForRuleset(new OsuRuleset(), mods, out var validMods), Is.True);
+                Assert.That(validMods, Has.Count.EqualTo(6));
+
+                Assert.That(validMods[1], Is.InstanceOf<OsuModDifficultyAdjust>());
+                Assert.That(((OsuModDifficultyAdjust)validMods[1]).CircleSize.Value, Is.EqualTo(4));
+                Assert.That(((OsuModDifficultyAdjust)validMods[1]).ApproachRate.Value, Is.EqualTo(5));
+
+                Assert.That(validMods[2], Is.InstanceOf<OsuModClassic>());
+                Assert.That(((OsuModClassic)validMods[2]).ClassicHealth.Value, Is.False);
+
+                Assert.That(validMods[3], Is.InstanceOf<OsuModBarrelRoll>());
+                Assert.That(((OsuModBarrelRoll)validMods[3]).Direction.Value, Is.EqualTo(RotationDirection.Counterclockwise));
+
+                Assert.That(validMods[4], Is.InstanceOf<OsuModApproachDifferent>());
+                Assert.That(((OsuModApproachDifferent)validMods[4]).Style.Value, Is.EqualTo(OsuModApproachDifferent.AnimationStyle.Decelerate3));
+            });
+        }
+
+        [Test]
+        public void TestInstantiateValidModsForRuleset_UnknownMod()
+        {
+            APIMod[] mods =
+            [
+                new APIMod(new OsuModDoubleTime()),
+                new APIMod { Acronym = "???" },
+            ];
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(ModUtils.InstantiateValidModsForRuleset(new OsuRuleset(), mods, out var validMods), Is.False);
+                Assert.That(validMods, Has.Count.EqualTo(1));
+                Assert.That(validMods[0], Is.InstanceOf<OsuModDoubleTime>());
+            });
+        }
+
+        [Test]
+        public void TestInstantiateValidModsForRuleset_GeneralRulesetMismatch()
+        {
+            APIMod[] mods =
+            [
+                // valid
+                new APIMod(new OsuModDoubleTime()),
+                // invalid - some of these settings don't exist in taiko
+                new APIMod(new OsuModDifficultyAdjust { CircleSize = { Value = 4 }, ApproachRate = { Value = 5 } }),
+                // invalid - mod doesn't exist in taiko at all
+                new APIMod(new OsuModDepth()),
+            ];
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(ModUtils.InstantiateValidModsForRuleset(new TaikoRuleset(), mods, out var validMods), Is.False);
+                Assert.That(validMods, Has.Count.EqualTo(1));
+                Assert.That(validMods[0], Is.InstanceOf<TaikoModDoubleTime>());
+            });
+        }
+
+        [Test]
+        public void TestInstantiateValidModsForRuleset_InvalidSettings()
+        {
+            APIMod[] mods =
+            [
+                new APIMod
+                {
+                    Acronym = "CL",
+                    Settings =
+                    {
+                        // incorrect type of value
+                        [@"classic_health"] = @"bananas",
+                    }
+                },
+                new APIMod
+                {
+                    Acronym = "HD",
+                    Settings =
+                    {
+                        // nonexistent setting
+                        [@"no_setting_found"] = 404,
+                    }
+                },
+                new APIMod(new OsuModDoubleTime { SpeedChange = { Value = 1.4 } }),
+                new APIMod
+                {
+                    Acronym = "DA",
+                    Settings =
+                    {
+                        // setting does not exist in this ruleset
+                        [@"scroll_speed"] = 2.2f,
+                    }
+                },
+                new APIMod
+                {
+                    Acronym = "AD",
+                    Settings =
+                    {
+                        // non-defined enum value, stringified
+                        [@"style"] = @"1337",
+                    }
+                },
+                // non-defined enum value, in target type already
+                new APIMod(new OsuModBarrelRoll { Direction = { Value = (RotationDirection)42069 } }),
+            ];
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(ModUtils.InstantiateValidModsForRuleset(new OsuRuleset(), mods, out var validMods), Is.False);
+                Assert.That(validMods, Has.Count.EqualTo(1));
+                Assert.That(validMods[0], Is.InstanceOf<OsuModDoubleTime>());
+            });
+        }
+
         public abstract class CustomMod1 : Mod, IModCompatibilitySpecification
         {
         }
@@ -396,12 +552,17 @@ namespace osu.Game.Tests.Mods
         {
         }
 
+        public abstract class CustomMod3 : Mod, IModCompatibilitySpecification
+        {
+            [SettingSource("Setting")]
+            public virtual BindableBool Setting { get; } = new BindableBool();
+        }
+
         private class InvalidMultiplayerMod : Mod
         {
             public override string Name => string.Empty;
             public override LocalisableString Description => string.Empty;
             public override string Acronym => string.Empty;
-            public override double ScoreMultiplier => 1;
             public override bool HasImplementation => true;
             public override bool ValidForMultiplayer => false;
             public override bool ValidForMultiplayerAsFreeMod => false;
@@ -412,7 +573,6 @@ namespace osu.Game.Tests.Mods
             public override string Name => string.Empty;
             public override LocalisableString Description => string.Empty;
             public override string Acronym => string.Empty;
-            public override double ScoreMultiplier => 1;
             public override bool HasImplementation => true;
             public override bool ValidForMultiplayerAsFreeMod => false;
         }
@@ -421,7 +581,6 @@ namespace osu.Game.Tests.Mods
         {
             public override string Name => string.Empty;
             public override LocalisableString Description => string.Empty;
-            public override double ScoreMultiplier => 1;
             public override string Acronym => string.Empty;
             public override bool HasImplementation => true;
             public override bool ValidForFreestyleAsRequiredMod => false;

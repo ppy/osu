@@ -22,10 +22,10 @@ namespace osu.Game.Tests.Visual.Gameplay
             AddStep("create dependencies", () =>
             {
                 Add(controller);
-                controller.Add(new KeyCounterKeyboardTrigger(Key.Z));
-                controller.Add(new KeyCounterKeyboardTrigger(Key.X));
-                controller.Add(new KeyCounterKeyboardTrigger(Key.C));
-                controller.Add(new KeyCounterKeyboardTrigger(Key.V));
+                controller.Add(new TestSceneKeyCounter.KeyCounterKeyboardTrigger(Key.Z));
+                controller.Add(new TestSceneKeyCounter.KeyCounterKeyboardTrigger(Key.X));
+                controller.Add(new TestSceneKeyCounter.KeyCounterKeyboardTrigger(Key.C));
+                controller.Add(new TestSceneKeyCounter.KeyCounterKeyboardTrigger(Key.V));
 
                 foreach (var trigger in controller.Triggers)
                     Add(trigger);
@@ -35,7 +35,9 @@ namespace osu.Game.Tests.Visual.Gameplay
 
         protected override Ruleset CreateRulesetForSkinProvider() => new OsuRuleset();
 
-        protected override Drawable CreateDefaultImplementation() => new ArgonKeyCounterDisplay();
+        protected override Drawable CreateArgonImplementation() => new ArgonKeyCounterDisplay();
+
+        protected override Drawable CreateDefaultImplementation() => new DefaultKeyCounterDisplay();
 
         protected override Drawable CreateLegacyImplementation() => new LegacyKeyCounterDisplay();
     }

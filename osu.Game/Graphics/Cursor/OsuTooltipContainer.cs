@@ -11,6 +11,7 @@ using osu.Framework.Graphics.Effects;
 using osu.Framework.Graphics.Shapes;
 using osu.Framework.Localisation;
 using osu.Framework.Graphics.Containers;
+using osu.Framework.Utils;
 
 namespace osu.Game.Graphics.Cursor
 {
@@ -27,13 +28,17 @@ namespace osu.Game.Graphics.Cursor
 
         public partial class OsuTooltip : Tooltip
         {
-            private const float max_width = 500;
+            public const float MAX_WIDTH = 500;
+            private const float padding = 5;
 
             private readonly Box background;
             private readonly TextFlowContainer text;
             private bool instantMovement = true;
 
             private LocalisableString lastContent;
+
+            [Resolved]
+            private OsuColour colour { get; set; } = null!;
 
             public override void SetContent(LocalisableString content)
             {
@@ -45,7 +50,7 @@ namespace osu.Game.Graphics.Cursor
                 if (IsPresent)
                 {
                     AutoSizeDuration = 250;
-                    background.FlashColour(OsuColour.Gray(0.4f), 1000, Easing.OutQuint);
+                    background.FlashColour(colour.Gray3, 1000, Easing.OutQuint);
                 }
                 else
                     AutoSizeDuration = 0;
@@ -55,14 +60,14 @@ namespace osu.Game.Graphics.Cursor
 
             public OsuTooltip()
             {
-                AutoSizeEasing = Easing.OutQuint;
+                AutoSizeEasing = Easing.OutPow10;
 
                 CornerRadius = 5;
                 Masking = true;
                 EdgeEffect = new EdgeEffectParameters
                 {
                     Type = EdgeEffectType.Shadow,
-                    Colour = Color4.Black.Opacity(40),
+                    Colour = Color4.Black.Opacity(0.15f),
                     Radius = 5,
                 };
                 Children = new Drawable[]
@@ -74,29 +79,30 @@ namespace osu.Game.Graphics.Cursor
                     },
                     text = new TextFlowContainer(f =>
                     {
-                        f.Font = OsuFont.GetFont(weight: FontWeight.Regular);
+                        f.Font = OsuFont.Style.Caption1;
                     })
                     {
-                        Margin = new MarginPadding(5),
+                        Margin = new MarginPadding(padding),
+                        ParagraphSpacing = -0.1f,
                         AutoSizeAxes = Axes.Both,
-                        MaximumSize = new Vector2(max_width, float.PositiveInfinity),
+                        MaximumSize = new Vector2(MAX_WIDTH - 2 * padding, float.PositiveInfinity),
                     }
                 };
             }
 
             [BackgroundDependencyLoader]
-            private void load(OsuColour colour)
+            private void load()
             {
-                background.Colour = colour.Gray3;
+                background.Colour = colour.Gray2;
             }
 
             protected override void PopIn()
             {
                 instantMovement |= !IsPresent;
-                this.FadeIn(500, Easing.OutQuint);
+                this.FadeIn(300, Easing.OutQuint);
             }
 
-            protected override void PopOut() => this.Delay(150).FadeOut(500, Easing.OutQuint);
+            protected override void PopOut() => this.Delay(150).FadeOut(300, Easing.OutQuint);
 
             public override void Move(Vector2 pos)
             {
@@ -107,7 +113,8 @@ namespace osu.Game.Graphics.Cursor
                 }
                 else
                 {
-                    this.MoveTo(pos, 200, Easing.OutQuint);
+                    // This method is called every frame so we can do this safely here.
+                    Position = Interpolation.ValueAt(Time.Elapsed, Position, pos, 0, 120, Easing.OutQuint);
                 }
             }
         }

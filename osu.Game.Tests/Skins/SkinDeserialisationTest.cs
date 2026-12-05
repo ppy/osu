@@ -13,10 +13,10 @@ using osu.Game.Audio;
 using osu.Game.IO;
 using osu.Game.IO.Archives;
 using osu.Game.Screens.Menu;
-using osu.Game.Screens.Play.HUD;
 using osu.Game.Screens.Play.HUD.HitErrorMeters;
 using osu.Game.Skinning;
 using osu.Game.Skinning.Components;
+using osu.Game.Skinning.Triangles;
 using osu.Game.Tests.Resources;
 
 namespace osu.Game.Tests.Skins
@@ -77,6 +77,19 @@ namespace osu.Game.Tests.Skins
             "Archives/modified-argon-20250214.osk",
             // Covers skinnable leaderboard
             "Archives/modified-argon-20250424.osk",
+            // Covers "Argon" unstable rate counter
+            "Archives/modified-argon-20250809.osk",
+            // Covers legacy style performance points counter
+            "Archives/modified-classic-20250827.osk",
+            // Covers "Argon" judgement counter
+            "Archives/modified-argon-20250308.osk",
+            // Covers legacy bar hit error meter
+            "Archives/modified-classic-20260806.osk",
+            // Covers flow key counter display
+            "Archives/modified-argon-20260904.osk",
+            // Covers results screen components
+            "Archives/modified-argon-20261109.osk",
+            "Archives/modified-classic-20261028.osk",
         };
 
         /// <summary>
@@ -94,6 +107,7 @@ namespace osu.Game.Tests.Skins
                 {
                     var skin = new TestSkin(new SkinInfo(), null, storage);
 
+                    // TODO: results exclusion is temporary, to be removed when skinable results are user-facing
                     foreach (var target in skin.LayoutInfos)
                     {
                         foreach (var info in target.Value.AllDrawables)
@@ -102,9 +116,9 @@ namespace osu.Game.Tests.Skins
                 }
             }
 
-            var editableTypes = SerialisedDrawableInfo.GetAllAvailableDrawables().Where(t => (Activator.CreateInstance(t) as ISerialisableDrawable)?.IsEditable == true);
+            var availableTypes = SerialisedDrawableInfo.GetAllAvailableDrawables();
 
-            Assert.That(instantiatedTypes, Is.EquivalentTo(editableTypes));
+            Assert.That(instantiatedTypes, Is.EquivalentTo(availableTypes));
         }
 
         [Test]
@@ -170,7 +184,7 @@ namespace osu.Game.Tests.Skins
             {
                 var skin = new TestSkin(new SkinInfo(), null, storage);
                 Assert.That(skin.LayoutInfos[GlobalSkinnableContainers.MainHUDComponents].AllDrawables.ToArray(), Has.Length.EqualTo(8));
-                Assert.That(skin.LayoutInfos[GlobalSkinnableContainers.MainHUDComponents].AllDrawables.Select(i => i.Type), Contains.Item(typeof(UnstableRateCounter)));
+                Assert.That(skin.LayoutInfos[GlobalSkinnableContainers.MainHUDComponents].AllDrawables.Select(i => i.Type), Contains.Item(typeof(TrianglesUnstableRateCounter)));
                 Assert.That(skin.LayoutInfos[GlobalSkinnableContainers.MainHUDComponents].AllDrawables.Select(i => i.Type), Contains.Item(typeof(ColourHitErrorMeter)));
                 Assert.That(skin.LayoutInfos[GlobalSkinnableContainers.MainHUDComponents].AllDrawables.Select(i => i.Type), Contains.Item(typeof(LegacySongProgress)));
             }

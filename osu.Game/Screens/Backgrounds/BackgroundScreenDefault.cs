@@ -3,7 +3,6 @@
 
 #nullable disable
 
-using System.Diagnostics;
 using System.Threading;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
@@ -75,9 +74,6 @@ namespace osu.Game.Screens.Backgrounds
 
         public override void OnSuspending(ScreenTransitionEvent e)
         {
-            var backgroundScreenStack = Parent as BackgroundScreenStack;
-            Debug.Assert(backgroundScreenStack != null);
-
             if (background is BeatmapBackgroundWithStoryboard storyboardBackground)
                 storyboardUnloadDelegate = gameHost.UpdateThread.Scheduler.AddDelayed(storyboardBackground.UnloadStoryboard, TRANSITION_LENGTH);
 
@@ -108,18 +104,19 @@ namespace osu.Game.Screens.Backgrounds
         /// <returns>Whether a new background was queued for load. May return false if the current background is still valid.</returns>
         public virtual bool Next()
         {
+            cancellationTokenSource?.Cancel();
+            nextTask?.Cancel();
+
             var nextBackground = createBackground();
 
-            // in the case that the background hasn't changed, we want to avoid cancelling any tasks that could still be loading.
+            // in the case that the background hasn't changed, we want to avoid queueing unnecessary tasks.
             if (nextBackground == background)
                 return false;
 
-            Logger.Log(@"🌅 Global background change queued");
-
-            cancellationTokenSource?.Cancel();
             cancellationTokenSource = new CancellationTokenSource();
 
-            nextTask?.Cancel();
+            Logger.Log(@"🌅 Global background change queued");
+
             nextTask = Scheduler.AddDelayed(() =>
             {
                 Logger.Log(@"🌅 Global background loading");
@@ -163,6 +160,7 @@ namespace osu.Game.Screens.Backgrounds
                             case TrianglesSkin:
                             case ArgonSkin:
                             case DefaultLegacySkin:
+                            case RetroSkin:
                                 // default skins should use the default background rotation, which won't be the case if a SkinBackground is created for them.
                                 break;
 

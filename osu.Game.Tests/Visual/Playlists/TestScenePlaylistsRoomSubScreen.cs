@@ -11,13 +11,16 @@ using osu.Framework.Allocation;
 using osu.Framework.Audio;
 using osu.Framework.Bindables;
 using osu.Framework.Extensions;
+using osu.Framework.Extensions.ObjectExtensions;
 using osu.Framework.Graphics;
-using osu.Framework.Graphics.Containers;
 using osu.Framework.Platform;
+using osu.Framework.Screens;
+using osu.Framework.Testing;
 using osu.Game.Beatmaps;
 using osu.Game.Database;
-using osu.Game.Graphics.UserInterface;
+using osu.Game.Localisation;
 using osu.Game.Online.API;
+using osu.Game.Online.API.Requests.Responses;
 using osu.Game.Online.Rooms;
 using osu.Game.Rulesets;
 using osu.Game.Rulesets.Catch;
@@ -31,13 +34,16 @@ using osu.Game.Rulesets.Taiko.Mods;
 using osu.Game.Screens;
 using osu.Game.Screens.OnlinePlay;
 using osu.Game.Screens.OnlinePlay.Playlists;
+using osu.Game.Screens.Select;
 using osu.Game.Tests.Resources;
 using osu.Game.Tests.Visual.OnlinePlay;
+using osuTK.Input;
 
 namespace osu.Game.Tests.Visual.Playlists
 {
     public partial class TestScenePlaylistsRoomSubScreen : OnlinePlayTestScene
     {
+        private RulesetStore rulesets = null!;
         private BeatmapManager beatmaps = null!;
         private BeatmapSetInfo importedSet = null!;
 
@@ -46,7 +52,7 @@ namespace osu.Game.Tests.Visual.Playlists
         {
             BeatmapStore beatmapStore;
 
-            Dependencies.Cache(new RealmRulesetStore(Realm));
+            Dependencies.Cache(rulesets = new RealmRulesetStore(Realm));
             Dependencies.Cache(beatmaps = new BeatmapManager(LocalStorage, Realm, API, audio, Resources, host, Beatmap.Default));
             Dependencies.CacheAs(beatmapStore = new RealmDetachedBeatmapStore());
             Dependencies.Cache(Realm);
@@ -74,6 +80,7 @@ namespace osu.Game.Tests.Visual.Playlists
                             Title = "Some Song",
                             Author = { Username = "Some Guy" },
                         },
+                        Length = 120000,
                     },
                     new BeatmapInfo
                     {
@@ -89,6 +96,7 @@ namespace osu.Game.Tests.Visual.Playlists
                             Title = "Some Song",
                             Author = { Username = "Some Guy" },
                         },
+                        Length = 120000,
                     },
                     new BeatmapInfo
                     {
@@ -104,6 +112,7 @@ namespace osu.Game.Tests.Visual.Playlists
                             Title = "Some Song",
                             Author = { Username = "Some Guy" },
                         },
+                        Length = 120000,
                     },
                     new BeatmapInfo
                     {
@@ -119,6 +128,7 @@ namespace osu.Game.Tests.Visual.Playlists
                             Title = "Some Song",
                             Author = { Username = "Some Guy" },
                         },
+                        Length = 120000,
                     }
                 }
             })!.PerformRead(s => s.Detach());
@@ -137,13 +147,16 @@ namespace osu.Game.Tests.Visual.Playlists
                 room = new Room
                 {
                     RoomID = 1,
+                    Name = "Test Playlist",
+                    Description = "This is a playlist with a short description, woo!",
+                    MaxAttempts = 10,
                     Playlist =
                     [
                         // osu! beatmap
                         new PlaylistItem(importedSet.Beatmaps[0])
                         {
                             RulesetID = new OsuRuleset().RulesetInfo.OnlineID,
-                            Freestyle = true
+                            Freestyle = true,
                         },
                         // osu! beatmap converted played in taiko
                         new PlaylistItem(importedSet.Beatmaps[1])
@@ -211,6 +224,85 @@ namespace osu.Game.Tests.Visual.Playlists
             AddStep("select second item", () => screen.SelectedItem.Value = room.Playlist[1]);
             AddUntilStep("user beatmap style reset", () => screen.UserBeatmap.Value == null);
             AddUntilStep("second beatmap selected", () => Beatmap.Value.BeatmapInfo.Equals(importedSet.Beatmaps[0]));
+        }
+
+        [Test]
+        public void TestFreestyleSelectAbort()
+        {
+            Room room = null!;
+
+            AddStep("add room", () =>
+            {
+                room = new Room
+                {
+                    RoomID = 1,
+                    Playlist =
+                    [
+                        new PlaylistItem(importedSet.Beatmaps[0])
+                        {
+                            RulesetID = new OsuRuleset().RulesetInfo.OnlineID,
+                            Freestyle = true
+                        },
+                    ]
+                };
+
+                API.Perform(new CreateRoomRequest(room));
+            });
+
+            TestPlaylistsScreen playlistsScreen = null!;
+
+            AddStep("load screen", () => LoadScreen(playlistsScreen = new TestPlaylistsScreen(new TestPlaylistsRoomSubScreen(room))));
+            AddUntilStep("wait for playlist room screen", () => playlistsScreen.Stack.CurrentScreen is PlaylistsRoomSubScreen roomSubScreen && roomSubScreen.IsLoaded);
+
+            AddUntilStep("original beatmap", () => Beatmap.Value.BeatmapInfo.Equals(importedSet.Beatmaps[0]));
+
+            AddStep("enter freestyle select", () => playlistsScreen.Stack.ChildrenOfType<DrawableRoomPlaylistItem.PlaylistEditButton>().Single(b => b.IsPresent).TriggerClick());
+            AddUntilStep("wait for select screen", () => playlistsScreen.Stack.CurrentScreen is PlaylistsRoomFreestyleSelect selectScreen && selectScreen.CarouselItemsPresented);
+
+            AddStep("select next beatmap", () => InputManager.Key(Key.Down));
+            AddStep("abort", () => playlistsScreen.Stack.CurrentScreen.Exit());
+
+            AddUntilStep("beatmap not changed", () => Beatmap.Value.BeatmapInfo.Equals(importedSet.Beatmaps[0]));
+        }
+
+        [Test]
+        public void TestFreestyleSelect()
+        {
+            Room room = null!;
+
+            AddStep("add room", () =>
+            {
+                room = new Room
+                {
+                    RoomID = 1,
+                    Playlist =
+                    [
+                        new PlaylistItem(importedSet.Beatmaps[0])
+                        {
+                            RulesetID = new OsuRuleset().RulesetInfo.OnlineID,
+                            Freestyle = true
+                        },
+                    ]
+                };
+
+                API.Perform(new CreateRoomRequest(room));
+            });
+
+            TestPlaylistsScreen playlistsScreen = null!;
+
+            AddStep("load screen", () => LoadScreen(playlistsScreen = new TestPlaylistsScreen(new TestPlaylistsRoomSubScreen(room))));
+            AddUntilStep("wait for playlist room screen", () => playlistsScreen.Stack.CurrentScreen is PlaylistsRoomSubScreen roomSubScreen && roomSubScreen.IsLoaded);
+
+            AddUntilStep("original beatmap", () => Beatmap.Value.BeatmapInfo.Equals(importedSet.Beatmaps[0]));
+
+            AddStep("enter freestyle select", () => playlistsScreen.Stack.ChildrenOfType<DrawableRoomPlaylistItem.PlaylistEditButton>().Single(b => b.IsPresent).TriggerClick());
+            AddUntilStep("wait for select screen", () => playlistsScreen.Stack.CurrentScreen is PlaylistsRoomFreestyleSelect selectScreen && selectScreen.CarouselItemsPresented);
+
+            AddStep("select next beatmap", () => InputManager.Key(Key.Down));
+            AddStep("select (beatmap)", () => InputManager.Key(Key.Enter));
+            AddStep("select (exit screen)", () => InputManager.Key(Key.Enter));
+
+            AddUntilStep("beatmap changed", () => Beatmap.Value.BeatmapInfo.Equals(importedSet.Beatmaps[1]));
         }
 
         /// <summary>
@@ -579,32 +671,328 @@ namespace osu.Game.Tests.Visual.Playlists
             AddUntilStep("mods set", () => SelectedMods.Value.Count == 1 && SelectedMods.Value.OfType<OsuModDoubleTime>().Any());
         }
 
-        private partial class TestPlaylistsScreen : OsuScreen
+        [Test]
+        public void TestCloseButtonGetsDisabledWhenGracePeriodEnds()
         {
-            public TestPlaylistsScreen(PlaylistsRoomSubScreen screen)
-            {
-                OnlinePlaySubScreenStack stack;
+            Room room = null!;
 
-                InternalChildren = new Drawable[]
+            AddStep("create room", () =>
+            {
+                room = new Room
                 {
-                    stack = new OnlinePlaySubScreenStack
-                    {
-                        RelativeSizeAxes = Axes.Both
-                    },
-                    new BackButton
-                    {
-                        Anchor = Anchor.BottomLeft,
-                        Origin = Anchor.BottomLeft,
-                        State = { Value = Visibility.Visible },
-                        Action = () =>
+                    Name = @"Test Room",
+                    Host = API.LocalUser.Value,
+                    Category = RoomCategory.Normal,
+                    StartDate = DateTimeOffset.Now.AddMinutes(-5).AddSeconds(3),
+                    EndDate = DateTimeOffset.Now.AddMinutes(30),
+                    Playlist =
+                    [
+                        new PlaylistItem(importedSet.Beatmaps[0])
                         {
-                            if (stack.CurrentScreen is not PlaylistsRoomSubScreen)
-                                stack.Exit();
-                        }
-                    }
+                            RulesetID = new OsuRuleset().RulesetInfo.OnlineID,
+                            Freestyle = true
+                        },
+                    ],
                 };
 
-                stack.Push(screen);
+                API.Perform(new CreateRoomRequest(room));
+            });
+
+            TestPlaylistsRoomSubScreen screen = null!;
+            AddStep("push screen", () => LoadScreen(new TestPlaylistsScreen(screen = new TestPlaylistsRoomSubScreen(room))));
+            AddUntilStep("wait for screen load", () => screen.IsCurrentScreen());
+            AddAssert("close button enabled", () => ScreenFooter.ChildrenOfType<PlaylistsCloseButton>().Single().Enabled.Value, () => Is.True);
+            AddUntilStep("wait for close button to get disabled", () => ScreenFooter.ChildrenOfType<PlaylistsCloseButton>().Single().Enabled.Value, () => Is.False);
+            AddAssert("close button has tooltip", () => ScreenFooter.ChildrenOfType<PlaylistsCloseButton>().Single().TooltipText, () => Is.EqualTo(OnlinePlayStrings.FooterButtonPlaylistClosePastGracePeriod));
+        }
+
+        [Test]
+        public void TestCloseButtonGetsDisabledWhenRoomIsClosed()
+        {
+            Room room = null!;
+
+            AddStep("create room", () =>
+            {
+                room = new Room
+                {
+                    Name = @"Test Room",
+                    Host = API.LocalUser.Value,
+                    Category = RoomCategory.Normal,
+                    StartDate = DateTimeOffset.Now,
+                    EndDate = DateTimeOffset.Now.AddMinutes(30),
+                    Playlist =
+                    [
+                        new PlaylistItem(importedSet.Beatmaps[0])
+                        {
+                            RulesetID = new OsuRuleset().RulesetInfo.OnlineID,
+                            Freestyle = true
+                        },
+                    ],
+                };
+
+                API.Perform(new CreateRoomRequest(room));
+            });
+
+            TestPlaylistsRoomSubScreen screen = null!;
+            AddStep("push screen", () => LoadScreen(new TestPlaylistsScreen(screen = new TestPlaylistsRoomSubScreen(room))));
+            AddUntilStep("wait for screen load", () => screen.IsCurrentScreen());
+            AddAssert("close button enabled", () => ScreenFooter.ChildrenOfType<PlaylistsCloseButton>().Single().Enabled.Value, () => Is.True);
+            AddStep("click close button", () => ScreenFooter.ChildrenOfType<PlaylistsCloseButton>().Single().TriggerClick());
+
+            AddStep("confirm dialog", () => InputManager.Key(Key.Enter));
+            AddUntilStep("wait for close button to get disabled", () => ScreenFooter.ChildrenOfType<PlaylistsCloseButton>().Single().Enabled.Value, () => Is.False);
+            AddAssert("close button has tooltip", () => ScreenFooter.ChildrenOfType<PlaylistsCloseButton>().Single().TooltipText, () => Is.EqualTo(OnlinePlayStrings.FooterButtonPlaylistCloseAlreadyClosed));
+        }
+
+        [Test]
+        public void TestCloseButtonNotPresentPastGracePeriod()
+        {
+            Room room = null!;
+
+            AddStep("add room", () =>
+            {
+                room = new Room
+                {
+                    RoomID = 1,
+                    StartDate = DateTimeOffset.Now.AddMinutes(-10),
+                    Playlist =
+                    [
+                        new PlaylistItem(importedSet.Beatmaps[0])
+                        {
+                            RulesetID = new OsuRuleset().RulesetInfo.OnlineID,
+                            Freestyle = true
+                        },
+                    ]
+                };
+
+                API.Perform(new CreateRoomRequest(room));
+            });
+
+            TestPlaylistsRoomSubScreen screen = null!;
+            AddStep("load screen", () => LoadScreen(new TestPlaylistsScreen(screen = new TestPlaylistsRoomSubScreen(room))));
+            AddUntilStep("wait for load", () => screen.IsLoaded);
+
+            AddAssert("close button is not present", () => ScreenFooter.ChildrenOfType<PlaylistsCloseButton>().Any(), () => Is.False);
+        }
+
+        [Test]
+        public void TestCloseButtonNotPresentForNonHost()
+        {
+            Room room = null!;
+            APIUser originalUser = null!;
+
+            AddStep("add room", () =>
+            {
+                room = new Room
+                {
+                    RoomID = 1,
+                    Playlist =
+                    [
+                        new PlaylistItem(importedSet.Beatmaps[0])
+                        {
+                            RulesetID = new OsuRuleset().RulesetInfo.OnlineID,
+                            Freestyle = true
+                        },
+                    ]
+                };
+
+                API.Perform(new CreateRoomRequest(room));
+            });
+
+            AddStep("change user", () =>
+            {
+                originalUser = ((DummyAPIAccess)API).LocalUser.Value;
+                ((DummyAPIAccess)API).LocalUser.Value = new APIUser { Username = "Test user", Id = 1234 };
+            });
+
+            TestPlaylistsRoomSubScreen screen = null!;
+            AddStep("load screen", () => LoadScreen(new TestPlaylistsScreen(screen = new TestPlaylistsRoomSubScreen(room))));
+            AddUntilStep("wait for load", () => screen.IsLoaded);
+
+            AddAssert("close button is not present", () => ScreenFooter.ChildrenOfType<PlaylistsCloseButton>().Any(), () => Is.False);
+            AddStep("restore original user", () => ((DummyAPIAccess)API).LocalUser.Value = originalUser);
+        }
+
+        [TestCase(-300)]
+        [TestCase(150)]
+        [TestCase(153)]
+        public void TestPlayButtonDisabledWhenRoomIsClosed(double timeDelta)
+        {
+            Room room = null!;
+
+            AddStep("add room", () =>
+            {
+                room = new Room
+                {
+                    RoomID = 1,
+                    EndDate = DateTimeOffset.Now.AddSeconds(timeDelta),
+                    Playlist =
+                    [
+                        new PlaylistItem(importedSet.Beatmaps[0])
+                        {
+                            RulesetID = new OsuRuleset().RulesetInfo.OnlineID,
+                            Freestyle = true
+                        },
+                    ]
+                };
+
+                API.Perform(new CreateRoomRequest(room));
+            });
+
+            TestPlaylistsRoomSubScreen screen = null!;
+            AddStep("load screen", () => LoadScreen(new TestPlaylistsScreen(screen = new TestPlaylistsRoomSubScreen(room))));
+            AddUntilStep("wait for load", () => screen.IsLoaded);
+
+            AddUntilStep("play button is disabled", () => ScreenFooter.ChildrenOfType<PlaylistsPlayButton>().Single().Enabled.Value, () => Is.False);
+            AddAssert("play button has tooltip", () => ScreenFooter.ChildrenOfType<PlaylistsPlayButton>().Single().TooltipText, () => Is.EqualTo(OnlinePlayStrings.FooterButtonPlaylistPlayNoTime));
+        }
+
+        [Test]
+        public void TestPlayButtonDisabledWhenNoAttemptsLeft()
+        {
+            Room room = null!;
+
+            AddStep("add room", () =>
+            {
+                room = new Room
+                {
+                    RoomID = 1,
+                    EndDate = DateTimeOffset.Now.AddMinutes(30),
+                    MaxAttempts = 2,
+                    Playlist =
+                    [
+                        new PlaylistItem(importedSet.Beatmaps[0])
+                        {
+                            RulesetID = new OsuRuleset().RulesetInfo.OnlineID,
+                            Freestyle = true
+                        },
+                    ],
+                    UserScore = new PlaylistAggregateScore
+                    {
+                        PlaylistItemAttempts = [new ItemAttemptsCount { PlaylistItemID = 1, Attempts = 2, Passed = true }],
+                    },
+                };
+
+                API.Perform(new CreateRoomRequest(room));
+            });
+
+            TestPlaylistsRoomSubScreen screen = null!;
+            AddStep("load screen", () => LoadScreen(new TestPlaylistsScreen(screen = new TestPlaylistsRoomSubScreen(room))));
+            AddUntilStep("wait for load", () => screen.IsLoaded);
+
+            AddUntilStep("play button is disabled", () => ScreenFooter.ChildrenOfType<PlaylistsPlayButton>().Single().Enabled.Value, () => Is.False);
+            AddAssert("play button has tooltip", () => ScreenFooter.ChildrenOfType<PlaylistsPlayButton>().Single().TooltipText, () => Is.EqualTo(OnlinePlayStrings.FooterButtonPlaylistPlayNoAttempts));
+        }
+
+        [Test]
+        public void TestPlayButtonDisabledWhenBeatmapNotDownloaded()
+        {
+            Room room = null!;
+
+            AddStep("add room", () =>
+            {
+                room = new Room
+                {
+                    RoomID = 1,
+                    EndDate = DateTimeOffset.Now.AddMinutes(30),
+                    Playlist =
+                    [
+                        new PlaylistItem(importedSet.Beatmaps[0])
+                        {
+                            RulesetID = new OsuRuleset().RulesetInfo.OnlineID,
+                            Freestyle = true
+                        },
+                        new PlaylistItem(new BeatmapInfo
+                        {
+                            OnlineID = 100,
+                            DifficultyName = "Not downloaded",
+                            Hash = Guid.NewGuid().ToString().ComputeMD5Hash(),
+                            MD5Hash = "44444444",
+                            OnlineMD5Hash = "44444444",
+                            Ruleset = new OsuRuleset().RulesetInfo,
+                        })
+                        {
+                            RulesetID = new OsuRuleset().RulesetInfo.OnlineID,
+                            Freestyle = true
+                        },
+                    ]
+                };
+
+                API.Perform(new CreateRoomRequest(room));
+            });
+
+            TestPlaylistsRoomSubScreen screen = null!;
+            AddStep("load screen", () => LoadScreen(new TestPlaylistsScreen(screen = new TestPlaylistsRoomSubScreen(room))));
+            AddUntilStep("wait for load", () => screen.IsLoaded);
+
+            AddUntilStep("play button is enabled", () => ScreenFooter.ChildrenOfType<PlaylistsPlayButton>().Single().Enabled.Value, () => Is.True);
+
+            AddStep("select second item", () => screen.SelectedItem.Value = room.Playlist[1]);
+            AddUntilStep("play button is disabled", () => ScreenFooter.ChildrenOfType<PlaylistsPlayButton>().Single().Enabled.Value, () => Is.False);
+            AddAssert("play button has tooltip", () => ScreenFooter.ChildrenOfType<PlaylistsPlayButton>().Single().TooltipText, () => Is.EqualTo(OnlinePlayStrings.FooterButtonBeatmapNotDownloaded));
+        }
+
+        [Test]
+        public void TestModsButtonEnabledState()
+        {
+            Room room = null!;
+
+            AddStep("add room", () =>
+            {
+                room = new Room
+                {
+                    RoomID = 1,
+                    EndDate = DateTimeOffset.Now.AddMinutes(30),
+                    Playlist =
+                    [
+                        new PlaylistItem(importedSet.Beatmaps[0])
+                        {
+                            RulesetID = new OsuRuleset().RulesetInfo.OnlineID,
+                            AllowedMods = [],
+                        },
+                        new PlaylistItem(importedSet.Beatmaps[0])
+                        {
+                            RulesetID = new OsuRuleset().RulesetInfo.OnlineID,
+                            AllowedMods = [new APIMod(new OsuModDoubleTime())],
+                        },
+                    ]
+                };
+
+                API.Perform(new CreateRoomRequest(room));
+            });
+
+            TestPlaylistsRoomSubScreen screen = null!;
+            AddStep("load screen", () => LoadScreen(new TestPlaylistsScreen(screen = new TestPlaylistsRoomSubScreen(room))));
+            AddUntilStep("wait for load", () => screen.IsLoaded);
+
+            AddAssert("mods button is disabled", () => ScreenFooter.ChildrenOfType<FooterButtonMods>().Single().Enabled.Value, () => Is.False);
+
+            AddStep("select second item", () => screen.SelectedItem.Value = room.Playlist[1]);
+            AddAssert("mods button is enabled", () => ScreenFooter.ChildrenOfType<FooterButtonMods>().Single().Enabled.Value, () => Is.True);
+        }
+
+        protected override void Dispose(bool isDisposing)
+        {
+            base.Dispose(isDisposing);
+
+            if (rulesets.IsNotNull())
+                rulesets.Dispose();
+        }
+
+        private partial class TestPlaylistsScreen : OsuScreen, IHasSubScreenStack
+        {
+            public readonly OnlinePlaySubScreenStack Stack;
+
+            ScreenStack IHasSubScreenStack.SubScreenStack => Stack;
+
+            public TestPlaylistsScreen(PlaylistsRoomSubScreen screen)
+            {
+                InternalChild = Stack = new OnlinePlaySubScreenStack
+                {
+                    RelativeSizeAxes = Axes.Both
+                };
+
+                Stack.Push(screen);
             }
         }
 
