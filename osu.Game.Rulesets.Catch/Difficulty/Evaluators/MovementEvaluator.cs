@@ -91,7 +91,7 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
                     }
                 }
 
-                double repetitiveSpacingPenalty = catchCurrent.BaseObject.HyperDash ? DiffUtils.Pow(0.96, repetitiveSpacingWeight) : DiffUtils.Pow(0.93, repetitiveSpacingWeight);
+                double repetitiveSpacingPenalty = catchCurrent.LastObject.HyperDash ? DiffUtils.Pow(0.95, repetitiveSpacingWeight) : DiffUtils.Pow(0.93, repetitiveSpacingWeight);
                 distanceAddition *= repetitiveSpacingPenalty;
             }
 
