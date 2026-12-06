@@ -188,7 +188,19 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
         }
 
         private static double calculateSliderBonus(OsuDifficultyHitObject current)
-            => current.TravelDistance / current.TravelTime;
+        {
+            const double slider_multiplier = 1.0;
+
+            var slider = (Slider)current.BaseObject;
+
+            // Bonus for repeat sliders until a better per nested object strain system can be achieved.
+            double travelDistance = current.LazyTravelDistance * Math.Max(1, DiffUtils.Pow(slider.RepeatCount, 0.3));
+
+            // Reward sliders based on velocity.
+            double sliderBonus = travelDistance / current.TravelTime;
+
+            return sliderBonus * slider_multiplier;
+        }
 
         private static double calculateCurrentVelocity(OsuDifficultyHitObject current, OsuDifficultyHitObject previous, double currDistance, bool withSliderTravelDistance)
         {

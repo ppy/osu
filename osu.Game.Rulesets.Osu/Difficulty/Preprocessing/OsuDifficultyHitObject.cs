@@ -83,11 +83,6 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
         public double MinimumJumpTime { get; private set; }
 
         /// <summary>
-        /// Normalised distance between the start and end position of this <see cref="OsuDifficultyHitObject"/>.
-        /// </summary>
-        public double TravelDistance { get; private set; }
-
-        /// <summary>
         /// The time taken to travel through <see cref="TravelDistance"/>, with a minimum value of 25ms for <see cref="Slider"/> objects.
         /// </summary>
         public double TravelTime { get; private set; }
@@ -103,12 +98,6 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
         /// and was hit with as few movements as possible.
         /// </summary>
         public double LazyTravelDistance { get; private set; }
-
-        /// <summary>
-        /// The time taken by the cursor upon completion of this <see cref="OsuDifficultyHitObject"/> if it is a <see cref="Slider"/>
-        /// and was hit with as few movements as possible.
-        /// </summary>
-        public double LazyTravelTime { get; private set; }
 
         /// <summary>
         /// Angle the player has to take to hit this <see cref="OsuDifficultyHitObject"/>.
@@ -142,8 +131,8 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
             AdjustedDeltaTime = Math.Max(DeltaTime, MIN_DELTA_TIME);
             LastObjectEndDeltaTime = Previous() is DifficultyHitObject last ? Math.Max(StartTime - last.EndTime, MIN_DELTA_TIME) : AdjustedDeltaTime;
 
-            computeSliderCursorPosition();
-            setDistances(clockRate);
+            computeSliderCursorPosition(clockRate);
+            setDistances();
         }
 
         public double OpacityAt(double time, bool hidden)
@@ -198,15 +187,8 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
             return 1.0 - DiffUtils.Pow(speedRatio, distanceFactor * (1 - windowRatio));
         }
 
-        private void setDistances(double clockRate)
+        private void setDistances()
         {
-            if (BaseObject is Slider currentSlider)
-            {
-                // Bonus for repeat sliders until a better per nested object strain system can be achieved.
-                TravelDistance = LazyTravelDistance * Math.Max(1, DiffUtils.Pow(currentSlider.RepeatCount, 0.3));
-                TravelTime = Math.Max(LazyTravelTime / clockRate, MIN_DELTA_TIME);
-            }
-
             MinimumJumpTime = AdjustedDeltaTime;
 
             // Skip angle/distance calculation for instant spinners
@@ -228,7 +210,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
 
             if (LastObject is Slider lastSlider && lastDifficultyObject != null)
             {
-                double lastTravelTime = Math.Max(lastDifficultyObject.LazyTravelTime / clockRate, MIN_DELTA_TIME);
+                double lastTravelTime = Math.Max(lastDifficultyObject.TravelTime, MIN_DELTA_TIME);
                 MinimumJumpTime = Math.Max(AdjustedDeltaTime - lastTravelTime, MIN_DELTA_TIME);
 
                 //
@@ -259,7 +241,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
 
             if (lastLastDifficultyObject != null)
             {
-                if (lastDifficultyObject!.BaseObject is Slider prevSlider && lastDifficultyObject.TravelDistance > 0)
+                if (lastDifficultyObject!.BaseObject is Slider prevSlider && lastDifficultyObject.LazyTravelDistance > 0)
                     lastCursorPosition = prevSlider.HeadCircle.StackedPosition;
 
                 Vector2 lastLastCursorPosition = getEndCursorPosition(lastLastDifficultyObject);
@@ -274,7 +256,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
             }
         }
 
-        private void computeSliderCursorPosition()
+        private void computeSliderCursorPosition(double clockRate)
         {
             if (BaseObject is not Slider slider)
                 return;
@@ -326,13 +308,15 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
                 nestedObjects = reordered;
             }
 
-            LazyTravelTime = trackingEndTime - slider.StartTime;
+            double travelTime = trackingEndTime - slider.StartTime;
 
-            double endTimeMin = LazyTravelTime / slider.SpanDuration;
+            double endTimeMin = travelTime / slider.SpanDuration;
             if (endTimeMin % 2 >= 1)
                 endTimeMin = 1 - endTimeMin % 1;
             else
                 endTimeMin %= 1;
+
+            TravelTime = Math.Max(travelTime / clockRate, MIN_DELTA_TIME);
 
             LazyEndPosition = slider.StackedPosition + slider.Path.PositionAt(endTimeMin); // temporary lazy end position until a real result can be derived.
 
@@ -386,7 +370,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
         {
             Vector2 lastCursorPosition = getEndCursorPosition(lastDifficultyObject);
 
-            if (lastDifficultyObject.BaseObject is Slider prevSlider && lastDifficultyObject.TravelDistance > 0)
+            if (lastDifficultyObject.BaseObject is Slider prevSlider && lastDifficultyObject.LazyTravelDistance > 0)
             {
                 OsuHitObject secondLastNestedObject = (OsuHitObject)prevSlider.NestedHitObjects[^2];
                 lastLastCursorPosition = secondLastNestedObject.StackedPosition;

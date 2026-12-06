@@ -138,8 +138,13 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
         {
             const double slider_multiplier = 1.35;
 
+            var slider = (Slider)osuCurrObj.BaseObject;
+
+            // Bonus for repeat sliders until a better per nested object strain system can be achieved.
+            double travelDistance = osuCurrObj.LazyTravelDistance * Math.Max(1, DiffUtils.Pow(slider.RepeatCount, 0.3));
+
             // Reward sliders based on velocity.
-            double sliderBonus = osuCurrObj.TravelDistance / osuCurrObj.TravelTime;
+            double sliderBonus = travelDistance / osuCurrObj.TravelTime;
             double rescaledSliderBonus = sliderBonus < 1 ? sliderBonus : DiffUtils.Pow(sliderBonus, 0.75);
 
             return rescaledSliderBonus * slider_multiplier;
