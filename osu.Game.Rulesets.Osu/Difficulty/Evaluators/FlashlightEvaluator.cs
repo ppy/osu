@@ -33,6 +33,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators
             const double max_opacity_bonus = 0.4;
             const double hidden_bonus = 0.2;
 
+            const double repeat_nerf = 0.1;
             const double slider_multiplier = 2.5;
 
             const double min_angle_multiplier = 0.2;
@@ -112,7 +113,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators
 
                 // Nerf sliders with repeats, as less memorisation is required.
                 if (osuSlider.RepeatCount > 0)
-                    sliderBonus /= 0.1 * osuSlider.RepeatCount + 1;
+                    sliderBonus /= repeat_nerf * osuSlider.RepeatCount + 1;
             }
 
             flashlightDifficulty += sliderBonus * slider_multiplier;
