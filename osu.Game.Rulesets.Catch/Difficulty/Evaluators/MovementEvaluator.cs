@@ -47,10 +47,15 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
 
             // Repetitive spacing penalty: it is harder to catch irregular distances, especially in case of non-hyperdashes which require one to "miss the rhythm on purpose".
             // This feature may be treated as a reading penalty: even if the mechanical difficulty is the same, executing it is easier in case of repetitive spacings.
-            // Penalty is given based on the ratio between the current normalised spacing and the previous normalised spacings.
+            // Penalty is given based on the ratio between the last normalised spacing and the previous normalised spacings.
             if (catchLast != null)
             {
                 double repetitiveSpacingWeight = 0;
+
+                const double repetitive_spacing_cutoff = 0.15;
+                const double full_repetitive_spacing_penalty_cutoff = 0.05;
+                const double repetitive_timing_cutoff = 0.1;
+                const double repetitive_spacing_power = 0.9;
 
                 var currentFlow = catchCurrent.Flow;
                 var lastFlow = catchLast.Flow;
@@ -68,19 +73,23 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
                             double prevSpacing = Math.Abs(prevFlow.DistanceMoved / prevFlow.StrainTime);
 
                             double relativeDifference = Math.Abs(lastSpacing / prevSpacing - 1);
-                            relativeDifference = Math.Max(0, relativeDifference - 0.05); // Handle inaccuracies in repetitive patterns.
+                            relativeDifference = Math.Max(0, relativeDifference - full_repetitive_spacing_penalty_cutoff); // Handle inaccuracies in repetitive patterns.
 
                             // Scaling by time relative time difference: additional penalty for maintaining the rhythm.
                             double relativeTimeDifference = Math.Abs(lastFlow.StrainTime / prevFlow.StrainTime - 1);
-                            relativeTimeDifference = 5.0 * Math.Clamp(relativeTimeDifference, 0, 0.1); // We apply only 50% of the penalty for different time interval than the current one.
+                            relativeTimeDifference = 5.0 * Math.Clamp(relativeTimeDifference, 0, repetitive_timing_cutoff); // We apply only 50% of the penalty for different time interval than the current one.
 
-                            if (relativeDifference <= 0.15)
-                                repetitiveSpacingWeight += (1 - relativeDifference / 0.15) * (1 - relativeTimeDifference) * DiffUtils.Pow(0.9, i);
+                            if (relativeDifference <= repetitive_spacing_cutoff)
+                            {
+                                repetitiveSpacingWeight += (1 - relativeDifference / repetitive_spacing_cutoff)
+                                                           * (1 - relativeTimeDifference)
+                                                           * DiffUtils.Pow(repetitive_spacing_power, i);
+                            }
                         }
                     }
                 }
 
-                double repetitiveSpacingPenalty = catchCurrent.BaseObject.HyperDash ? DiffUtils.Pow(0.96, repetitiveSpacingWeight) : DiffUtils.Pow(0.93, repetitiveSpacingWeight);
+                double repetitiveSpacingPenalty = catchCurrent.LastObject.HyperDash ? DiffUtils.Pow(0.95, repetitiveSpacingWeight) : DiffUtils.Pow(0.93, repetitiveSpacingWeight);
                 distanceAddition *= repetitiveSpacingPenalty;
             }
 
@@ -93,11 +102,11 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
                 var catchPrevObj = (CatchDifficultyHitObject)catchCurrent.Previous(i)!;
 
                 // Only same direction movements matter as they do not take any additional inputs.
-                if (catchCurrent.MovementDirection != catchPrevObj.MovementDirection || catchCurrent.Distance == 0 || catchPrevObj.Distance == 0)
+                if (catchCurrent.MovementDirection != catchPrevObj.MovementDirection || catchCurrent.DistanceMoved == 0 || catchPrevObj.DistanceMoved == 0)
                     break;
 
-                double currentSpacing = Math.Abs(catchCurrent.Distance / catchCurrent.StrainTime);
-                double prevSpacing = Math.Abs(catchPrevObj.Distance / catchPrevObj.StrainTime);
+                double currentSpacing = Math.Abs(catchCurrent.DistanceMoved / catchCurrent.StrainTime);
+                double prevSpacing = Math.Abs(catchPrevObj.DistanceMoved / catchPrevObj.StrainTime);
 
                 double relativeDifference = Math.Abs(currentSpacing / prevSpacing - 1);
 
