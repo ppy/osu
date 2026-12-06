@@ -30,6 +30,8 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators
             if (current.BaseObject is Spinner)
                 return 0;
 
+            const double flashlight_radius = 75.0; // The distance objects can be _easily_ seen.
+
             const double max_opacity_bonus = 0.4;
             const double hidden_bonus = 0.2;
 
@@ -63,7 +65,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators
 
                 // We want to nerf objects that can be easily seen within the Flashlight circle radius.
                 if (i == 0)
-                    smallDistNerf = Math.Min(1.0, jumpDistance / 75.0);
+                    smallDistNerf = Math.Min(1.0, jumpDistance / flashlight_radius);
 
                 // We also want to nerf stacks so that only the first object of the stack is accounted for.
                 double stackNerf = Math.Min(1.0, (currentObj.LazyJumpDistance / scalingFactor) / 25.0);
@@ -104,8 +106,8 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators
                 // Scale bonus based on slider velocity.
                 sliderBonus *= DiffUtils.Logistic(osuSlider.Velocity * osuCurrent.ClockRate, 1.2, 10.0);
 
-                // Nerf sliders whose movement is easily seen within the Flashlight radius.
-                sliderBonus *= Math.Min(1.0, pixelTravelDistance / 150.0);
+                // Nerf sliders whose movement is easily seen from the Flashlight radius and slider follow circle.
+                sliderBonus *= Math.Min(1.0, pixelTravelDistance / (flashlight_radius + 75.0));
 
                 // Nerf sliders whose lazy distance is much shorter than the path distance.
                 if (osuSlider.Path.Distance > 0)
