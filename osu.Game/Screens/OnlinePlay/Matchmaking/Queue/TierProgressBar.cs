@@ -13,6 +13,7 @@ using osu.Framework.Graphics.Shapes;
 using osu.Framework.Graphics.Transforms;
 using osu.Framework.Layout;
 using osu.Game.Online.API.Requests.Responses;
+using osu.Game.Online.Matchmaking;
 using osu.Game.Overlays;
 using osu.Game.Scoring;
 using osuTK;
@@ -21,7 +22,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
 {
     public partial class TierProgressBar : Container
     {
-        private readonly BindableInt currentRating = new BindableInt();
+        private readonly Bindable<MatchmakingUserStats> currentState = new Bindable<MatchmakingUserStats>();
         private readonly BindableFloat currentRatingInstantaneous = new BindableFloat();
 
         public required IReadOnlyList<APIRankedPlayDivision> Divisions
@@ -34,10 +35,13 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
 
                 field = value;
 
-                lowerBound = field.Min(d => d.StartRating);
-                upperBound = field.Max(d => d.EndRating);
+                int ratingClamped = Math.Clamp(currentState.Value.Rating, lowerBound, upperBound);
 
-                currentRatingInstantaneous.Value = currentRating.Value = Math.Clamp(currentRating.Value, lowerBound, upperBound);
+                // This is mostly a sanity check, even if we were to update divisions
+                // mid-session, it shouldn't be possible for someone's rating to end up
+                // outside the division bounds.
+                currentState.Value = currentState.Value with { Rating = ratingClamped };
+                currentRatingInstantaneous.Value = ratingClamped;
 
                 segmentFlow.Clear();
 
@@ -61,19 +65,23 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
         }
 
         /// <summary>
-        /// The initial rating value that should be displayed upon load.
+        /// The initial state that should be displayed upon load.
         /// </summary>
         /// <remarks>
         /// This can be used when the progress bar needs to start at a certain
         /// rating, for instance on a results screen, when it should animate
         /// from the old rating to the new one after a completed match.
         /// </remarks>
-        public int? InitialRating { private get; init; }
+        public MatchmakingUserStats? InitialState { private get; init; }
 
         private const int displayed_rating_range = 800;
 
-        private int lowerBound;
-        private int upperBound;
+        // Should we assume that ratings in the provided list of divisions
+        // are always continuous? The list is coming from a trusted source
+        // (web or hardcoded), so it's probably not worth it to explicitly
+        // validate.
+        private int lowerBound => Divisions[0].StartRating;
+        private int upperBound => Divisions[^1].EndRating;
 
         /// <summary>
         /// The width currently being taken up by a single rating point.
@@ -130,7 +138,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
                 },
                 nextDivDisplay = new RatingToNextDivisionDisplay
                 {
-                    CurrentRating = { BindTarget = currentRating },
+                    CurrentState = { BindTarget = currentState },
                     Anchor = Anchor.TopCentre,
                     Alpha = 0,
                 },
@@ -166,8 +174,8 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
         {
             base.LoadComplete();
 
-            if (InitialRating != null)
-                currentRatingInstantaneous.Value = currentRating.Value = InitialRating.Value;
+            currentState.Value = InitialState ?? new MatchmakingUserStats(Divisions[0].StartRating, 150, null);
+            currentRatingInstantaneous.Value = currentState.Value.Rating;
 
             updateSegmentSizes();
         }
@@ -180,27 +188,27 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
 
         private static readonly IEasingFunction next_div_display_fade = new CubicBezierEasingFunction(0.5, 0, 0.5, 1);
 
-        public void SetRating(int newValue)
+        public void UpdateState(MatchmakingUserStats newState)
         {
-            if (newValue < lowerBound || newValue > upperBound)
+            if (newState.Rating < lowerBound || newState.Rating > upperBound)
                 throw new ArgumentException("Rating is outside the division bounds.");
 
-            if (currentRating.Value == newValue)
+            if (currentState.Value == newState)
                 return;
 
             // Use a different, less 'jerky' easing function for small rating changes.
-            IEasingFunction flowEasing = Math.Abs(currentRating.Value - newValue) <= 300
+            IEasingFunction flowEasing = Math.Abs(currentState.Value.Rating - newState.Rating) <= 300
                 ? flow_easing_small_change
                 : flow_easing;
 
-            currentRating.Value = newValue;
+            currentState.Value = newState;
 
-            this.TransformBindableTo(currentRatingInstantaneous, currentRating.Value, rating_change_duration, rating_change_easing);
-            segmentFlow.MoveToX(calculateContainerOffset(currentRating.Value), rating_change_duration, flowEasing);
+            this.TransformBindableTo(currentRatingInstantaneous, currentState.Value.Rating, rating_change_duration, rating_change_easing);
+            segmentFlow.MoveToX(calculateContainerOffset(currentState.Value.Rating), rating_change_duration, flowEasing);
 
             var nextDivDisplayTransform = nextDivDisplay.FadeOut(100, next_div_display_fade);
 
-            if (currentRating.Value >= Divisions.First(d => d.Tier == RankingTier.Lustrous).StartRating)
+            if (currentState.Value.Rating >= Divisions.First(d => d.Tier == RankingTier.Lustrous).StartRating)
                 return;
 
             nextDivDisplayTransform
@@ -215,7 +223,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
             // We want the amount of displayed divisions/segments to remain consistent
             // regardless of screen dimensions.
             widthPerRating = segmentWindow.DrawWidth / displayed_rating_range;
-            segmentFlow.X = calculateContainerOffset(currentRating.Value);
+            segmentFlow.X = calculateContainerOffset(currentState.Value.Rating);
 
             foreach (var segment in segmentFlow)
                 segment.Width = segment.RatingWidth * widthPerRating;
