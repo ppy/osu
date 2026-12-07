@@ -100,11 +100,9 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators
             {
                 double pixelTravelDistance = osuCurrent.LazyTravelDistance / scalingFactor / (osuSlider.RepeatCount + 1);
 
-                // Longer sliders require more memorisation.
-                sliderBonus = DiffUtils.Pow(osuCurrent.LazyTravelDistance, 0.8);
-
-                // Scale bonus based on slider velocity.
-                sliderBonus *= DiffUtils.Logistic(osuSlider.Velocity * osuCurrent.ClockRate, 1.2, 10.0);
+                // Longer and faster sliders require more memorisation.
+                sliderBonus = DiffUtils.Pow(osuCurrent.LazyTravelDistance, 0.8) *
+                              DiffUtils.Logistic(osuSlider.Velocity * osuCurrent.ClockRate, 1.2, 10.0);
 
                 // Nerf sliders whose movement is easily seen from the Flashlight radius and slider follow circle.
                 sliderBonus *= Math.Min(1.0, pixelTravelDistance / (flashlight_radius + 75.0));
