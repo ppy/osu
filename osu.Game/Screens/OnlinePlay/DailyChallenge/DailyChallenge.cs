@@ -190,7 +190,7 @@ namespace osu.Game.Screens.OnlinePlay.DailyChallenge
                                             new GridContainer
                                             {
                                                 RelativeSizeAxes = Axes.Both,
-                                                Padding = new MarginPadding(10),
+                                                Padding = new MarginPadding(20) { Top = 10 },
                                                 ColumnDimensions =
                                                 [
                                                     new Dimension(),
