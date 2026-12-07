@@ -84,6 +84,41 @@ Unstable Rate: {2:0.00}", earlyAverage, lateAverage, unstableRate);
         /// </summary>
         public static LocalisableString ModScoreMultiplierCaption => new TranslatableString(getKey(@"mod_score_multiplier_caption"), @"Multiplier");
 
+        /// <summary>
+        /// "Extended statistics are only available after watching a replay!"
+        /// </summary>
+        public static LocalisableString NoReplayDataPlaceholder => new TranslatableString(getKey(@"no_replay_data_placeholder"), @"Extended statistics are only available after watching a replay!");
+
+        /// <summary>
+        /// "Overall Ranking"
+        /// </summary>
+        public static LocalisableString GlobalStatisticsUpdatePanelHeader => new TranslatableString(getKey(@"global_statistics_update_panel_header"), @"Overall Ranking");
+
+        /// <summary>
+        /// "Timing"
+        /// </summary>
+        public static LocalisableString TimingStatisticsPanelHeader => new TranslatableString(getKey(@"timing_statistics_panel_header"), @"Timing");
+
+        /// <summary>
+        /// "Timing Distribution"
+        /// </summary>
+        public static LocalisableString TimingDistributionGraphPanelHeader => new TranslatableString(getKey(@"timing_distribution_graph_panel_header"), @"Timing Distribution");
+
+        /// <summary>
+        /// "Health"
+        /// </summary>
+        public static LocalisableString HealthGraphPanelHeader => new TranslatableString(getKey(@"health_graph_panel_header"), @"Health");
+
+        /// <summary>
+        /// "Performance Breakdown"
+        /// </summary>
+        public static LocalisableString PerformanceBreakdownPanelHeader => new TranslatableString(getKey(@"performance_breakdown_panel_header"), @"Performance Breakdown");
+
+        /// <summary>
+        /// "Achieved PP"
+        /// </summary>
+        public static LocalisableString PerformanceBreakdownAchievedPP => new TranslatableString(getKey(@"performance_breakdown_achieved_pp"), @"Achieved PP");
+
         private static string getKey(string key) => $@"{prefix}:{key}";
     }
 }

@@ -1,14 +1,14 @@
 ﻿// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
-#nullable disable
-
 using osu.Framework.Allocation;
 using osu.Framework.Audio;
 using osu.Framework.Bindables;
+using osu.Framework.Extensions.ObjectExtensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Shapes;
 using osu.Game.Graphics.Containers;
+using osu.Game.Rulesets.UI;
 using osuTK.Graphics;
 
 namespace osu.Game.Overlays
@@ -19,12 +19,15 @@ namespace osu.Game.Overlays
     /// </summary>
     public abstract partial class HoldToConfirmOverlay : HoldToConfirmContainer
     {
-        private Box overlay;
+        private Box overlay = null!;
 
         private readonly BindableDouble audioVolume = new BindableDouble(1);
 
         [Resolved]
-        private AudioManager audio { get; set; }
+        private AudioManager audio { get; set; } = null!;
+
+        [Resolved]
+        private DrawableRuleset? drawableRuleset { get; set; }
 
         private readonly float finalFillAlpha;
 
@@ -59,12 +62,18 @@ namespace osu.Game.Overlays
 
             audio.Tracks.AddAdjustment(AdjustableProperty.Volume, audioVolume);
             audio.Samples.AddAdjustment(AdjustableProperty.Volume, audioVolume);
+            drawableRuleset?.Audio.AddAdjustment(AdjustableProperty.Volume, audioVolume);
         }
 
         protected void RemoveAudioAdjustments()
         {
-            audio?.Tracks.RemoveAdjustment(AdjustableProperty.Volume, audioVolume);
-            audio?.Samples.RemoveAdjustment(AdjustableProperty.Volume, audioVolume);
+            if (audio.IsNotNull())
+            {
+                audio.Tracks.RemoveAdjustment(AdjustableProperty.Volume, audioVolume);
+                audio.Samples.RemoveAdjustment(AdjustableProperty.Volume, audioVolume);
+            }
+
+            drawableRuleset?.Audio.RemoveAdjustment(AdjustableProperty.Volume, audioVolume);
         }
 
         protected override void Dispose(bool isDisposing)

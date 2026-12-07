@@ -15,6 +15,7 @@ using osu.Game.Graphics;
 using osu.Game.Graphics.Containers;
 using osu.Game.Localisation;
 using osu.Game.Online.API.Requests.Responses;
+using osu.Game.Online.Matchmaking;
 using osu.Game.Online.RankedPlay;
 using osu.Game.Scoring;
 using FontWeight = osu.Game.Graphics.FontWeight;
@@ -29,7 +30,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
             private readonly NineSliceSprite background;
             private readonly OsuTextFlowContainer textFlow;
 
-            public readonly IBindable<int> CurrentRating = new BindableInt();
+            public readonly IBindable<MatchmakingUserStats> CurrentState = new Bindable<MatchmakingUserStats>();
 
             [Resolved]
             private IRankedPlayDivisionStore divisionStore { get; set; } = null!;
@@ -70,7 +71,9 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
             {
                 textFlow.Clear();
 
-                divisionStore.GetDivisionForRating(CurrentRating.Value).ContinueWith(result =>
+                int currentRating = CurrentState.Value.Rating;
+
+                divisionStore.GetDivisionForRating(currentRating).ContinueWith(result =>
                 {
                     var division = result.GetResultSafely();
 
@@ -79,12 +82,14 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
 
                     Schedule(() =>
                     {
-                        int remaining = division.EndRating - CurrentRating.Value + 1;
+                        int remaining = division.EndRating - currentRating + 1;
 
                         textFlow.AddText(remaining.ToLocalisableString(@"N0"), p => p.Font = p.Font.With(weight: FontWeight.Bold));
                         textFlow.AddText(" ");
                         textFlow.AddText(RankedPlayStrings.RatingToNextDivision);
 
+                        // This uses a different set of colours from `OsuColour.ForRankingTier` as trying to replicate
+                        // the exact colour mixing from Figma inside framework ended up being too much of a pain.
                         background.Colour = getColour(division);
                     });
                 });
