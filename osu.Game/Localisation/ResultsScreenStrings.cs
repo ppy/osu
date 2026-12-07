@@ -110,6 +110,16 @@ Unstable Rate: {2:0.00}", earlyAverage, lateAverage, unstableRate);
         public static LocalisableString HealthGraphPanelHeader => new TranslatableString(getKey(@"health_graph_panel_header"), @"Health");
 
         /// <summary>
+        /// "Performance Breakdown"
+        /// </summary>
+        public static LocalisableString PerformanceBreakdownPanelHeader => new TranslatableString(getKey(@"performance_breakdown_panel_header"), @"Performance Breakdown");
+
+        /// <summary>
+        /// "Achieved PP"
+        /// </summary>
+        public static LocalisableString PerformanceBreakdownAchievedPP => new TranslatableString(getKey(@"performance_breakdown_achieved_pp"), @"Achieved PP");
+
+        /// <summary>
         /// "Rate the beatmap"
         /// </summary>
         public static LocalisableString RateBeatmapPanelHeader => new TranslatableString(getKey(@"rate_beatmap_panel_header"), @"Rate the beatmap");
