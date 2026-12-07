@@ -174,7 +174,7 @@ namespace osu.Game.Screens.OnlinePlay.Multiplayer
         }
 
         [BackgroundDependencyLoader]
-        private void load()
+        private void load(OverlayColourProvider colourProvider)
         {
             sampleStart = audio.Samples.Get(@"SongSelect/confirm-selection");
 
@@ -229,7 +229,7 @@ namespace osu.Game.Screens.OnlinePlay.Multiplayer
                                                     new Box
                                                     {
                                                         RelativeSizeAxes = Axes.Both,
-                                                        Colour = Color4Extensions.FromHex(@"3e3a44") // Temporary.
+                                                        Colour = colourProvider.Background4,
                                                     },
                                                     new GridContainer
                                                     {

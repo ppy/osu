@@ -87,7 +87,7 @@ namespace osu.Game.Tests.Skins.IO
             var import1 = await loadSkinIntoOsu(osu, new ImportTask(createOskWithNonIniFile(), "test skin.osk"));
 
             // When the import filename matches it shouldn't be appended.
-            assertCorrectMetadata(import1, "test skin", "Unknown", SkinConfiguration.LATEST_VERSION, osu);
+            assertCorrectMetadata(import1, "test skin", string.Empty, SkinConfiguration.LATEST_VERSION, osu);
         });
 
         [Test]
@@ -96,7 +96,7 @@ namespace osu.Game.Tests.Skins.IO
             var import1 = await loadSkinIntoOsu(osu, new ImportTask(createEmptyOsk(), "test skin.osk"));
 
             // When the import filename matches it shouldn't be appended.
-            assertCorrectMetadata(import1, "test skin", "Unknown", SkinConfiguration.LATEST_VERSION, osu);
+            assertCorrectMetadata(import1, "test skin", string.Empty, SkinConfiguration.LATEST_VERSION, osu);
         });
 
         #endregion
