@@ -95,7 +95,8 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
         public double LazyTravelDistance { get; private set; }
 
         /// <summary>
-        /// The time taken to travel through <see cref="LazyTravelDistance"/>, with a minimum value of 25ms for <see cref="Slider"/> objects.
+        /// The time taken by the cursor upon completion of this <see cref="OsuDifficultyHitObject"/> if it is a <see cref="Slider"/>
+        /// and was hit with as few movements as possible.
         /// </summary>
         public double LazyTravelTime { get; private set; }
 
