@@ -16,7 +16,6 @@ using osu.Game.Graphics.UserInterface;
 using osu.Game.Localisation;
 using osu.Game.Online.API;
 using osu.Game.Online.API.Requests;
-using osu.Game.Resources.Localisation.Web;
 using osu.Game.Scoring;
 using osu.Game.Screens.RankingV2.Extended;
 using osuTK;
