@@ -10,7 +10,7 @@ using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
 using osu.Framework.Layout;
 using osu.Framework.Screens;
-using osu.Framework.Utils;
+using osu.Framework.Threading;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Containers;
 using osu.Game.Online;
@@ -41,7 +41,7 @@ namespace osu.Game.Screens.RankingV2
         private readonly Bindable<ExtendedResultsView?> activeExtendedView = new Bindable<ExtendedResultsView?>();
         private readonly LayoutValue drawSizeLayout;
 
-        private OsuScrollContainer scroll = null!;
+        private UserTrackingScrollContainer scroll = null!;
 
         private SkinnableContainer mainScreen = null!;
 
@@ -63,7 +63,7 @@ namespace osu.Game.Screens.RankingV2
         {
             InternalChildren =
             [
-                scroll = new OsuScrollContainer
+                scroll = new UserTrackingScrollContainer
                 {
                     RelativeSizeAxes = Axes.Both,
                     Child = new FillFlowContainer
@@ -120,11 +120,45 @@ namespace osu.Game.Screens.RankingV2
 
         public void FinishAnimating() => mainScreen.FinishAnimationSequence();
 
+        private ScheduledDelegate? postUserScrollCheck;
+
+        private double scrolledSinceLastCheck;
+
         protected override void LoadComplete()
         {
             base.LoadComplete();
 
             score.BindValueChanged(_ => updateScore(), true);
+
+            // To help the user out, automatically scroll to the relevant view once the user has scrolled enough on their own.
+            scroll.UserScrolledByAmount += amount =>
+            {
+                scrolledSinceLastCheck += amount;
+                postUserScrollCheck ??= Scheduler.AddDelayed(updateExtended, 50);
+
+                void updateExtended()
+                {
+                    // Once we start to check, wait for a maximum change threshold before performing the final overriding scroll.
+                    if (scroll.IsDragged || scrolledSinceLastCheck > 10)
+                    {
+                        scrolledSinceLastCheck = 0;
+                        postUserScrollCheck?.Cancel();
+                        postUserScrollCheck = Scheduler.AddDelayed(updateExtended, 100);
+                        return;
+                    }
+
+                    // Finally, perform the scroll.
+                    postUserScrollCheck = null;
+                    scrolledSinceLastCheck = 0;
+
+                    const double scroll_threshold = 100;
+
+                    if (activeExtendedView.Value == null)
+                        SetExtendedView(scroll.Current > scroll_threshold ? lastView : null);
+                    else
+                        SetExtendedView(scroll.Current < DrawHeight - scroll_threshold ? null : activeExtendedView.Value);
+                }
+            };
         }
 
         protected override void Update()
@@ -140,19 +174,6 @@ namespace osu.Game.Screens.RankingV2
                 mainScreen.Height = DrawHeight;
                 extendedScreenHeightEnforcer.Height = DrawHeight - ScreenFooter.HEIGHT;
                 drawSizeLayout.Validate();
-            }
-
-            // To help the user out, automatically scroll to the relevant view once the user has scrolled enough on their own.
-            // TODO: When the user is dragging, this results in an instant jump.
-            // This isn't easy to fix (would need to override baseline framework scroll behaviour somehow) and it's not even clear if that's helpful.
-            const double scroll_threshold = 200;
-
-            if (Precision.AlmostEquals(scroll.Current, scroll.Target, 10))
-            {
-                if (activeExtendedView.Value == null && scroll.Current > scroll_threshold)
-                    SetExtendedView(lastView);
-                else if (activeExtendedView.Value != null && scroll.Current < DrawHeight - scroll_threshold)
-                    SetExtendedView(null);
             }
         }
 
