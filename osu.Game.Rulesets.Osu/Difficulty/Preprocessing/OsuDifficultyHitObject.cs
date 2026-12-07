@@ -83,11 +83,6 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
         public double MinimumJumpTime { get; private set; }
 
         /// <summary>
-        /// The time taken to travel through <see cref="LazyTravelDistance"/>, with a minimum value of 25ms for <see cref="Slider"/> objects.
-        /// </summary>
-        public double TravelTime { get; private set; }
-
-        /// <summary>
         /// The position of the cursor at the point of completion of this <see cref="OsuDifficultyHitObject"/> if it is a <see cref="Slider"/>
         /// and was hit with as few movements as possible.
         /// </summary>
@@ -98,6 +93,11 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
         /// and was hit with as few movements as possible.
         /// </summary>
         public double LazyTravelDistance { get; private set; }
+
+        /// <summary>
+        /// The time taken to travel through <see cref="LazyTravelDistance"/>, with a minimum value of 25ms for <see cref="Slider"/> objects.
+        /// </summary>
+        public double LazyTravelTime { get; private set; }
 
         /// <summary>
         /// Angle the player has to take to hit this <see cref="OsuDifficultyHitObject"/>.
@@ -210,7 +210,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
 
             if (LastObject is Slider lastSlider && lastDifficultyObject != null)
             {
-                double lastTravelTime = Math.Max(lastDifficultyObject.TravelTime, MIN_DELTA_TIME);
+                double lastTravelTime = Math.Max(lastDifficultyObject.LazyTravelTime, MIN_DELTA_TIME);
                 MinimumJumpTime = Math.Max(AdjustedDeltaTime - lastTravelTime, MIN_DELTA_TIME);
 
                 //
@@ -316,7 +316,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
             else
                 endTimeMin %= 1;
 
-            TravelTime = Math.Max(travelTime / clockRate, MIN_DELTA_TIME);
+            LazyTravelTime = Math.Max(travelTime / clockRate, MIN_DELTA_TIME);
 
             LazyEndPosition = slider.StackedPosition + slider.Path.PositionAt(endTimeMin); // temporary lazy end position until a real result can be derived.
 

@@ -197,7 +197,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
             double travelDistance = current.LazyTravelDistance * Math.Max(1, DiffUtils.Pow(slider.RepeatCount, 0.3));
 
             // Reward sliders based on velocity.
-            double sliderBonus = travelDistance / current.TravelTime;
+            double sliderBonus = travelDistance / current.LazyTravelTime;
 
             return sliderBonus * slider_multiplier;
         }
