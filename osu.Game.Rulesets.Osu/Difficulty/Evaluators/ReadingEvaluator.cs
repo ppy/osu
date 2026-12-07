@@ -91,7 +91,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators
         /// </summary>
         private static double calculatePreemptDifficulty(OsuDifficultyHitObject currObj, double constantAngleNerfFactor, double preempt)
         {
-            const double preempt_multiplier = 230;
+            const double preempt_multiplier = 227;
             const double preempt_starting_point = 500; // AR 9.66 in milliseconds
 
             // Arbitrary curve for the base value preempt difficulty should have as approach rate increases.
@@ -112,7 +112,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators
             baseDifficulty = reduceBaseline + (delta > 0 ? Math.Log(delta + 1) : delta);
 
             // Apply multipliers to base difficulty and velocity factor
-            double difficulty = 30 * baseDifficulty + 0.5 * velocityFactor * preemptDifficulty;
+            double difficulty = 25 * baseDifficulty + 0.6 * velocityFactor * preemptDifficulty;
 
             return difficulty * constantAngleNerfFactor;
         }
