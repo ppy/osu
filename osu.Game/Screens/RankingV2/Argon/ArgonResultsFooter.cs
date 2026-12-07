@@ -47,9 +47,7 @@ namespace osu.Game.Screens.RankingV2.Argon
             {
                 leasedFooterContent = results.FooterContent.BeginLease(true);
 
-                leasedFooterContent?.Value = ScreenFooterContent.Argon(
-                    leftButtons: createLeftButtons,
-                    rightButtons: createRightButtons);
+                leasedFooterContent?.Value = CreateFooterContent(colours);
             }
             else
             {
@@ -61,37 +59,41 @@ namespace osu.Game.Screens.RankingV2.Argon
                     Origin = Anchor.Centre,
                     Direction = FillDirection.Horizontal,
                     Spacing = new Vector2(7, 0),
-                    ChildrenEnumerable = createLeftButtons()
+                    ChildrenEnumerable = createLeftButtons(colours)
                 };
             }
         }
 
-        private IEnumerable<ScreenFooterButton> createLeftButtons() =>
+        public static ScreenFooterContent CreateFooterContent(OsuColour colours)
+        {
+            return ScreenFooterContent.Argon(
+                leftButtons: () => createLeftButtons(colours),
+                rightButtons: () => createRightButtons(colours));
+        }
+
+        private static IEnumerable<ScreenFooterButton> createLeftButtons(OsuColour colours) =>
         [
-            new ScreenFooterButton
+            new ResultsScreenFooterButton(ExtendedResultsView.Ranking)
             {
                 Icon = OsuIcon.Ranking,
                 Text = ResultsScreenStrings.RankingFooterButtonText,
-                Action = () => { },
                 AccentColour = colours.Green1, // to match web ranking pages
             },
-            new ScreenFooterButton
+            new ResultsScreenFooterButton(ExtendedResultsView.MoreStatistics)
             {
                 Icon = OsuIcon.Information,
                 Text = ResultsScreenStrings.MoreStatisticsFooterButtonText,
-                Action = () => { },
                 AccentColour = colours.Blue1, // to match web score pages
             },
-            new ScreenFooterButton
+            new ResultsScreenFooterButton(ExtendedResultsView.Catalogue)
             {
                 Icon = OsuIcon.Folder,
                 Text = ResultsScreenStrings.CatalogueFooterButtonText,
-                Action = () => { },
                 AccentColour = colours.Blue1, // to match web beatmap pages
             },
         ];
 
-        private IEnumerable<ShearedButton> createRightButtons() =>
+        private static IEnumerable<ShearedButton> createRightButtons(OsuColour colours) =>
         [
             // button widths mostly arbitrary, but chosen to ensure no overflows at 4:3 aspect ratio
             new ShearedButtonWithIcon
