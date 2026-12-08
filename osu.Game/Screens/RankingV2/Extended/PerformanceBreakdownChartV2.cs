@@ -298,7 +298,6 @@ namespace osu.Game.Screens.RankingV2.Extended
         protected override void Dispose(bool isDisposing)
         {
             cancellationTokenSource.Cancel();
-            cancellationTokenSource.Dispose();
 
             base.Dispose(isDisposing);
         }
