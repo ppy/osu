@@ -49,6 +49,12 @@ namespace osu.Game.Screens.RankingV2
         [Resolved]
         private OsuColour colours { get; set; } = null!;
 
+        [Resolved]
+        private Player? player { get; set; }
+
+        [Resolved]
+        private OsuGame? game { get; set; }
+
         private readonly Bindable<ExtendedResultsView?> activeExtendedView = new Bindable<ExtendedResultsView?>();
         private readonly LayoutValue drawSizeLayout;
 
@@ -228,10 +234,15 @@ namespace osu.Game.Screens.RankingV2
 
         public void PerformRetry()
         {
+            player?.Restart(true);
         }
 
         public void WatchReplay()
         {
+            // TODO: This only works if the score is locally available.
+            // If it's not (e.g. viewed from global leaderboard), this is a no-op.
+            // Instead it should start downloading the replay, post a notification about it, and then present the score once done.
+            game?.PresentScore(score.Value, ScorePresentType.Gameplay);
         }
 
         #endregion
