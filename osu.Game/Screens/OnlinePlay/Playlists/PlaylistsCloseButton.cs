@@ -24,7 +24,7 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
             this.room = room;
 
             Width = 120;
-            Text = OnlinePlayStrings.ClosePlaylist;
+            Text = OnlinePlayStrings.FooterButtonPlaylistClose;
         }
 
         [BackgroundDependencyLoader]

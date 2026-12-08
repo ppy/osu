@@ -65,6 +65,11 @@ namespace osu.Game.Localisation
         public static LocalisableString FooterButtonPlaylistAdd => new TranslatableString(getKey(@"footer_button_playlist_add"), @"Add to playlist");
 
         /// <summary>
+        /// "Close"
+        /// </summary>
+        public static LocalisableString FooterButtonPlaylistClose => new TranslatableString(getKey(@"footer_button_playlist_close"), @"Close");
+
+        /// <summary>
         /// "Playlists can only be closed within 5 minutes of their creation."
         /// </summary>
         public static LocalisableString FooterButtonPlaylistClosePastGracePeriod => new TranslatableString(getKey(@"footer_button_playlist_close_past_grace_period"), "Playlists can only be closed within 5 minutes of their creation.");
