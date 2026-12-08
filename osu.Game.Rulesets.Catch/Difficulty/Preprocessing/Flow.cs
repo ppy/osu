@@ -24,14 +24,19 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Preprocessing
             this.hitObjects = hitObjects;
             Index = index;
             MovementDirection = hitObjects[0].MovementDirection;
-            DistanceMoved = hitObjects.Aggregate(0.0f, (acc, h) => acc + h.DistanceMoved);
-            StrainTime = Math.Max(hitObjects.Aggregate(0.0, (acc, h) => acc + h.DeltaTime), 40);
+            updateProperties();
         }
 
         public void Add(CatchDifficultyHitObject hitObject)
         {
             hitObjects.Add(hitObject);
+            updateProperties();
+        }
+
+        private void updateProperties()
+        {
             DistanceMoved = hitObjects.Aggregate(0.0f, (acc, h) => acc + h.DistanceMoved);
+            // Every strain interval is hard capped at the equivalent of 375 BPM streaming speed as a safety measure
             StrainTime = Math.Max(hitObjects.Aggregate(0.0, (acc, h) => acc + h.DeltaTime), 40);
         }
 
