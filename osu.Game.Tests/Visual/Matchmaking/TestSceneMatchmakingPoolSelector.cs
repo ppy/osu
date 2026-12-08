@@ -21,7 +21,7 @@ namespace osu.Game.Tests.Visual.Matchmaking
 {
     public partial class TestSceneMatchmakingPoolSelector : OsuManualInputManagerTestScene
     {
-        private PoolSelector selector = null!;
+        private ScreenQueue.PoolSelector selector = null!;
 
         private readonly Bindable<bool> enabled = new Bindable<bool>(true);
 
@@ -44,7 +44,7 @@ namespace osu.Game.Tests.Visual.Matchmaking
                         RelativeSizeAxes = Axes.Both,
                         Colour = Color4.Black.Opacity(0.5f),
                     },
-                    selector = new PoolSelector
+                    selector = new ScreenQueue.PoolSelector
                     {
                         Anchor = Anchor.Centre,
                         Origin = Anchor.Centre,
