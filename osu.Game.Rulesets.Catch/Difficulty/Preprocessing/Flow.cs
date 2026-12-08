@@ -23,7 +23,7 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Preprocessing
             this.flows = flows;
             this.hitObjects = hitObjects;
             Index = index;
-            MovementDirection = hitObjects.First().MovementDirection;
+            MovementDirection = hitObjects[0].MovementDirection;
             DistanceMoved = hitObjects.Aggregate(0.0f, (acc, h) => acc + h.DistanceMoved);
             StrainTime = Math.Max(hitObjects.Aggregate(0.0, (acc, h) => acc + h.DeltaTime), 40);
         }
@@ -38,7 +38,7 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Preprocessing
         // Return true whenever the previous object is a direction change.
         // We treat the first object of the map as a direction change.
         // We treat objects with Distance == 0 as non-direction changes.
-        public bool IsFirst(CatchDifficultyHitObject hitObject) => hitObject.Index == hitObjects.First().Index;
+        public bool IsFirst(CatchDifficultyHitObject hitObject) => hitObject.Index == hitObjects[0].Index;
 
         public Flow? Previous(int backwardsIndex)
         {
