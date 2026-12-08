@@ -9,7 +9,6 @@ using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
 using osu.Framework.Layout;
-using osu.Framework.Screens;
 using osu.Framework.Threading;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Containers;
@@ -198,7 +197,7 @@ namespace osu.Game.Screens.RankingV2
             Mods.Value = score.Value.Mods.Select(m => m.ToMod(ruleset)).ToArray();
         }
 
-        public override bool OnExiting(ScreenExitEvent e)
+        public override bool OnBackButton()
         {
             if (activeExtendedView.Value != null)
             {
@@ -206,7 +205,7 @@ namespace osu.Game.Screens.RankingV2
                 return true;
             }
 
-            return base.OnExiting(e);
+            return base.OnBackButton();
         }
 
         #region Transition management
