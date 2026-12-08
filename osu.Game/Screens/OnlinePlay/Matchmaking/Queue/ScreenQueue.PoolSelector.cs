@@ -159,8 +159,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
 
                 private readonly MatchmakingPool pool;
 
-                private Drawable iconSprite = null!;
-                private OsuSpriteText name = null!;
+                private Box background = null!;
 
                 public SelectorButton(MatchmakingPool pool)
                 {
@@ -182,6 +181,14 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
                     if (pool.Variant != 0)
                         rulesetName += $" {pool.Variant}K";
 
+                    Add(background = new Box
+                    {
+                        RelativeSizeAxes = Axes.Both,
+                        Depth = float.MaxValue,
+                        Colour = colourProvider.Highlight2,
+                        Alpha = 0,
+                    });
+
                     Add(new FillFlowContainer
                     {
                         AutoSizeAxes = Axes.Both,
@@ -196,9 +203,9 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
                                 Anchor = Anchor.TopCentre,
                                 Origin = Anchor.TopCentre,
                                 Size = new Vector2(icon_size),
-                                Child = iconSprite = createIcon(),
+                                Child = createIcon(),
                             },
-                            name = new OsuSpriteText
+                            new OsuSpriteText
                             {
                                 Anchor = Anchor.TopCentre,
                                 Origin = Anchor.TopCentre,
@@ -221,15 +228,9 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
                 private void onSelectionChanged(ValueChangedEvent<MatchmakingPool?> _)
                 {
                     if (IsSelected)
-                    {
-                        iconSprite.FadeColour(colourProvider.Highlight1, 100, icon_colour);
-                        name.FadeColour(colourProvider.Highlight1, 100, icon_colour);
-                    }
+                        background.FadeIn(200, Easing.OutQuint);
                     else
-                    {
-                        iconSprite.FadeColour(Color4.White, 100, icon_colour);
-                        name.FadeColour(Color4.White, 100, icon_colour);
-                    }
+                        background.FadeOut(200, Easing.OutQuint);
                 }
 
                 public void Appear(int delay)
