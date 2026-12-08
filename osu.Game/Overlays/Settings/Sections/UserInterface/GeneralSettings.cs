@@ -2,6 +2,7 @@
 // See the LICENCE file in the repository root for full licence text.
 
 using osu.Framework.Allocation;
+using osu.Framework.Bindables;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.UserInterface;
 using osu.Framework.Localisation;
@@ -15,9 +16,14 @@ namespace osu.Game.Overlays.Settings.Sections.UserInterface
     {
         protected override LocalisableString Header => CommonStrings.General;
 
+        private readonly Bindable<bool> useResultsV2 = new BindableBool();
+        private readonly Bindable<SettingsNote.Data?> resultsV2Note = new Bindable<SettingsNote.Data?>();
+
         [BackgroundDependencyLoader]
         private void load(OsuConfigManager config)
         {
+            config.BindWith(OsuSetting.UseResultsV2, useResultsV2);
+
             Children = new Drawable[]
             {
                 new SettingsItemV2(new FormCheckBox
@@ -53,7 +59,24 @@ namespace osu.Game.Overlays.Settings.Sections.UserInterface
                     Keywords = [@"delay"],
                     ApplyClassicDefault = c => ((IHasCurrentValue<double>)c).Current.Value = 0,
                 },
+                new SettingsItemV2(new FormCheckBox
+                {
+                    Caption = UserInterfaceStrings.UseNewResultsScreen,
+                    Current = useResultsV2,
+                })
+                {
+                    Note = { BindTarget = resultsV2Note }
+                }
             };
+        }
+
+        protected override void LoadComplete()
+        {
+            base.LoadComplete();
+
+            useResultsV2.BindValueChanged(val => resultsV2Note.Value = val.NewValue
+                ? new SettingsNote.Data(UserInterfaceStrings.UseNewResultsScreenDisclaimer, SettingsNote.Type.Informational)
+                : null, true);
         }
     }
 }
