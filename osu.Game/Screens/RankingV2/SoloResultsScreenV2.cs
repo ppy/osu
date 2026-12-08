@@ -177,7 +177,7 @@ namespace osu.Game.Screens.RankingV2
 
                     if (activeExtendedView.Value == null)
                         SetExtendedView(scroll.Current > scroll_threshold ? lastView : null);
-                    else
+                    else if (scroll.Current < DrawHeight)
                         SetExtendedView(scroll.Current < DrawHeight - scroll_threshold ? null : activeExtendedView.Value);
                 }
             };
