@@ -22,6 +22,7 @@ using osu.Game.Screens.Play.Leaderboards;
 using osu.Game.Screens.Play.PlayerSettings;
 using osu.Game.Screens.Ranking;
 using osu.Game.Screens.Ranking.Expanded;
+using osu.Game.Screens.RankingV2;
 using osu.Game.Skinning;
 using osu.Game.Users;
 
@@ -157,12 +158,23 @@ namespace osu.Game.Screens.Play
         // Don't re-import replay scores as they're already present in the database.
         protected override Task ImportScore(Score score) => Task.CompletedTask;
 
-        protected override ResultsScreen CreateResults(ScoreInfo score) => new SoloResultsScreen(score)
+        protected override IOsuScreen CreateResults(ScoreInfo score)
         {
-            // Only show the relevant button otherwise things look silly.
-            AllowWatchingReplay = !isAutoplayPlayback,
-            AllowRetry = isAutoplayPlayback,
-        };
+            if (UseResultsV2.Value)
+            {
+                var results = new SoloResultsScreenV2(score);
+                if (!score.User.IsBot)
+                    results.StartAnimating();
+                return results;
+            }
+
+            return new SoloResultsScreen(score)
+            {
+                // Only show the relevant button otherwise things look silly.
+                AllowWatchingReplay = !isAutoplayPlayback,
+                AllowRetry = isAutoplayPlayback,
+            };
+        }
 
         public bool OnPressed(KeyBindingPressEvent<GlobalAction> e)
         {

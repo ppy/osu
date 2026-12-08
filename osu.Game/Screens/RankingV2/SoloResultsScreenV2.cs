@@ -116,7 +116,16 @@ namespace osu.Game.Screens.RankingV2
             ];
         }
 
-        public void StartAnimating() => mainScreen.StartAnimationSequence();
+        public void StartAnimating()
+        {
+            if (!IsLoaded || !mainScreen.ComponentsLoaded)
+            {
+                Scheduler.Add(StartAnimating);
+                return;
+            }
+
+            mainScreen.StartAnimationSequence();
+        }
 
         public void FinishAnimating() => mainScreen.FinishAnimationSequence();
 
