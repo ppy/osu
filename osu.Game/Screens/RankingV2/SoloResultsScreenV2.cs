@@ -2,6 +2,7 @@
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
@@ -12,12 +13,13 @@ using osu.Framework.Layout;
 using osu.Framework.Threading;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Containers;
+using osu.Game.Graphics.UserInterface;
+using osu.Game.Localisation;
 using osu.Game.Online;
 using osu.Game.Overlays;
 using osu.Game.Scoring;
 using osu.Game.Screens.Footer;
 using osu.Game.Screens.Play;
-using osu.Game.Screens.RankingV2.Argon;
 using osu.Game.Screens.RankingV2.Extended;
 using osu.Game.Skinning;
 
@@ -28,6 +30,12 @@ namespace osu.Game.Screens.RankingV2
         public override bool DisallowExternalBeatmapRulesetChanges => true;
 
         public override bool? AllowGlobalTrackControl => true;
+
+        public bool AllowRetry { get; init; }
+
+        public bool AllowWatchingReplay { get; init; } = true;
+
+        public bool IsLocalPlay { get; init; }
 
         [Cached(typeof(IBindable<IScoreInfo>))]
         private Bindable<IScoreInfo> score = new Bindable<IScoreInfo>();
@@ -216,9 +224,84 @@ namespace osu.Game.Screens.RankingV2
             return base.OnBackButton();
         }
 
-        #region Transition management
+        #region Operations
+
+        public void PerformRetry()
+        {
+        }
+
+        public void WatchReplay()
+        {
+        }
+
+        #endregion
+
+        #region Footer management
 
         Bindable<ScreenFooterContent?> IResultsScreenV2.FooterContent => FooterContent;
+
+        public ScreenFooterContent CreateFooterContent()
+        {
+            return ScreenFooterContent.Argon(
+                leftButtons: () => CreateLeftButtons(colours),
+                rightButtons: createRightButtons);
+        }
+
+        public static IEnumerable<ScreenFooterButton> CreateLeftButtons(OsuColour colours) =>
+        [
+            new ResultsScreenFooterButton(ExtendedResultsView.Ranking)
+            {
+                Icon = OsuIcon.Ranking,
+                Text = ResultsScreenStrings.RankingFooterButtonText,
+                AccentColour = colours.Green1, // to match web ranking pages
+            },
+            new ResultsScreenFooterButton(ExtendedResultsView.MoreStatistics)
+            {
+                Icon = OsuIcon.Information,
+                Text = ResultsScreenStrings.MoreStatisticsFooterButtonText,
+                AccentColour = colours.Blue1, // to match web score pages
+            },
+            new ResultsScreenFooterButton(ExtendedResultsView.Catalogue)
+            {
+                Icon = OsuIcon.Folder,
+                Text = ResultsScreenStrings.CatalogueFooterButtonText,
+                AccentColour = colours.Blue1, // to match web beatmap pages
+            },
+        ];
+
+        private IEnumerable<ShearedButton> createRightButtons()
+        {
+            // button widths mostly arbitrary, but chosen to ensure no overflows at 4:3 aspect ratio
+            if (AllowWatchingReplay)
+            {
+                yield return new ShearedButtonWithIcon
+                {
+                    Width = 150,
+                    Text = ResultsScreenStrings.WatchReplayFooterButtonText,
+                    Icon = OsuIcon.Reel,
+                    Action = WatchReplay,
+                    DarkerColour = colours.Lime3,
+                    LighterColour = colours.Lime4,
+                };
+            }
+
+            if (AllowRetry)
+            {
+                yield return new ShearedButtonWithIcon
+                {
+                    Width = 150,
+                    Text = ResultsScreenStrings.PlayAgainFooterButtonText,
+                    Icon = OsuIcon.ArrowCycle,
+                    Action = PerformRetry,
+                    DarkerColour = colours.Blue3,
+                    LighterColour = colours.Blue4,
+                };
+            }
+        }
+
+        #endregion
+
+        #region Transition management
 
         public IBindable<ExtendedResultsView?> ActiveExtendedView => activeExtendedView;
 
@@ -248,7 +331,7 @@ namespace osu.Game.Screens.RankingV2
                 // if `ArgonResultsFooter` is present in `mainScreen` as a skinnable, it'll have taken out a lease on `FooterContent`.
                 // in that case there's no need to manage the footer content.
                 if (!FooterContent.Disabled && activeExtendedView.Value == null)
-                    FooterContent.Value = ArgonResultsFooter.CreateFooterContent(colours);
+                    FooterContent.Value = CreateFooterContent();
 
                 if (lastView != newView)
                 {

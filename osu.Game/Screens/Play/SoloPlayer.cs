@@ -68,7 +68,11 @@ namespace osu.Game.Screens.Play
         {
             if (UseResultsV2.Value)
             {
-                var results = new SoloResultsScreenV2(score);
+                var results = new SoloResultsScreenV2(score)
+                {
+                    AllowRetry = true,
+                    IsLocalPlay = true,
+                };
                 if (!score.User.IsBot)
                     results.StartAnimating();
                 return results;
