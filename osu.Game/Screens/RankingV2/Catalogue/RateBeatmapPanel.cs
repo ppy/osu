@@ -93,8 +93,9 @@ namespace osu.Game.Screens.RankingV2.Catalogue
                     Height = 40,
                     Action = toggleFavourite,
                 },
-                loadingLayer = new LoadingLayer(dimBackground: true),
             ];
+
+            AddInternal(loadingLayer = new LoadingLayer(dimBackground: true, withBox: false));
         }
 
         protected override void LoadComplete()

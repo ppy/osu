@@ -46,6 +46,12 @@ namespace osu.Game.Graphics.UserInterface
 
             MainContents.RelativeSizeAxes = Axes.None;
 
+            if (!withBox)
+            {
+                // Force to take up the full relative space.
+                TrianglesMasking!.Size = new Vector2(1);
+            }
+
             if (dimBackground)
             {
                 AddInternal(new Box
