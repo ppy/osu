@@ -26,6 +26,10 @@ namespace osu.Game.Screens.RankingV2
 {
     public partial class SoloResultsScreenV2 : ScreenWithBeatmapBackground, IResultsScreenV2
     {
+        public override bool DisallowExternalBeatmapRulesetChanges => true;
+
+        public override bool? AllowGlobalTrackControl => true;
+
         [Cached(typeof(IBindable<IScoreInfo>))]
         private Bindable<IScoreInfo> score = new Bindable<IScoreInfo>();
 
