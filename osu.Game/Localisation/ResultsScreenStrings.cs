@@ -1,7 +1,6 @@
 ﻿// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
-using System;
 using osu.Framework.Localisation;
 
 namespace osu.Game.Localisation
@@ -33,7 +32,7 @@ namespace osu.Game.Localisation
         /// <summary>
         /// "Performance"
         /// </summary>
-        public static LocalisableString PerformancePointsHeader => new TranslatableString(getKey(@"performance_points_header"), "Performance");
+        public static LocalisableString PerformancePointsHeader => new TranslatableString(getKey(@"performance_points_header"), @"Performance");
 
         /// <summary>
         /// "Personal best"
@@ -140,9 +139,9 @@ Unstable Rate: {2:0.00}", earlyAverage, lateAverage, unstableRate);
         public static LocalisableString RateBeatmapPanelFavourite => new TranslatableString(getKey(@"rate_beatmap_panel_favourite"), @"Favourite");
 
         /// <summary>
-        /// "Cannot rate or favourite beatmaps which are not uploaded online."
+        /// "Cannot rate or favourite beatmaps which are not in a submitted state."
         /// </summary>
-        public static LocalisableString RateBeatmapPanelCannotRateOffline => new TranslatableString(getKey(@"rate_beatmap_panel_cannot_rate_offline"), @"Cannot rate or favourite beatmaps which are not uploaded online.");
+        public static LocalisableString RateBeatmapPanelCannotRateOffline => new TranslatableString(getKey(@"rate_beatmap_panel_cannot_rate_offline"), @"Cannot rate or favourite beatmaps which are not in a submitted state.");
 
         private static string getKey(string key) => $@"{prefix}:{key}";
     }
