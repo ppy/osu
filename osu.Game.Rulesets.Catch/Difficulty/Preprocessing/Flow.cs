@@ -40,9 +40,12 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Preprocessing
             StrainTime = Math.Max(hitObjects.Aggregate(0.0, (acc, h) => acc + h.DeltaTime), 40);
         }
 
-        // Return true whenever the previous object is a direction change.
-        // We treat the first object of the map as a direction change.
-        // We treat objects with Distance == 0 as non-direction changes.
+        /// <summary>
+        /// Return whether a <see cref="CatchDifficultyHitObject"/> is the first hit object of the <see cref="Flow"/>.
+        /// </summary>
+        /// <remarks>
+        /// Effectively represents whether the previous object is a direction change.
+        /// </remarks>
         public bool IsFirst(CatchDifficultyHitObject hitObject) => hitObject.Index == hitObjects[0].Index;
 
         public Flow? Previous(int backwardsIndex)
