@@ -96,23 +96,18 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators
 
             // Arbitrary curve for the base value preempt difficulty should have as approach rate increases.
             // https://www.desmos.com/calculator/c175335a71
-            double preemptDifficulty = DiffUtils.Pow((preempt_starting_point - preempt + Math.Abs(preempt - preempt_starting_point)) / 2 / 1000, 2.5) * preempt_multiplier;
-
-            // Base difficulty for reading high AR, starting from raw preempt difficulty
-            double baseDifficulty = preemptDifficulty;
+            double preemptDifficulty = DiffUtils.Pow(Math.Max(preempt_starting_point - preempt, 0) / 1000, 2.5) * preempt_multiplier;
 
             // Velocity bonus, as harder patterns are harder to read
-            double velocityFactor = (currObj.JumpDistance / currObj.AdjustedDeltaTime) * highBpmBonus(currObj.AdjustedDeltaTime);
+            double velocityFactor = (currObj.JumpDistance / currObj.AdjustedDeltaTime) * highBpmBonus(currObj.AdjustedDeltaTime) * 10;
 
-            // Safeguard against easy maps with extremely high AR
-            double reduceBaseline = velocityFactor * 10;
-            double delta = baseDifficulty - reduceBaseline;
+            // Diminishing returns on preempt difficulty above the velocity baseline,
+            // to limit easy maps with extremely high AR
+            double excess = preemptDifficulty - velocityFactor;
+            double baseDifficulty = excess > 0 ? velocityFactor + Math.Log(1 + excess) : preemptDifficulty;
 
-            // Scale logarithmically past the baseline
-            baseDifficulty = reduceBaseline + (delta > 0 ? Math.Log(delta + 1) : delta);
-
-            // Apply multipliers to base difficulty and velocity factor
-            double difficulty = 25 * baseDifficulty + 0.6 * velocityFactor * preemptDifficulty;
+            // Apply multipliers to inherent difficulty and velocity factor
+            double difficulty = 25 * baseDifficulty + 0.06 * velocityFactor * preemptDifficulty;
 
             return difficulty * constantAngleNerfFactor;
         }
