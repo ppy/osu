@@ -54,6 +54,8 @@ namespace osu.Game.Screens.RankingV2
         private Drawable moreStatistics = null!;
         private Drawable catalogue = null!;
 
+        private double? animationEndTime;
+
         public SoloResultsScreenV2(IScoreInfo score)
         {
             this.score.Value = score;
@@ -127,7 +129,7 @@ namespace osu.Game.Screens.RankingV2
                 return;
             }
 
-            mainScreen.StartAnimationSequence();
+            animationEndTime = mainScreen.StartAnimationSequence();
         }
 
         public void FinishAnimating() => mainScreen.FinishAnimationSequence();
@@ -199,6 +201,12 @@ namespace osu.Game.Screens.RankingV2
 
         public override bool OnBackButton()
         {
+            if (Time.Current <= animationEndTime)
+            {
+                FinishAnimating();
+                return true;
+            }
+
             if (activeExtendedView.Value != null)
             {
                 SetExtendedView(null);
