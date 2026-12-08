@@ -33,7 +33,7 @@ namespace osu.Game.Localisation
         /// <summary>
         /// "Performance"
         /// </summary>
-        public static LocalisableString PerformancePointsHeader => new TranslatableString(getKey(@"performance_points_header"), "Performance");
+        public static LocalisableString PerformancePointsHeader => new TranslatableString(getKey(@"performance_points_header"), @"Performance");
 
         /// <summary>
         /// "Personal best"
@@ -118,6 +118,31 @@ Unstable Rate: {2:0.00}", earlyAverage, lateAverage, unstableRate);
         /// "Achieved PP"
         /// </summary>
         public static LocalisableString PerformanceBreakdownAchievedPP => new TranslatableString(getKey(@"performance_breakdown_achieved_pp"), @"Achieved PP");
+
+        /// <summary>
+        /// "Rate the beatmap"
+        /// </summary>
+        public static LocalisableString RateBeatmapPanelHeader => new TranslatableString(getKey(@"rate_beatmap_panel_header"), @"Rate the beatmap");
+
+        /// <summary>
+        /// "Like"
+        /// </summary>
+        public static LocalisableString RateBeatmapPanelLike => new TranslatableString(getKey(@"rate_beatmap_panel_like"), @"Like");
+
+        /// <summary>
+        /// "Dislike"
+        /// </summary>
+        public static LocalisableString RateBeatmapPanelDislike => new TranslatableString(getKey(@"rate_beatmap_panel_dislike"), @"Dislike");
+
+        /// <summary>
+        /// "Favourite"
+        /// </summary>
+        public static LocalisableString RateBeatmapPanelFavourite => new TranslatableString(getKey(@"rate_beatmap_panel_favourite"), @"Favourite");
+
+        /// <summary>
+        /// "Cannot rate or favourite beatmaps which are not in a submitted state."
+        /// </summary>
+        public static LocalisableString RateBeatmapPanelCannotRateOffline => new TranslatableString(getKey(@"rate_beatmap_panel_cannot_rate_offline"), @"Cannot rate or favourite beatmaps which are not in a submitted state.");
 
         private static string getKey(string key) => $@"{prefix}:{key}";
     }
