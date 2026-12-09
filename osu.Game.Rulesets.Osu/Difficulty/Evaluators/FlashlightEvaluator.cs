@@ -33,6 +33,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators
                 return 0;
 
             const double max_opacity_bonus = 0.4;
+            const double hidden_bonus = 1.2;
 
             var osuCurrent = (OsuDifficultyHitObject)current;
             var osuHitObject = (OsuHitObject)osuCurrent.BaseObject;
@@ -83,19 +84,15 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators
 
             flashlightDifficulty = DiffUtils.Pow(smallDistNerf * flashlightDifficulty, 2);
 
-            flashlightDifficulty *= calculateHiddenBonus(mods);
             flashlightDifficulty *= calculateRepeatedAngleNerf(angleRepeatCount);
-            flashlightDifficulty += calculateSliderBonus(osuCurrent, scalingFactor);
+
+            if (mods.OfType<OsuModHidden>().Any())
+                flashlightDifficulty *= hidden_bonus; // Additional bonus for Hidden due to there being no approach circles.
+
+            if (osuCurrent.BaseObject is Slider slider)
+                flashlightDifficulty += calculateSliderBonus(osuCurrent, slider, scalingFactor);
 
             return flashlightDifficulty;
-        }
-
-        private static double calculateHiddenBonus(IReadOnlyList<Mod> mods)
-        {
-            const double hidden_bonus = 1.2;
-
-            // Additional bonus for Hidden due to there being no approach circles.
-            return mods.OfType<OsuModHidden>().Any() ? hidden_bonus : 1.0;
         }
 
         private static double calculateRepeatedAngleNerf(double angleRepeatCount)
@@ -106,31 +103,28 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators
             return min_angle_multiplier + (1.0 - min_angle_multiplier) / (angleRepeatCount + 1.0);
         }
 
-        private static double calculateSliderBonus(OsuDifficultyHitObject osuCurrent, double scalingFactor)
+        private static double calculateSliderBonus(OsuDifficultyHitObject osuCurrent, Slider slider, double scalingFactor)
         {
             const double slider_multiplier = 2.5;
             const double repeat_nerf = 0.1;
 
-            if (osuCurrent.BaseObject is not Slider osuSlider)
-                return 0;
-
             // Invert the scaling factor to determine the true travel distance independent of circle size.
-            double pixelTravelDistance = osuCurrent.LazyTravelDistance / scalingFactor / (osuSlider.RepeatCount + 1);
+            double pixelTravelDistance = osuCurrent.LazyTravelDistance / scalingFactor / (slider.RepeatCount + 1);
 
             // Longer and faster sliders require more memorisation.
             double sliderBonus = DiffUtils.Pow(osuCurrent.LazyTravelDistance, 0.8) *
-                                 DiffUtils.Logistic(osuSlider.Velocity * osuCurrent.ClockRate, 1.2, 10.0);
+                                 DiffUtils.Logistic(slider.Velocity * osuCurrent.ClockRate, 1.2, 10.0);
 
             // Nerf sliders whose movement is easily seen from the Flashlight radius and slider follow circle.
             sliderBonus *= Math.Min(1.0, pixelTravelDistance / (flashlight_radius + 75.0));
 
             // Nerf sliders whose lazy distance is much shorter than the path distance.
-            if (osuSlider.Path.Distance > 0)
-                sliderBonus *= Math.Min(1.0, 2.0 * pixelTravelDistance / osuSlider.Path.Distance);
+            if (slider.Path.Distance > 0)
+                sliderBonus *= Math.Min(1.0, 2.0 * pixelTravelDistance / slider.Path.Distance);
 
             // Nerf sliders with repeats, as less memorisation is required.
-            if (osuSlider.RepeatCount > 0)
-                sliderBonus /= repeat_nerf * osuSlider.RepeatCount + 1;
+            if (slider.RepeatCount > 0)
+                sliderBonus /= repeat_nerf * slider.RepeatCount + 1;
 
             return sliderBonus * slider_multiplier;
         }
