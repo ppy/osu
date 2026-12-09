@@ -668,6 +668,8 @@ namespace osu.Game.Screens.Select
             private FillFlowContainer content = null!;
             public override bool Contains(Vector2 screenSpacePos) => content.Contains(screenSpacePos);
 
+            public Color4? PerfectColour { get; init; }
+
             public ScoreComponentLabel(LocalisableString name, LocalisableString value, bool perfect, float minWidth)
             {
                 this.name = name;
@@ -699,7 +701,7 @@ namespace osu.Game.Screens.Select
                             BypassAutoSizeAxes = Axes.X,
                             Text = value,
                             Font = OsuFont.Style.Body,
-                            Colour = perfect ? colours.Lime1 : Color4.White,
+                            Colour = perfect ? (PerfectColour ?? colours.Lime1) : Color4.White,
                         },
                         Empty().With(d => d.Width = minWidth),
                     }

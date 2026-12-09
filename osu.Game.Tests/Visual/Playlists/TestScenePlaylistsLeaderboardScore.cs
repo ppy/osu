@@ -233,7 +233,7 @@ namespace osu.Game.Tests.Visual.Playlists
                     CountryCode = CountryCode.US,
                 },
                 Accuracy = 0.5,
-                TotalAttempts = RNG.Next(0, maxAttempts ?? 1500),
+                TotalAttempts = maxAttempts ?? 1500,
                 CompletedBeatmaps = RNG.Next(5),
                 TotalScore = RNG.Next(1_800_000, 8_900_000),
             }

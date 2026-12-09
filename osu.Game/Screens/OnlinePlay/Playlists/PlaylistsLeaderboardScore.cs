@@ -285,13 +285,16 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
                                                         playsStatistic = new BeatmapLeaderboardScore.ScoreComponentLabel(
                                                             "PLAYS",
                                                             $"{Score.TotalAttempts}{(MaxAttempts != null ? "/" : "")}{MaxAttempts}",
-                                                            false,
+                                                            MaxAttempts != null && Score.TotalAttempts == MaxAttempts,
                                                             // If `MaxAttempts` is set to a high enough value (>=100), the value text
                                                             // will end up being significantly longer than the `PLAYS` label.
                                                             // We set the width to be larger in such cases so that the spacing
                                                             // between statistics remains relatively consistent.
                                                             MaxAttempts >= 100 ? 55 : 35
-                                                        ),
+                                                        )
+                                                        {
+                                                            PerfectColour = colours.Orange2,
+                                                        },
                                                         new BeatmapLeaderboardScore.ScoreComponentLabel("COMPLETED", $"{Score.CompletedBeatmaps}/{TotalItems}", Score.CompletedBeatmaps == TotalItems,
                                                             55),
                                                         new BeatmapLeaderboardScore.ScoreComponentLabel(
