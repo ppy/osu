@@ -26,7 +26,7 @@ namespace osu.Game.Screens.OnlinePlay.Multiplayer
         private Player? player;
 
         public MultiplayerPlayerLoader(Func<Player> createPlayer)
-            : base(createPlayer)
+            : base(createPlayer, withNewFooter: false)
         {
         }
 
