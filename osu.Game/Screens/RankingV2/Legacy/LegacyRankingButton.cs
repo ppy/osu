@@ -97,9 +97,9 @@ namespace osu.Game.Screens.RankingV2.Legacy
         }
 
         [BackgroundDependencyLoader]
-        private void load(IResultsScreenV2 results)
+        private void load(IResultsScreenV2? results)
         {
-            if (results.AllowRetry)
+            if (results?.AllowRetry == true)
                 Action = results.PerformRetry;
             else
                 Alpha = 0;
@@ -115,9 +115,9 @@ namespace osu.Game.Screens.RankingV2.Legacy
         }
 
         [BackgroundDependencyLoader]
-        private void load(IResultsScreenV2 results)
+        private void load(IResultsScreenV2? results)
         {
-            if (results.AllowWatchingReplay)
+            if (results?.AllowWatchingReplay == true)
                 Action = results.WatchReplay;
             else
                 Alpha = 0;

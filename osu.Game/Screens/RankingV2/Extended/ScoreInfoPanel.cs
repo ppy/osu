@@ -67,7 +67,7 @@ namespace osu.Game.Screens.RankingV2.Extended
         private OsuColour colours { get; set; } = null!;
 
         [BackgroundDependencyLoader]
-        private void load(IResultsScreenV2 results, OverlayColourProvider colourProvider, OsuConfigManager configManager)
+        private void load(IResultsScreenV2? results, OverlayColourProvider colourProvider, OsuConfigManager configManager)
         {
             RelativeSizeAxes = Axes.X;
             AutoSizeAxes = Axes.Y;
@@ -278,7 +278,8 @@ namespace osu.Game.Screens.RankingV2.Extended
 
             // TODO: This is a shortcut that will stop working if (when) the screen supports switching between scores.
             // At that point this will need to become a more dynamic check.
-            ShowGlobalStatistics.Value = results.IsLocalPlay;
+            if (results != null)
+                ShowGlobalStatistics.Value = results.IsLocalPlay;
 
             configManager.BindWith(OsuSetting.ScoreDisplayMode, scoringMode);
         }
