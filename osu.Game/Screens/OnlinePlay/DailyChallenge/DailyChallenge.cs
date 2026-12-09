@@ -69,8 +69,6 @@ namespace osu.Game.Screens.OnlinePlay.DailyChallenge
         private Sample? sampleStart;
         private IDisposable? userModsSelectOverlayRegistration;
 
-        private FooterButtonMods? footerButtonMods;
-
         private DailyChallengeScoreBreakdown breakdown = null!;
         private DailyChallengeTotalsDisplay totals = null!;
         private DailyChallengeEventFeed feed = null!;
@@ -290,7 +288,7 @@ namespace osu.Game.Screens.OnlinePlay.DailyChallenge
             FooterContent.Value = ScreenFooterContent.Argon(
                 leftButtons: () =>
                 {
-                    footerButtonMods = new FooterButtonMods(userModsSelectOverlay)
+                    var footerButtonMods = new FooterButtonMods(userModsSelectOverlay)
                     {
                         Hotkey = GlobalAction.ToggleModSelection,
                         Mods = Mods,
