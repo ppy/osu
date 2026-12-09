@@ -18,6 +18,7 @@ using osu.Game.Overlays.Mods;
 using osu.Game.Screens;
 using osu.Game.Screens.Footer;
 using osu.Game.Screens.Select;
+using osuTK;
 using osuTK.Input;
 
 namespace osu.Game.Tests.Visual.UserInterface
@@ -259,6 +260,15 @@ namespace osu.Game.Tests.Visual.UserInterface
             contentDisplayed();
             AddAssert("left buttons hidden", () => ScreenFooter.ChildrenOfType<ScreenFooterButton>().Skip(1).All(b => b.Child.Parent!.Y > 0));
             AddAssert("right buttons hidden", () => ScreenFooter.ChildrenOfType<ShearedButton>().Any(b => b.ChildrenOfType<Container>().ElementAt(1).Y > 0));
+            AddAssert(
+                "right overlay content is at edge of footer",
+                () =>
+                {
+                    var rightContent = ScreenFooter.ChildrenOfType<TestShearedOverlayContainer.TestRightOverlayContent>().Single();
+                    return rightContent.ToSpaceOfOtherDrawable(new Vector2(rightContent.DrawWidth, 0), ScreenFooter).X;
+                },
+                () => Is.EqualTo(ScreenFooter.DrawWidth - OsuGame.SCREEN_EDGE_MARGIN).Within(0.5f)
+            );
 
             AddStep("hide overlay", () => screen.Overlay.Hide());
             contentHidden();
@@ -383,6 +393,11 @@ namespace osu.Game.Tests.Visual.UserInterface
 
             AddStep("show test overlay", () => ScreenFooter.ChildrenOfType<ScreenFooterButton>().First(b => b.Text == "One").TriggerClick());
             AddUntilStep("wait until overlay is shown", () => screen.Overlay.State.Value, () => Is.EqualTo(Visibility.Visible));
+            AddAssert(
+                "button container width isn't larger than the visible buttons",
+                () => ScreenFooter.ChildrenOfType<FillFlowContainer<ScreenFooterButton>>().Single(d => d.Name == "Left footer buttons").DrawWidth,
+                () => Is.EqualTo(ScreenFooterButton.BUTTON_WIDTH).Within(0.001f)
+            );
             AddAssert("mod overlay is hidden", () => screen.SecondOverlay.State.Value, () => Is.EqualTo(Visibility.Hidden));
 
             AddStep("hide test overlay", () => screen.Overlay.Hide());
@@ -445,6 +460,40 @@ namespace osu.Game.Tests.Visual.UserInterface
             AddStep("hide overlay", () => screen.Overlay.Hide());
             contentHidden();
             AddUntilStep("other buttons returned", () => ScreenFooter.ChildrenOfType<ScreenFooterButton>().Skip(1).All(b => b.ChildrenOfType<Container>().First().Y == 0));
+        }
+
+        [Test]
+        public void TestSceneButtonResizedWhenChangingScreens()
+        {
+            TestScreen screen = null!;
+
+            AddStep("push screen", () =>
+            {
+                LoadScreen(screen = new TestScreen
+                {
+                    FooterContent =
+                    {
+                        Value = ScreenFooterContent.Argon(() => new[]
+                        {
+                            new ScreenFooterButton
+                            {
+                                AccentColour = Dependencies.Get<OsuColour>().Orange1,
+                                Icon = FontAwesome.Solid.Toolbox,
+                                Text = "One",
+                            },
+                            new ScreenFooterButton { Text = "Two", Action = () => { } },
+                            new ScreenFooterButton { Text = "Three", Action = () => { } },
+                        }),
+                    },
+                });
+            });
+            AddUntilStep("wait until screen is loaded", () => screen.IsCurrentScreen(), () => Is.True);
+
+            AddStep("resize button and immediately push second screen", () =>
+            {
+                ScreenFooter.ChildrenOfType<ScreenFooterButton>().First().ResizeWidthTo(300, 300, Easing.OutQuint);
+                LoadScreen(new TestScreen());
+            });
         }
 
         private void contentHidden()
@@ -519,16 +568,31 @@ namespace osu.Game.Tests.Visual.UserInterface
                 [BackgroundDependencyLoader]
                 private void load()
                 {
-                    AutoSizeAxes = Axes.Both;
+                    RelativeSizeAxes = Axes.Both;
 
-                    InternalChild = new FillFlowContainer
+                    InternalChildren = new Drawable[]
                     {
-                        AutoSizeAxes = Axes.Both,
-                        Children = new[]
+                        new FillFlowContainer
                         {
-                            new ShearedButton { Width = 200, Text = "Action #1", Action = () => { } },
-                            new ShearedButton { Width = 140, Text = "Action #2", Action = () => { } },
-                        }
+                            AutoSizeAxes = Axes.Both,
+                            Anchor = Anchor.BottomLeft,
+                            Origin = Anchor.BottomLeft,
+                            Children = new[]
+                            {
+                                new ShearedButton { Width = 200, Text = "Action #1", Action = () => { } },
+                                new ShearedButton { Width = 140, Text = "Action #2", Action = () => { } },
+                            }
+                        },
+                        new FillFlowContainer
+                        {
+                            AutoSizeAxes = Axes.Both,
+                            Anchor = Anchor.BottomRight,
+                            Origin = Anchor.BottomRight,
+                            Children = new Drawable[]
+                            {
+                                new TestRightOverlayContent(),
+                            },
+                        },
                     };
                 }
 
@@ -542,6 +606,15 @@ namespace osu.Game.Tests.Visual.UserInterface
                 {
                     this.MoveToY(-20f, 200, Easing.OutQuint)
                         .FadeOut(200, Easing.OutQuint);
+                }
+            }
+
+            public partial class TestRightOverlayContent : ShearedButton
+            {
+                public TestRightOverlayContent()
+                {
+                    Width = 150;
+                    Text = "Right content";
                 }
             }
         }

@@ -58,9 +58,9 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
                 calculateOverlapWeight(osuCurrObj, osuLastObj, osuLastLastObj),
                 withSliderTravelDistance);
 
-            if (osuCurrObj.BaseObject is Slider && withSliderTravelDistance)
+            if (osuCurrObj.BaseObject is Slider slider && withSliderTravelDistance)
             {
-                flowDifficulty += calculateSliderBonus(osuCurrObj);
+                flowDifficulty += calculateSliderBonus(osuCurrObj, slider);
             }
 
             // Final velocity is being raised to a power because flow difficulty scales harder with both high distance and time, and we want to account for that
@@ -187,8 +187,18 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
                    velocity_change_multiplier;
         }
 
-        private static double calculateSliderBonus(OsuDifficultyHitObject current)
-            => current.TravelDistance / current.TravelTime;
+        private static double calculateSliderBonus(OsuDifficultyHitObject current, Slider slider)
+        {
+            const double slider_multiplier = 1.0;
+
+            // Bonus for repeat sliders until a better per nested object strain system can be achieved.
+            double adjustedTravelDistance = current.LazyTravelDistance * Math.Max(1, DiffUtils.Pow(slider.RepeatCount, 0.3));
+
+            // Reward sliders based on velocity.
+            double sliderBonus = adjustedTravelDistance / current.LazyTravelTime;
+
+            return sliderBonus * slider_multiplier;
+        }
 
         private static double calculateCurrentVelocity(OsuDifficultyHitObject current, OsuDifficultyHitObject previous, double currDistance, bool withSliderTravelDistance)
         {
