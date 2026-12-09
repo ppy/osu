@@ -193,12 +193,11 @@ namespace osu.Game.Screens.Play
         [Resolved]
         private LeaderboardManager? leaderboardManager { get; set; }
 
-        public PlayerLoader(Func<Player> createPlayer, bool withNewFooter = true)
+        public PlayerLoader(Func<Player> createPlayer)
         {
             this.createPlayer = createPlayer;
 
-            if (withNewFooter)
-                FooterContent.Value = ScreenFooterContent.Argon();
+            FooterContent.Value = ScreenFooterContent.Argon(allowBackButton: AllowUserExit);
         }
 
         [BackgroundDependencyLoader]
