@@ -41,19 +41,19 @@ namespace osu.Game.Screens.Footer
 
         private readonly ScreenStackTracker screenTracker;
 
-        public ScreenStackFooter(ScreenStack screenStack, ScreenFooter.BackReceptor? backReceptor = null)
+        public ScreenStackFooter(ScreenStack screenStack, ScreenFooter.InputReceptor? inputReceptor = null)
         {
             RelativeSizeAxes = Axes.Both;
 
             InternalChildren = new Drawable[]
             {
-                BackButton = new BackButton(backReceptor)
+                BackButton = new BackButton(inputReceptor)
                 {
                     Anchor = Anchor.BottomLeft,
                     Origin = Anchor.BottomLeft,
                     Action = () => BackButtonPressed?.Invoke(),
                 },
-                Footer = new ScreenFooter(backReceptor)
+                Footer = new ScreenFooter(inputReceptor)
                 {
                     RequestLogoInFront = v => RequestLogoInFront?.Invoke(v),
                     BackButtonPressed = () => BackButtonPressed?.Invoke()
