@@ -129,6 +129,8 @@ namespace osu.Game.Screens.RankingV2.Catalogue
                 {
                     if (!string.IsNullOrEmpty(response.DisallowRatingReason))
                     {
+                        // Temporarily remove any disabled flag to avoid exception.
+                        likeButton.Active.Disabled = dislikeButton.Active.Disabled = false;
                         likeButton.Active.Value = dislikeButton.Active.Value = false;
                         likeButton.Active.Disabled = dislikeButton.Active.Disabled = true;
                         likeButton.TooltipText = dislikeButton.TooltipText = response.DisallowRatingReason;
