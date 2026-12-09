@@ -94,6 +94,9 @@ namespace osu.Game.Screens.RankingV2
                             mainScreen = new SkinnableContainer(new GlobalSkinnableContainerLookup(GlobalSkinnableContainers.Results))
                             {
                                 RelativeSizeAxes = Axes.X,
+                                // set so that child components can load themselves fully
+                                // even when the entire container is hidden
+                                AlwaysPresent = true,
                             },
                             extendedView = new Container
                             {
@@ -137,16 +140,29 @@ namespace osu.Game.Screens.RankingV2
 
         public void StartAnimating()
         {
-            if (!IsLoaded || !mainScreen.ComponentsLoaded)
+            if (!IsLoaded)
             {
                 Scheduler.Add(StartAnimating);
                 return;
             }
 
+            if (!mainScreen.ComponentsLoaded)
+            {
+                // fade out the main screen so that the components don't flicker in mid-load
+                mainScreen.Alpha = 0;
+                Scheduler.Add(StartAnimating);
+                return;
+            }
+
+            mainScreen.Alpha = 1;
             animationEndTime = mainScreen.StartAnimationSequence();
         }
 
-        public void FinishAnimating() => mainScreen.FinishAnimationSequence();
+        public void FinishAnimating()
+        {
+            mainScreen.FinishAnimationSequence();
+            animationEndTime = null;
+        }
 
         private ScheduledDelegate? postUserScrollCheck;
 
