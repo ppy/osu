@@ -1,7 +1,6 @@
 // Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using osu.Framework.Allocation;
@@ -18,7 +17,6 @@ using osu.Framework.Logging;
 using osu.Framework.Screens;
 using osu.Game.Audio;
 using osu.Game.Beatmaps;
-using osu.Game.Configuration;
 using osu.Game.Database;
 using osu.Game.Graphics.Cursor;
 using osu.Game.Online;
@@ -56,8 +54,6 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Match
 
         public override bool DisallowExternalBeatmapRulesetChanges => true;
 
-        public override bool ShowFooter => true;
-
         [Cached]
         private readonly OverlayColourProvider colourProvider = new OverlayColourProvider(OverlayColourScheme.Pink);
 
@@ -86,9 +82,6 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Match
 
         [Resolved]
         private AudioManager audio { get; set; } = null!;
-
-        [Resolved]
-        private OsuConfigManager config { get; set; } = null!;
 
         [Resolved]
         private PreviewTrackManager previewTrackManager { get; set; } = null!;
@@ -122,6 +115,11 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Match
                 },
                 Alpha = 0
             };
+
+            FooterContent.Value = ScreenFooterContent.Argon(() =>
+            [
+                new HistoryFooterButton(this.room)
+            ]);
         }
 
         [BackgroundDependencyLoader]
@@ -317,7 +315,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Match
                     if (beatmapSet == null)
                         return;
 
-                    beatmapDownloader.Download(beatmapSet, config.Get<bool>(OsuSetting.PreferNoVideo));
+                    beatmapDownloader.Download(beatmapSet, isAutomaticDownload: true);
                 }));
         }
 
@@ -335,11 +333,6 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Match
 
             return false;
         }
-
-        public override IReadOnlyList<ScreenFooterButton> CreateFooterButtons() =>
-        [
-            new HistoryFooterButton(room)
-        ];
 
         public override void OnEntering(ScreenTransitionEvent e)
         {

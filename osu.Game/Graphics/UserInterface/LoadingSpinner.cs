@@ -33,7 +33,7 @@ namespace osu.Game.Graphics.UserInterface
 
         private readonly TrianglesV2 triangles;
 
-        private readonly Container? trianglesMasking;
+        protected readonly Container? TrianglesMasking;
 
         private readonly bool withBox;
 
@@ -116,7 +116,7 @@ namespace osu.Game.Graphics.UserInterface
                             }
                         }
                     },
-                    trianglesMasking = new Container
+                    TrianglesMasking = new Container
                     {
                         Anchor = Anchor.Centre,
                         Origin = Anchor.Centre,
@@ -166,8 +166,8 @@ namespace osu.Game.Graphics.UserInterface
             }
             else
             {
-                Debug.Assert(trianglesMasking != null);
-                trianglesMasking.CornerRadius = MainContents.DrawWidth / 2;
+                Debug.Assert(TrianglesMasking != null);
+                TrianglesMasking.CornerRadius = MainContents.DrawWidth / 2;
             }
         }
 
