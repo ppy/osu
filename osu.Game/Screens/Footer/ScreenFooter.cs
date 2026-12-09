@@ -85,7 +85,15 @@ namespace osu.Game.Screens.Footer
                 Add(receptor = new InputReceptor());
 
             receptor.OnBackPressed = () => BackButton.TriggerClickWithSound();
-            receptor.OnSelectPressed = () => rightButtonsFlow.LastOrDefault()?.TriggerClickWithSound();
+            receptor.OnSelectPressed = () =>
+            {
+                var button = rightButtonsFlow.LastOrDefault();
+                if (button == null)
+                    return false;
+
+                button.TriggerClickWithSound();
+                return true;
+            };
         }
 
         [BackgroundDependencyLoader]
@@ -477,7 +485,7 @@ namespace osu.Game.Screens.Footer
         public partial class InputReceptor : Drawable, IKeyBindingHandler<GlobalAction>
         {
             public Action? OnBackPressed;
-            public Action? OnSelectPressed;
+            public Func<bool>? OnSelectPressed;
 
             public bool OnPressed(KeyBindingPressEvent<GlobalAction> e)
             {
@@ -491,8 +499,7 @@ namespace osu.Game.Screens.Footer
                         return true;
 
                     case GlobalAction.Select:
-                        OnSelectPressed?.Invoke();
-                        return true;
+                        return OnSelectPressed?.Invoke() == true;
                 }
 
                 return false;
