@@ -33,36 +33,112 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
 
             public readonly IBindable<bool> Enabled = new Bindable<bool>();
 
+            private readonly Container poolContainer;
             private readonly Circle strip;
             private readonly SimpleHorizontalFlowContainer<SelectorButton> poolFlow;
+
+            private readonly OsuSpriteText dot;
+            private readonly OsuSpriteText pageTitle;
+
+            private readonly OsuSpriteText selectedPoolLabel;
 
             [Resolved]
             private OsuColour colours { get; set; } = null!;
 
             public PoolSelector()
             {
-                AutoSizeAxes = Axes.X;
-                Height = SelectorButton.SIZE.Y + 6;
+                RelativeSizeAxes = Axes.X;
+                Height = 100;
 
-                InternalChildren = new Drawable[]
+                InternalChild = new GridContainer
                 {
-                    strip = new Circle
+                    RelativeSizeAxes = Axes.Both,
+                    Padding = new MarginPadding { Horizontal = 60 },
+                    ColumnDimensions = new[]
                     {
-                        Anchor = Anchor.TopLeft,
-                        Origin = Anchor.TopCentre,
-                        Height = 4,
-                        Colour = Color4.White,
-                        Alpha = 0,
+                        new Dimension(),
+                        new Dimension(GridSizeMode.AutoSize),
+                        new Dimension(),
                     },
-                    poolFlow = new SimpleHorizontalFlowContainer<SelectorButton>
+                    Content = new[]
                     {
-                        AutoSizeAxes = Axes.X,
-                        Height = SelectorButton.SIZE.Y,
-                        Anchor = Anchor.BottomCentre,
-                        Origin = Anchor.BottomCentre,
-                        Spacing = 8,
+                        new Drawable?[]
+                        {
+                            // TODO: This should update to reflect the currently shown page of the
+                            //       lobby/queue screen, once these are implemented.
+                            new FillFlowContainer
+                            {
+                                AutoSizeAxes = Axes.Both,
+                                Anchor = Anchor.CentreLeft,
+                                Origin = Anchor.CentreLeft,
+                                Spacing = new Vector2(6),
+                                Direction = FillDirection.Horizontal,
+                                Children = new Drawable[]
+                                {
+                                    new OsuSpriteText
+                                    {
+                                        Anchor = Anchor.CentreLeft,
+                                        Origin = Anchor.CentreLeft,
+                                        Font = OsuFont.TorusAlternate.With(size: 24),
+                                        Text = "Ranked Play",
+                                    },
+                                    dot = new OsuSpriteText
+                                    {
+                                        Anchor = Anchor.CentreLeft,
+                                        Origin = Anchor.CentreLeft,
+                                        Font = OsuFont.TorusAlternate.With(size: 24),
+                                        Text = "·",
+                                    },
+                                    pageTitle = new OsuSpriteText
+                                    {
+                                        Anchor = Anchor.CentreLeft,
+                                        Origin = Anchor.CentreLeft,
+                                        Font = OsuFont.TorusAlternate.With(size: 24),
+                                        Text = "Lobby",
+                                    },
+                                },
+                            },
+                            poolContainer = new Container
+                            {
+                                Anchor = Anchor.Centre,
+                                Origin = Anchor.Centre,
+                                AutoSizeAxes = Axes.X,
+                                Height = SelectorButton.SIZE.Y + 6,
+                                Children = new Drawable[]
+                                {
+                                    strip = new Circle
+                                    {
+                                        Anchor = Anchor.TopLeft,
+                                        Origin = Anchor.TopCentre,
+                                        Height = 4,
+                                        Colour = Color4.White,
+                                        Alpha = 0,
+                                    },
+                                    poolFlow = new SimpleHorizontalFlowContainer<SelectorButton>
+                                    {
+                                        AutoSizeAxes = Axes.X,
+                                        Height = SelectorButton.SIZE.Y,
+                                        Anchor = Anchor.BottomCentre,
+                                        Origin = Anchor.BottomCentre,
+                                        Spacing = 8,
+                                    },
+                                },
+                            },
+                            selectedPoolLabel = new OsuSpriteText
+                            {
+                                Anchor = Anchor.CentreRight,
+                                Origin = Anchor.CentreRight,
+                                Font = OsuFont.TorusAlternate.With(size: 24),
+                            },
+                        },
                     },
                 };
+            }
+
+            [BackgroundDependencyLoader]
+            private void load()
+            {
+                dot.Colour = pageTitle.Colour = colours.Yellow;
             }
 
             protected override void LoadComplete()
@@ -107,9 +183,11 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
                     return;
                 }
 
+                selectedPoolLabel.Text = SelectedPool.Value?.Name ?? "";
+
                 Scheduler.AddDelayed(() =>
                 {
-                    strip.MoveToX(selected.ToSpaceOfOtherDrawable(SelectorButton.SIZE / 2, this).X, strip.IsPresent ? 800 : 0, Easing.OutElasticHalf)
+                    strip.MoveToX(selected.ToSpaceOfOtherDrawable(SelectorButton.SIZE / 2, poolContainer).X, strip.IsPresent ? 800 : 0, Easing.OutElasticHalf)
                          .FadeIn()
                          .ResizeWidthTo(32, 400, strip_resize);
                 }, strip.IsPresent ? 0 : 100);
