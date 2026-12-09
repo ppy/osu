@@ -12,6 +12,7 @@ using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
 using osu.Framework.Layout;
 using osu.Framework.Threading;
+using osu.Game.Extensions;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Containers;
 using osu.Game.Graphics.UserInterface;
@@ -41,8 +42,10 @@ namespace osu.Game.Screens.RankingV2
         [Cached(typeof(IBindable<IScoreInfo>))]
         private Bindable<IScoreInfo> score = new Bindable<IScoreInfo>();
 
+        private IBindable<ScoreBasedUserStatisticsUpdate?> latestStatisticsUpdate = new Bindable<ScoreBasedUserStatisticsUpdate?>();
+
         [Cached(typeof(IBindable<ScoreBasedUserStatisticsUpdate?>))]
-        private Bindable<ScoreBasedUserStatisticsUpdate?> statisticsUpdate = new Bindable<ScoreBasedUserStatisticsUpdate?>();
+        private Bindable<ScoreBasedUserStatisticsUpdate?> displayedStatisticsUpdate = new Bindable<ScoreBasedUserStatisticsUpdate?>();
 
         [Cached]
         private OverlayColourProvider colourProvider = new OverlayColourProvider(OverlayColourScheme.Blue);
@@ -79,7 +82,7 @@ namespace osu.Game.Screens.RankingV2
         }
 
         [BackgroundDependencyLoader]
-        private void load()
+        private void load(UserStatisticsWatcher? userStatisticsWatcher)
         {
             InternalChildren =
             [
@@ -137,6 +140,9 @@ namespace osu.Game.Screens.RankingV2
                     },
                 },
             ];
+
+            if (userStatisticsWatcher != null)
+                latestStatisticsUpdate.BindTo(userStatisticsWatcher.LatestUpdate);
         }
 
         public void StartAnimating()
@@ -206,6 +212,12 @@ namespace osu.Game.Screens.RankingV2
             };
 
             mainScreen.OnComponentsLoaded += updateFooterContent;
+
+            latestStatisticsUpdate.BindValueChanged(update =>
+            {
+                if (update.NewValue?.Score.MatchesOnlineID(score.Value) == true)
+                    displayedStatisticsUpdate.Value = update.NewValue;
+            }, true);
         }
 
         protected override void Update()
