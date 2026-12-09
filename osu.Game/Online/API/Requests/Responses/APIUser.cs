@@ -276,6 +276,13 @@ namespace osu.Game.Online.API.Requests.Responses
         [JsonProperty("badges")]
         public Badge[] Badges;
 
+        [JsonProperty(@"profile_pinned_badge")]
+        [CanBeNull]
+        public string PinnedBadgeImageName;
+
+        [CanBeNull]
+        public Badge PinnedBadge => Badges.FirstOrDefault(b => b.ImageName == PinnedBadgeImageName);
+
         [JsonProperty("user_achievements")]
         public APIUserAchievement[] Achievements;
 
@@ -299,6 +306,10 @@ namespace osu.Game.Online.API.Requests.Responses
 
         [JsonProperty("daily_challenge_user_stats")]
         public APIUserDailyChallengeStatistics DailyChallengeStatistics = new APIUserDailyChallengeStatistics();
+
+        [JsonProperty("current_season_stats")]
+        [CanBeNull]
+        public APISeasonStatistics CurrentSeasonStatistics;
 
         [JsonProperty("matchmaking_stats")]
         public APIUserMatchmakingStatistics[] MatchmakingStatistics = [];

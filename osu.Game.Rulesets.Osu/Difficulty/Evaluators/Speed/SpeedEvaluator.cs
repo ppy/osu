@@ -4,7 +4,6 @@
 using osu.Game.Rulesets.Difficulty.Preprocessing;
 using osu.Game.Rulesets.Difficulty.Utils;
 using osu.Game.Rulesets.Osu.Difficulty.Preprocessing;
-using osu.Game.Rulesets.Osu.Objects;
 
 namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
 {
@@ -19,9 +18,6 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
         /// </summary>
         public static double EvaluateDifficultyOf(DifficultyHitObject current)
         {
-            if (current.BaseObject is Spinner spinner && spinner.SpinsRequired <= 0)
-                return 0;
-
             var osuCurrObj = (OsuDifficultyHitObject)current;
             var osuNextObj = (OsuDifficultyHitObject?)osuCurrObj.Next();
 

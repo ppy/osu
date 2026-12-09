@@ -45,78 +45,10 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
                                     / (CatchDifficultyHitObject.NORMALIZED_HALF_CATCHER_WIDTH * 6) / sqrtStrain;
             }
 
-            // Repetitive spacing penalty: it is harder to catch irregular distances, especially in case of non-hyperdashes which require one to "miss the rhythm on purpose".
-            // This feature may be treated as a reading penalty: even if the mechanical difficulty is the same, executing it is easier in case of repetitive spacings.
-            // Penalty is given based on the ratio between the last normalised spacing and the previous normalised spacings.
             if (catchLast != null)
-            {
-                double repetitiveSpacingWeight = 0;
+                distanceAddition *= calculateRepetitiveSpacingPenalty(catchCurrent, catchLast);
 
-                const double repetitive_spacing_cutoff = 0.15;
-                const double full_repetitive_spacing_penalty_cutoff = 0.05;
-                const double repetitive_timing_cutoff = 0.1;
-                const double repetitive_spacing_power = 0.9;
-
-                var currentFlow = catchCurrent.Flow;
-                var lastFlow = catchLast.Flow;
-
-                // Penalty is applied only to the direction changes (under a convention that we exclude DistanceMoved == 0).
-                if (currentFlow.IsFirst(catchCurrent))
-                {
-                    for (int i = 0; i < Math.Min(lastFlow.Index, 8); i++)
-                    {
-                        var prevFlow = lastFlow.Previous(i);
-
-                        if (prevFlow != null && prevFlow.DistanceMoved != 0)
-                        {
-                            double lastSpacing = Math.Abs(lastFlow.DistanceMoved / lastFlow.StrainTime);
-                            double prevSpacing = Math.Abs(prevFlow.DistanceMoved / prevFlow.StrainTime);
-
-                            double relativeDifference = Math.Abs(lastSpacing / prevSpacing - 1);
-                            relativeDifference = Math.Max(0, relativeDifference - full_repetitive_spacing_penalty_cutoff); // Handle inaccuracies in repetitive patterns.
-
-                            // Scaling by time relative time difference: additional penalty for maintaining the rhythm.
-                            double relativeTimeDifference = Math.Abs(lastFlow.StrainTime / prevFlow.StrainTime - 1);
-                            relativeTimeDifference = 5.0 * Math.Clamp(relativeTimeDifference, 0, repetitive_timing_cutoff); // We apply only 50% of the penalty for different time interval than the current one.
-
-                            if (relativeDifference <= repetitive_spacing_cutoff)
-                            {
-                                repetitiveSpacingWeight += (1 - relativeDifference / repetitive_spacing_cutoff)
-                                                           * (1 - relativeTimeDifference)
-                                                           * DiffUtils.Pow(repetitive_spacing_power, i);
-                            }
-                        }
-                    }
-                }
-
-                double repetitiveSpacingPenalty = catchCurrent.LastObject.HyperDash ? DiffUtils.Pow(0.95, repetitiveSpacingWeight) : DiffUtils.Pow(0.93, repetitiveSpacingWeight);
-                distanceAddition *= repetitiveSpacingPenalty;
-            }
-
-            // Linear spacing nerf.
-            // It reduces the difficulty of streams (series of notes facing the same direction) with consecutive notes preserving the angle.
-            int linearSpacingCount = 0;
-
-            for (int i = 0; i < Math.Min(current.Index, 10); i++)
-            {
-                var catchPrevObj = (CatchDifficultyHitObject)catchCurrent.Previous(i)!;
-
-                // Only same direction movements matter as they do not take any additional inputs.
-                if (catchCurrent.MovementDirection != catchPrevObj.MovementDirection || catchCurrent.DistanceMoved == 0 || catchPrevObj.DistanceMoved == 0)
-                    break;
-
-                double currentSpacing = Math.Abs(catchCurrent.DistanceMoved / catchCurrent.StrainTime);
-                double prevSpacing = Math.Abs(catchPrevObj.DistanceMoved / catchPrevObj.StrainTime);
-
-                double relativeDifference = Math.Abs(currentSpacing / prevSpacing - 1);
-
-                if (relativeDifference > 0.05)
-                    break;
-
-                linearSpacingCount++;
-            }
-
-            distanceAddition *= DiffUtils.Pow(0.7, linearSpacingCount);
+            distanceAddition *= calculateLinearSpacingPenalty(catchCurrent);
 
             // Bonus for edge dashes.
             if (catchCurrent.LastObject.DistanceToHyperDash <= 30.0f && !catchCurrent.LastObject.HyperDash)
@@ -144,6 +76,90 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
                 distanceAddition = 0;
 
             return distanceAddition / weightedStrainTime;
+        }
+
+        /// <summary>
+        /// Calculates a penalty for the spacing repetitiveness between direction changes.
+        /// </summary>
+        /// <remarks>
+        /// It is harder to catch irregular distances, especially in case of non-hyperdashes which require one to "miss the rhythm on purpose".<br/>
+        /// This feature may be treated as a reading penalty: even if the mechanical difficulty is the same, executing it is easier in case of repetitive spacings.<br/>
+        /// Penalty is given based on the ratio between the last normalised spacing and the previous normalised spacings.
+        /// </remarks>
+        private static double calculateRepetitiveSpacingPenalty(CatchDifficultyHitObject current, CatchDifficultyHitObject last)
+        {
+            double repetitiveSpacingWeight = 0;
+
+            const double repetitive_spacing_cutoff = 0.15;
+            const double full_repetitive_spacing_penalty_cutoff = 0.05;
+            const double repetitive_timing_cutoff = 0.1;
+            const double repetitive_spacing_power = 0.9;
+
+            var currentFlow = current.Flow;
+            var lastFlow = last.Flow;
+
+            // Penalty is applied only to the direction changes (under a convention that we exclude DistanceMoved == 0).
+            if (!currentFlow.IsFirst(current))
+                return 1;
+
+            for (int i = 0; i < Math.Min(lastFlow.Index, 8); i++)
+            {
+                var prevFlow = lastFlow.Previous(i);
+
+                if (prevFlow == null || prevFlow.DistanceMoved == 0)
+                    continue;
+
+                double lastSpacing = Math.Abs(lastFlow.DistanceMoved / lastFlow.StrainTime);
+                double prevSpacing = Math.Abs(prevFlow.DistanceMoved / prevFlow.StrainTime);
+
+                double relativeDifference = Math.Abs(lastSpacing / prevSpacing - 1);
+                relativeDifference = Math.Max(0, relativeDifference - full_repetitive_spacing_penalty_cutoff); // Handle inaccuracies in repetitive patterns.
+
+                // Scaling by time relative time difference: additional penalty for maintaining the rhythm.
+                double relativeTimeDifference = Math.Abs(lastFlow.StrainTime / prevFlow.StrainTime - 1);
+                relativeTimeDifference = 5.0 * Math.Clamp(relativeTimeDifference, 0, repetitive_timing_cutoff); // We apply only 50% of the penalty for different time interval than the current one.
+
+                if (relativeDifference > repetitive_spacing_cutoff)
+                    continue;
+
+                repetitiveSpacingWeight += (1 - relativeDifference / repetitive_spacing_cutoff) * (1 - relativeTimeDifference) * DiffUtils.Pow(repetitive_spacing_power, i);
+            }
+
+            double repetitiveSpacingBase = current.LastObject.HyperDash ? 0.95 : 0.93;
+
+            return DiffUtils.Pow(repetitiveSpacingBase, repetitiveSpacingWeight);
+        }
+
+        /// <summary>
+        /// Calculates a penalty for the spacing linearity between current and multiple previous <see cref="CatchDifficultyHitObject"/>s.
+        /// </summary>
+        /// <remarks>
+        /// The penalty reduces the difficulty of streams (series of notes facing the same direction) with consecutive notes preserving the angle.
+        /// </remarks>
+        private static double calculateLinearSpacingPenalty(CatchDifficultyHitObject current)
+        {
+            int linearSpacingCount = 0;
+
+            for (int i = 0; i < Math.Min(current.Index, 10); i++)
+            {
+                var previous = (CatchDifficultyHitObject)current.Previous(i)!;
+
+                // Only same direction movements matter as they do not take any additional inputs.
+                if (current.MovementDirection != previous.MovementDirection || current.DistanceMoved == 0 || previous.DistanceMoved == 0)
+                    break;
+
+                double currentSpacing = Math.Abs(current.DistanceMoved / current.StrainTime);
+                double prevSpacing = Math.Abs(previous.DistanceMoved / previous.StrainTime);
+
+                double relativeDifference = Math.Abs(currentSpacing / prevSpacing - 1);
+
+                if (relativeDifference > 0.05)
+                    break;
+
+                linearSpacingCount++;
+            }
+
+            return DiffUtils.Pow(0.7, linearSpacingCount);
         }
     }
 }

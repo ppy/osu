@@ -12,6 +12,7 @@ using osu.Game.Rulesets.Edit;
 using osu.Game.Rulesets.Mania.Edit.Blueprints.Components;
 using osu.Game.Rulesets.Mania.Objects;
 using osu.Game.Rulesets.UI.Scrolling;
+using osu.Game.Screens.Edit.Compose;
 using osuTK;
 using osuTK.Input;
 
@@ -25,8 +26,6 @@ namespace osu.Game.Rulesets.Mania.Edit.Blueprints
 
         [Resolved]
         private IScrollingInfo scrollingInfo { get; set; } = null!;
-
-        protected override bool IsValidForPlacement => base.IsValidForPlacement && (PlacementActive == PlacementState.Waiting || Precision.DefinitelyBigger(HitObject.Duration, 0));
 
         public HoldNotePlacementBlueprint()
             : base(new HoldNote())
@@ -85,6 +84,28 @@ namespace osu.Game.Rulesets.Mania.Edit.Blueprints
             bodyPiece.Position = topPosition;
             bodyPiece.Width = headPiece.Width;
             bodyPiece.Height = (bottomPosition - topPosition).Y;
+        }
+
+        [Resolved]
+        private IPlacementHandler placementHandler { get; set; } = null!;
+
+        public override void EndPlacement(bool commit)
+        {
+            // Matching osu!stable's editor behaviour, zero duration holds become notes where possible.
+            if (commit && IsValidForPlacement && Precision.AlmostEquals(HitObject.Duration, 0))
+            {
+                placementHandler.CommitPlacement(new Note
+                {
+                    StartTime = HitObject.StartTime,
+                    Samples = HitObject.Samples,
+                    HitWindows = HitObject.HitWindows,
+                    Column = HitObject.Column,
+                });
+
+                return;
+            }
+
+            base.EndPlacement(commit);
         }
 
         protected override void OnMouseUp(MouseUpEvent e)
