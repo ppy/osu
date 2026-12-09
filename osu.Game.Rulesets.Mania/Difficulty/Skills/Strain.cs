@@ -2,6 +2,7 @@
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
+using osu.Game.Rulesets.Difficulty.Aggregation;
 using osu.Game.Rulesets.Difficulty.Preprocessing;
 using osu.Game.Rulesets.Difficulty.Skills;
 using osu.Game.Rulesets.Difficulty.Utils;
@@ -54,5 +55,10 @@ namespace osu.Game.Rulesets.Mania.Difficulty.Skills
 
         private double applyDecay(double value, double deltaTime, double decayBase)
             => value * DiffUtils.Pow(decayBase, deltaTime / 1000);
+
+        public override double DifficultyValue()
+        {
+            return GeometricSeries.Aggregate(GetCurrentStrainPeaks());
+        }
     }
 }
