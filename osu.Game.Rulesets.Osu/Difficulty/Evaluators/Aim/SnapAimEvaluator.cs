@@ -42,9 +42,9 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
             snapDifficulty += calculateWideAngleBonus(osuCurrObj, osuLastObj, currDistance, prevDistance, withSliderTravelDistance);
             snapDifficulty += calculateVelocityChangeBonus(withSliderTravelDistance, prevVelocity, currVelocity, currDistance, osuCurrObj, osuLastObj);
 
-            if (osuCurrObj.BaseObject is Slider && withSliderTravelDistance)
+            if (osuCurrObj.BaseObject is Slider slider && withSliderTravelDistance)
             {
-                snapDifficulty += calculateSliderBonus(osuCurrObj);
+                snapDifficulty += calculateSliderBonus(osuCurrObj, slider);
             }
 
             // Apply high circle size bonus
@@ -134,11 +134,9 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
             return velocityChangeBonus * velocity_change_multiplier;
         }
 
-        private static double calculateSliderBonus(OsuDifficultyHitObject osuCurrObj)
+        private static double calculateSliderBonus(OsuDifficultyHitObject osuCurrObj, Slider slider)
         {
             const double slider_multiplier = 1.35;
-
-            var slider = (Slider)osuCurrObj.BaseObject;
 
             // Bonus for repeat sliders until a better per nested object strain system can be achieved.
             double adjustedTravelDistance = osuCurrObj.LazyTravelDistance * Math.Max(1, DiffUtils.Pow(slider.RepeatCount, 0.3));
