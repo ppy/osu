@@ -615,14 +615,5 @@ namespace osu.Game.Screens.OnlinePlay.DailyChallenge
 
             // And if we're handling, we don't really have much to do here.
         }
-
-        private partial class PlayerLoader : Play.PlayerLoader
-        {
-            public PlayerLoader(Func<Player> createPlayer)
-                : base(createPlayer)
-            {
-                FooterContent.Value = ScreenFooterContent.Argon();
-            }
-        }
     }
 }
