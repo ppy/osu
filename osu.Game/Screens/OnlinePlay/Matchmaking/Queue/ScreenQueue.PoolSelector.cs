@@ -1,6 +1,7 @@
 // Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
+using System.Collections.Generic;
 using System.Linq;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
@@ -28,7 +29,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
         {
             private static readonly IEasingFunction strip_resize = new CubicBezierEasingFunction(0.7, 0, 0.3, 1);
 
-            public readonly Bindable<MatchmakingPool[]?> AvailablePools = new Bindable<MatchmakingPool[]?>([]);
+            public readonly Bindable<IReadOnlyList<MatchmakingPool>?> AvailablePools = new Bindable<IReadOnlyList<MatchmakingPool>?>([]);
             public readonly Bindable<MatchmakingPool?> SelectedPool = new Bindable<MatchmakingPool?>();
 
             public readonly IBindable<bool> Enabled = new Bindable<bool>();
@@ -150,7 +151,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
                 Enabled.BindValueChanged(_ => strip.FadeColour(Enabled.Value ? Color4.White : colours.Gray9, 200, Easing.OutQuint), true);
             }
 
-            private void onPoolsChanged(ValueChangedEvent<MatchmakingPool[]?> e)
+            private void onPoolsChanged(ValueChangedEvent<IReadOnlyList<MatchmakingPool>?> e)
             {
                 poolFlow.Clear();
 
