@@ -90,7 +90,8 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
 
                         statistics.AddRange(new Drawable[]
                         {
-                            new BeatmapLeaderboardScore.LeaderboardScoreTooltip.StatisticRow(RankingsStrings.StatPlayCount, $"{value.Score.TotalAttempts}{(value.MaxAttempts != null ? "/" : "")}{value.MaxAttempts}"),
+                            new BeatmapLeaderboardScore.LeaderboardScoreTooltip.StatisticRow(RankingsStrings.StatPlayCount,
+                                $"{value.Score.TotalAttempts}{(value.MaxAttempts != null ? "/" : "")}{value.MaxAttempts}"),
                             new BeatmapLeaderboardScore.LeaderboardScoreTooltip.StatisticRow("Completed Beatmaps", $"{value.Score.CompletedBeatmaps}/{value.TotalItems}"),
                             new BeatmapLeaderboardScore.LeaderboardScoreTooltip.StatisticRow(BeatmapsetsStrings.ShowScoreboardHeadersAccuracy, value.Score.Accuracy.FormatAccuracy()),
                         });
@@ -158,8 +159,8 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
                     set
                     {
                         rankBackground.Colour = ColourInfo.GradientVertical(
-                            OsuColour.ForAccuracy(value.Score.Accuracy).Opacity(0f),
-                            OsuColour.ForAccuracy(value.Score.Accuracy).Opacity(0.5f)
+                            colourForScore(value.Score.Accuracy).Opacity(0f),
+                            colourForScore(value.Score.Accuracy).Opacity(0.5f)
                         );
                         totalScore.Text = value.Score.TotalScore.ToStandardFormattedString(0);
                     }

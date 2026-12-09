@@ -1,6 +1,7 @@
 // Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
+using System;
 using System.Linq;
 using NUnit.Framework;
 using osu.Framework.Allocation;
@@ -26,6 +27,8 @@ namespace osu.Game.Tests.Visual.Playlists
 
         private FillFlowContainer fillFlowContainer = null!;
         private OsuSpriteText drawWidthText = null!;
+
+        protected override Anchor ComponentAnchor => Anchor.Centre;
 
         [BackgroundDependencyLoader]
         private void load()
@@ -57,7 +60,33 @@ namespace osu.Game.Tests.Visual.Playlists
         }
 
         [Test]
-        public void TestManyItems()
+        public void TestManyUsers()
+        {
+            AddStep("create", () =>
+            {
+                APIUserScoreAggregate[] scores =
+                [
+                    .. getTestScores(20),
+                    .. getTestScores(20),
+                    .. getTestScores(20),
+                    .. getTestScores(20),
+                    .. getTestScores(20)
+                ];
+
+                double acc = 1;
+
+                foreach (var s in scores)
+                {
+                    s.Accuracy = Math.Clamp(acc + RNG.NextDouble(-0.03, 0.03), 0, 1);
+                    acc -= 0.01f;
+                }
+
+                fillFlowContainer.Children = createScores(scores, 5, 20);
+            });
+        }
+
+        [Test]
+        public void TestManyPlaylistItems()
         {
             createLeaderboard([
                 new APIUserScoreAggregate

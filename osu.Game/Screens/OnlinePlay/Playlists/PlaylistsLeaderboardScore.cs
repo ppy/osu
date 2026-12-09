@@ -18,6 +18,7 @@ using osu.Game.Graphics.Sprites;
 using osu.Game.Online.API.Requests.Responses;
 using osu.Game.Overlays;
 using osu.Game.Resources.Localisation.Web;
+using osu.Game.Scoring;
 using osu.Game.Screens.Select;
 using osu.Game.Users;
 using osu.Game.Users.Drawables;
@@ -291,7 +292,8 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
                                                             // between statistics remains relatively consistent.
                                                             MaxAttempts >= 100 ? 55 : 35
                                                         ),
-                                                        new BeatmapLeaderboardScore.ScoreComponentLabel("COMPLETED", $"{Score.CompletedBeatmaps}/{TotalItems}", Score.CompletedBeatmaps == TotalItems, 55),
+                                                        new BeatmapLeaderboardScore.ScoreComponentLabel("COMPLETED", $"{Score.CompletedBeatmaps}/{TotalItems}", Score.CompletedBeatmaps == TotalItems,
+                                                            55),
                                                         new BeatmapLeaderboardScore.ScoreComponentLabel(
                                                             BeatmapsetsStrings.ShowScoreboardHeadersAccuracy.ToUpper(),
                                                             Score.Accuracy.FormatAccuracy(),
@@ -328,7 +330,7 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
                                     Child = new Box
                                     {
                                         RelativeSizeAxes = Axes.Both,
-                                        Colour = ColourInfo.GradientHorizontal(backgroundColour.Opacity(0), OsuColour.ForAccuracy(Score.Accuracy)),
+                                        Colour = ColourInfo.GradientHorizontal(backgroundColour.Opacity(0), colourForScore(Score.Accuracy)),
                                     },
                                 },
                                 new TrianglesV2
@@ -338,7 +340,7 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
                                     Origin = Anchor.TopRight,
                                     SpawnRatio = 2,
                                     Velocity = 0.7f,
-                                    Colour = ColourInfo.GradientHorizontal(backgroundColour.Opacity(0), OsuColour.ForAccuracy(Score.Accuracy).Darken(0.2f)),
+                                    Colour = ColourInfo.GradientHorizontal(backgroundColour.Opacity(0), colourForScore(Score.Accuracy).Darken(0.2f)),
                                 },
                                 new Container
                                 {
@@ -360,7 +362,7 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
                                             new Box
                                             {
                                                 RelativeSizeAxes = Axes.Both,
-                                                Colour = ColourInfo.GradientHorizontal(backgroundColour.Opacity(0), OsuColour.ForAccuracy(Score.Accuracy).Opacity(0.5f)),
+                                                Colour = ColourInfo.GradientHorizontal(backgroundColour.Opacity(0), colourForScore(Score.Accuracy).Opacity(0.5f)),
                                             },
                                             new OsuSpriteText
                                             {
@@ -495,6 +497,20 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
             Compact,
             Regular,
             Full
+        }
+
+        private static Color4 colourForScore(double accuracy)
+        {
+            // Some arbitrary colours just to give the leaderboard colour.
+            return OsuColour.ForRank(accuracy switch
+            {
+                1 => ScoreRank.X,
+                >= 0.95 => ScoreRank.S,
+                >= 0.9 => ScoreRank.A,
+                >= 0.8 => ScoreRank.B,
+                >= 0.7 => ScoreRank.C,
+                _ => ScoreRank.D,
+            });
         }
     }
 }

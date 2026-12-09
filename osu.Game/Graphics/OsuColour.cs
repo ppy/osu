@@ -10,7 +10,6 @@ using osu.Game.Overlays;
 using osu.Game.Rulesets.Mods;
 using osu.Game.Rulesets.Scoring;
 using osu.Game.Scoring;
-using osu.Game.Screens.OnlinePlay.Playlists;
 using osu.Game.Utils;
 using osuTK.Graphics;
 
@@ -108,25 +107,6 @@ namespace osu.Game.Graphics
                     return Color4Extensions.FromHex(@"3f3f3f");
             }
         }
-
-        /// <summary>
-        /// Retrieves a colour for a given accuracy value.
-        /// </summary>
-        /// <remarks>
-        /// This is used instead of <see cref="ForRank"/> in <see cref="PlaylistsLeaderboardScore"/>.
-        /// As playlist scores don't have a concept of a rank (since they're an aggregate of
-        /// all scores submitted to the playlist by the user), we use the aggregate accuracy
-        /// as the closest available thing.
-        /// </remarks>
-        public static Color4 ForAccuracy(double accuracy) => ForRank(accuracy switch
-        {
-            1 => ScoreRank.X,
-            >= 0.9 => ScoreRank.S,
-            >= 0.8 => ScoreRank.A,
-            >= 0.7 => ScoreRank.B,
-            >= 0.6 => ScoreRank.C,
-            _ => ScoreRank.D,
-        });
 
         /// <summary>
         /// Retrieves the colour for a <see cref="HitResult"/>.
