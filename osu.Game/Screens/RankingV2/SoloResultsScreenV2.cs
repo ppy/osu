@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
+using osu.Framework.Extensions.ObjectExtensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
@@ -203,6 +204,8 @@ namespace osu.Game.Screens.RankingV2
                         SetExtendedView(scroll.Current < DrawHeight - scroll_threshold ? null : activeExtendedView.Value);
                 }
             };
+
+            mainScreen.OnComponentsLoaded += updateFooterContent;
         }
 
         protected override void Update()
@@ -345,20 +348,10 @@ namespace osu.Game.Screens.RankingV2
             if (newView == null)
             {
                 scroll.ScrollTo(mainScreen);
-
-                // if `ArgonResultsFooter` is present in `mainScreen` as a skinnable, it'll have taken out a lease on `FooterContent`.
-                // in that case there's no need to manage the footer content.
-                if (!FooterContent.Disabled)
-                    FooterContent.Value = ScreenFooterContent.Legacy(showBackButton: true);
             }
             else
             {
                 scroll.ScrollTo(extendedView);
-
-                // if `ArgonResultsFooter` is present in `mainScreen` as a skinnable, it'll have taken out a lease on `FooterContent`.
-                // in that case there's no need to manage the footer content.
-                if (!FooterContent.Disabled && activeExtendedView.Value == null)
-                    FooterContent.Value = CreateFooterContent();
 
                 if (lastView != newView)
                 {
@@ -371,6 +364,19 @@ namespace osu.Game.Screens.RankingV2
             }
 
             activeExtendedView.Value = newView;
+            updateFooterContent();
+        }
+
+        private void updateFooterContent(Drawable? _ = null)
+        {
+            // if `ArgonResultsFooter` is present in `mainScreen` as a skinnable, it'll have taken out a lease on `FooterContent`.
+            // in that case there's no need to manage the footer content.
+            if (FooterContent.Disabled)
+                return;
+
+            FooterContent.Value = activeExtendedView.Value == null
+                ? ScreenFooterContent.Legacy(showBackButton: true)
+                : CreateFooterContent();
         }
 
         private Drawable? getExtendedView(ExtendedResultsView? view) => view switch
@@ -383,5 +389,13 @@ namespace osu.Game.Screens.RankingV2
         };
 
         #endregion
+
+        protected override void Dispose(bool isDisposing)
+        {
+            base.Dispose(isDisposing);
+
+            if (mainScreen.IsNotNull())
+                mainScreen.OnComponentsLoaded -= updateFooterContent;
+        }
     }
 }
