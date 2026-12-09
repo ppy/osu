@@ -287,6 +287,24 @@ namespace osu.Game.Tests.Visual.Background
             AddAssert("next cycles background", () => screen.Next());
         }
 
+        [Test]
+        public void TestSwitchingBackBeatmapQuickly()
+        {
+            WorkingBeatmap originalWorking = null;
+            Graphics.Backgrounds.Background originalBackground = null;
+
+            setSourceMode(BackgroundSource.Beatmap);
+            setSupporter(true);
+
+            AddStep("set first beatmap", () => originalWorking = Beatmap.Value = createTestWorkingBeatmapWithUniqueBackground());
+            AddUntilStep("wait for beatmap background to be loaded", () => getCurrentBackground()?.GetType() == typeof(BeatmapBackground));
+            AddStep("save background", () => originalBackground = getCurrentBackground());
+            AddStep("change beatmap", () => Beatmap.Value = createTestWorkingBeatmapWithUniqueBackground());
+            AddStep("change beatmap back", () => Beatmap.Value = originalWorking);
+            AddWaitStep("wait a bit", 5);
+            AddAssert("background not changed", () => originalBackground == getCurrentBackground());
+        }
+
         private void setSourceMode(BackgroundSource source) =>
             AddStep($"set background mode to {source}", () => config.SetValue(OsuSetting.MenuBackgroundSource, source));
 
