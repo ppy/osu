@@ -229,8 +229,8 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
                 public static readonly Vector2 SIZE = new Vector2(100, 70);
 
                 private const float icon_size = 34;
+
                 private static readonly IEasingFunction appear_move = new CubicBezierEasingFunction(0, 0, 0, 1);
-                private static readonly IEasingFunction icon_colour = new CubicBezierEasingFunction(0.5, 0, 0.5, 1);
 
                 public bool IsSelected => SelectedPool.Value?.Equals(pool) == true;
 
@@ -248,9 +248,10 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
 
                 public SelectorButton(MatchmakingPool pool)
                 {
-                    this.pool = pool;
                     Size = SIZE;
-                    ScaleOnMouseDown = 1;
+
+                    this.pool = pool;
+                    ScaleOnMouseDown = 0.9f;
                 }
 
                 [BackgroundDependencyLoader]
@@ -258,6 +259,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
                 {
                     Content.Masking = true;
                     Content.CornerRadius = 10;
+                    Content.CornerExponent = 10;
                     Content.EdgeEffect = default;
 
                     Ruleset? rulesetInstance = rulesetStore.GetRuleset(pool.RulesetId)?.CreateInstance();
@@ -338,9 +340,10 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
                     if (pool.Variant == 0)
                         return icon;
 
-                    return new BufferedContainer(pixelSnapping: true)
+                    return new BufferedContainer
                     {
                         RelativeSizeAxes = Axes.Both,
+                        BackgroundColour = new Color4(255, 255, 255, 0),
                         Children = new[]
                         {
                             icon,
@@ -360,6 +363,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
                                         Anchor = Anchor.Centre,
                                         Origin = Anchor.Centre,
                                         Text = $"{pool.Variant}K",
+                                        Shadow = false,
                                         Font = OsuFont.Default.With(size: icon_size * 0.3f, weight: FontWeight.Bold),
                                         UseFullGlyphHeight = false,
                                         Blending = new BlendingParameters
