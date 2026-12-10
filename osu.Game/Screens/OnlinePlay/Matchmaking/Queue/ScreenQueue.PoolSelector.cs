@@ -181,24 +181,23 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
 
                 if (selected == null)
                 {
-                    strip.ResizeWidthTo(0).FadeOut();
+                    strip.ResizeWidthTo(0, 400, Easing.OutQuint).FadeOut(100);
                     return;
                 }
 
                 selectedPoolLabel.Text = SelectedPool.Value?.Name ?? string.Empty;
 
-                Scheduler.AddDelayed(() =>
-                {
-                    if (!strip.IsPresent)
-                    {
-                        strip
-                            .Delay(50)
-                            .FadeIn(50)
-                            .ResizeWidthTo(32, 400, Easing.OutQuint);
-                    }
+                float dest = selected.ToSpaceOfOtherDrawable(SelectorButton.SIZE / 2, poolContainer).X;
 
-                    strip.MoveToX(selected.ToSpaceOfOtherDrawable(SelectorButton.SIZE / 2, poolContainer).X, strip.IsPresent ? 400 : 0, Easing.OutElasticQuarter);
-                }, strip.IsPresent ? 0 : 100);
+                strip.MoveToX(dest, 400, Easing.OutElasticQuarter);
+
+                if (!strip.IsPresent)
+                {
+                    strip.MoveToX(dest)
+                         .Delay(150)
+                         .FadeIn(50)
+                         .ResizeWidthTo(32, 400, Easing.OutQuint);
+                }
             }
 
             protected override bool OnKeyDown(KeyDownEvent e)
