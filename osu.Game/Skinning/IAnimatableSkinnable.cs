@@ -67,7 +67,7 @@ namespace osu.Game.Skinning
 
     public static class AnimatableSkinnableExtensions
     {
-        public static void StartAnimationSequence(this SkinnableContainer parent)
+        public static double StartAnimationSequence(this SkinnableContainer parent)
         {
             parent.FinishAnimationSequence();
 
@@ -89,6 +89,8 @@ namespace osu.Game.Skinning
 
                 latestTransformEndTime = groupEndTime;
             }
+
+            return latestTransformEndTime;
         }
 
         public static void FinishAnimationSequence(this SkinnableContainer parent)

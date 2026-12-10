@@ -1,7 +1,6 @@
 // Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
-using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using osu.Framework.Allocation;
@@ -93,26 +92,33 @@ namespace osu.Game.Tests.Visual.RankedPlay
             AddAssert("display is present", () => progressBar.ChildrenOfType<TierProgressBar.RatingToNextDivisionDisplay>().Single().IsPresent, () => Is.True);
         }
 
-        [Test]
-        public void TestUpdateDivisions()
-        {
-            float originalLength = 0;
-
-            AddStep("set to 2500", () => progressBar.UpdateState(createStats(2500)));
-            AddStep("skip animation", () =>
-            {
-                progressBar.FinishTransforms();
-                progressBar.ChildrenOfType<FillFlowContainer<TierProgressBar.Segment>>().Single().FinishTransforms();
-            });
-            AddStep("save length", () => originalLength = getLastDivisionLength());
-            AddStep("update divisions", () => progressBar.Divisions = new List<APIRankedPlayDivision>(DIVISIONS)
-            {
-                [^1] = new APIRankedPlayDivision { Tier = RankingTier.Lustrous, StartRating = 2400, EndRating = 2700 },
-            });
-            AddAssert("last division is shorter", () => getLastDivisionLength() / originalLength, () => Is.EqualTo(0.5).Within(0.001));
-
-            float getLastDivisionLength() => this.ChildrenOfType<TierProgressBar.DivisionSegment>().Last().DrawWidth;
-        }
+        // This test was originally written when the highest tier/division cutoff point
+        // was meant to dynamically change based on the current top 100 players.
+        // This idea has been put on the backburner for now, but the test is kept here
+        // for posterity.
+        // To anyone reading this and wondering why this is commented out instead of just
+        // being ignored in NUnit: The `Divisions` property on `TierProgressBar` was changed
+        // to be init-only, causing the code below to not compile any more.
+        // [Test]
+        // public void TestUpdateDivisions()
+        // {
+        //     float originalLength = 0;
+        //
+        //     AddStep("set to 2500", () => progressBar.UpdateState(createStats(2500)));
+        //     AddStep("skip animation", () =>
+        //     {
+        //         progressBar.FinishTransforms();
+        //         progressBar.ChildrenOfType<FillFlowContainer<TierProgressBar.Segment>>().Single().FinishTransforms();
+        //     });
+        //     AddStep("save length", () => originalLength = getLastDivisionLength());
+        //     AddStep("update divisions", () => progressBar.Divisions = new List<APIRankedPlayDivision>(DIVISIONS)
+        //     {
+        //         [^1] = new APIRankedPlayDivision { Tier = RankingTier.Lustrous, StartRating = 2400, EndRating = 2700 },
+        //     });
+        //     AddAssert("last division is shorter", () => getLastDivisionLength() / originalLength, () => Is.EqualTo(0.5).Within(0.001));
+        //
+        //     float getLastDivisionLength() => this.ChildrenOfType<TierProgressBar.DivisionSegment>().Last().DrawWidth;
+        // }
 
         private MatchmakingUserStats createStats(int rating) => new MatchmakingUserStats(rating, 50, 100);
 

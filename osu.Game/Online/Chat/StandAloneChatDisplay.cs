@@ -144,6 +144,12 @@ namespace osu.Game.Online.Chat
                     case Key.Up:
                     case Key.Down:
                         return false;
+
+                    case Key.Enter:
+                        if (string.IsNullOrEmpty(Text))
+                            return false;
+
+                        break;
                 }
 
                 return base.OnKeyDown(e);

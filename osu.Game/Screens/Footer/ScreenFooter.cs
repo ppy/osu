@@ -74,7 +74,7 @@ namespace osu.Game.Screens.Footer
         [Cached]
         private readonly OverlayColourProvider colourProvider = new OverlayColourProvider(OverlayColourScheme.Blue);
 
-        public ScreenFooter(BackReceptor? receptor = null)
+        public ScreenFooter(InputReceptor? receptor = null)
         {
             RelativeSizeAxes = Axes.X;
             Height = HEIGHT;
@@ -82,9 +82,18 @@ namespace osu.Game.Screens.Footer
             Origin = Anchor.BottomLeft;
 
             if (receptor == null)
-                Add(receptor = new BackReceptor());
+                Add(receptor = new InputReceptor());
 
-            receptor.OnBackPressed = () => BackButton.TriggerClick();
+            receptor.OnBackPressed = () => BackButton.TriggerClickWithSound();
+            receptor.OnSelectPressed = () =>
+            {
+                var button = rightButtonsFlow.LastOrDefault();
+                if (button == null)
+                    return false;
+
+                button.TriggerClickWithSound();
+                return true;
+            };
         }
 
         [BackgroundDependencyLoader]
@@ -473,9 +482,10 @@ namespace osu.Game.Screens.Footer
             BackButtonPressed?.Invoke();
         }
 
-        public partial class BackReceptor : Drawable, IKeyBindingHandler<GlobalAction>
+        public partial class InputReceptor : Drawable, IKeyBindingHandler<GlobalAction>
         {
             public Action? OnBackPressed;
+            public Func<bool>? OnSelectPressed;
 
             public bool OnPressed(KeyBindingPressEvent<GlobalAction> e)
             {
@@ -487,6 +497,9 @@ namespace osu.Game.Screens.Footer
                     case GlobalAction.Back:
                         OnBackPressed?.Invoke();
                         return true;
+
+                    case GlobalAction.Select:
+                        return OnSelectPressed?.Invoke() == true;
                 }
 
                 return false;
