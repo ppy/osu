@@ -96,6 +96,9 @@ namespace osu.Game.Screens.Footer
 
         private void footerContentChanged()
         {
+            // Reset whenever footer content changes else this could get stuck in a disabled state.
+            Footer.BackButton.Enabled.Value = true;
+
             switch (footerContent.Value.Mode)
             {
                 case ScreenFooterContent.FooterMode.None:
