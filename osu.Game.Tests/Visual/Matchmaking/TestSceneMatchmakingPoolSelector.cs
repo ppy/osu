@@ -9,8 +9,9 @@ using osu.Framework.Extensions.Color4Extensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
-using osu.Framework.Graphics.Sprites;
 using osu.Framework.Testing;
+using osu.Game.Graphics.Sprites;
+using osu.Game.Graphics.UserInterface;
 using osu.Game.Online.Matchmaking;
 using osu.Game.Overlays;
 using osu.Game.Screens.OnlinePlay.Matchmaking.Queue;
@@ -61,31 +62,45 @@ namespace osu.Game.Tests.Visual.Matchmaking
         {
             AddStep("enable", () => enabled.Value = true);
 
-            AddStep("attempt change to second pool", () =>
-            {
-                var drawable = this.ChildrenOfType<IHasText>().Single(d => d.Text == "osu!taiko");
-                InputManager.MoveMouseTo(drawable.ScreenSpaceDrawQuad.Centre);
-                InputManager.Click(MouseButton.Left);
-            });
+            attemptSelectPool(1);
             AddAssert("selected pool changed", () => selector.SelectedPool.Value, () => Is.EqualTo(pools[1]));
             AddStep("disable", () => enabled.Value = false);
 
-            AddStep("attempt change to third pool", () =>
-            {
-                var drawable = this.ChildrenOfType<IHasText>().Single(d => d.Text == "osu!catch");
-                InputManager.MoveMouseTo(drawable.ScreenSpaceDrawQuad.Centre);
-                InputManager.Click(MouseButton.Left);
-            });
+            attemptSelectPool(2);
             AddAssert("selected pool did not change", () => selector.SelectedPool.Value, () => Is.EqualTo(pools[1]));
         }
 
+        [Test]
+        public void TestPoolNameLabel()
+        {
+            for (int i = 0; i < pools.Length; i++)
+            {
+                attemptSelectPool(i);
+                assertPoolLabelText($"Pool {i}");
+            }
+
+            void assertPoolLabelText(string text) => AddAssert(
+                $"pool label is {text}",
+                () => this.ChildrenOfType<OsuSpriteText>().Single(t => t.Name == "Pool name").Text.ToString(),
+                () => Is.EqualTo(text)
+            );
+        }
+
+        private void attemptSelectPool(int index) => AddStep(
+            $"attempt change to pool at index {index}",
+            () =>
+            {
+                InputManager.MoveMouseTo(selector.ChildrenOfType<OsuAnimatedButton>().ElementAt(index));
+                InputManager.Click(MouseButton.Left);
+            });
+
         private static readonly MatchmakingPool[] pools =
         [
-            new MatchmakingPool { Id = 0, RulesetId = 0, Name = "Season 1" },
-            new MatchmakingPool { Id = 1, RulesetId = 1, Name = "Season 1" },
-            new MatchmakingPool { Id = 2, RulesetId = 2, Name = "Season 1" },
-            new MatchmakingPool { Id = 3, RulesetId = 3, Variant = 4, Name = "Season 1" },
-            new MatchmakingPool { Id = 4, RulesetId = 3, Variant = 7, Name = "Season 1" },
+            new MatchmakingPool { Id = 0, RulesetId = 0, Name = "Pool 0" },
+            new MatchmakingPool { Id = 1, RulesetId = 1, Name = "Pool 1" },
+            new MatchmakingPool { Id = 2, RulesetId = 2, Name = "Pool 2" },
+            new MatchmakingPool { Id = 3, RulesetId = 3, Variant = 4, Name = "Pool 3" },
+            new MatchmakingPool { Id = 4, RulesetId = 3, Variant = 7, Name = "Pool 4" },
         ];
     }
 }

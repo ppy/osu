@@ -127,6 +127,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
                             },
                             selectedPoolLabel = new OsuSpriteText
                             {
+                                Name = @"Pool name",
                                 Anchor = Anchor.CentreRight,
                                 Origin = Anchor.CentreRight,
                                 Font = OsuFont.TorusAlternate.With(size: 24),
