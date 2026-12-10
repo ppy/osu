@@ -27,8 +27,6 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
     {
         public partial class PoolSelector : CompositeDrawable
         {
-            private static readonly IEasingFunction strip_resize = new CubicBezierEasingFunction(0.7, 0, 0.3, 1);
-
             public readonly Bindable<IReadOnlyList<MatchmakingPool>?> AvailablePools = new Bindable<IReadOnlyList<MatchmakingPool>?>([]);
             public readonly Bindable<MatchmakingPool?> SelectedPool = new Bindable<MatchmakingPool?>();
 
