@@ -208,6 +208,7 @@ namespace osu.Game
 
         private BeatmapDifficultyCache difficultyCache;
 
+        private LocalCachedBeatmapMetadataSource localMetadataCache;
         private IBeatmapUpdater beatmapUpdater;
         private OnlineAssetCachingStore onlineAssetStore;
 
@@ -342,6 +343,7 @@ namespace osu.Game
             base.Content.Add(difficultyCache);
 
             // TODO: OsuGame or OsuGameBase?
+            dependencies.CacheAs(localMetadataCache = new LocalCachedBeatmapMetadataSource(Storage));
             dependencies.CacheAs(beatmapUpdater = CreateBeatmapUpdater());
             dependencies.CacheAs(SpectatorClient = new OnlineSpectatorClient(endpoints));
             dependencies.CacheAs(MultiplayerClient = new OnlineMultiplayerClient(endpoints));
@@ -642,7 +644,7 @@ namespace osu.Game
             }
         }
 
-        protected virtual IBeatmapUpdater CreateBeatmapUpdater() => new BeatmapUpdater(BeatmapManager, difficultyCache, API, Storage);
+        protected virtual IBeatmapUpdater CreateBeatmapUpdater() => new BeatmapUpdater(BeatmapManager, difficultyCache, API, localMetadataCache);
 
         protected override UserInputManager CreateUserInputManager() => new OsuUserInputManager();
 

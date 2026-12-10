@@ -74,7 +74,8 @@ namespace osu.Game.Database
         [Resolved]
         private OsuConfigManager config { get; set; } = null!;
 
-        private LocalCachedBeatmapMetadataSource localMetadataSource = null!;
+        [Resolved]
+        private LocalCachedBeatmapMetadataSource localMetadataSource { get; set; } = null!;
 
         protected virtual int TimeToSleepDuringGameplay => 30000;
 
@@ -86,8 +87,6 @@ namespace osu.Game.Database
 
             if (SkipProcessing)
                 return;
-
-            localMetadataSource = new LocalCachedBeatmapMetadataSource(storage);
 
             ProcessingTask = Task.Factory.StartNew(() =>
             {
