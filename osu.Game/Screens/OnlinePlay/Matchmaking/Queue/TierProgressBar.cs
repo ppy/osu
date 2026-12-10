@@ -126,12 +126,6 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
             background.Colour = colourProvider.Background5;
 
             createDivisionSegments();
-        }
-
-        protected override void LoadComplete()
-        {
-            base.LoadComplete();
-
             updateDivisionSegmentSizes();
         }
 
