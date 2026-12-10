@@ -15,6 +15,7 @@ using osu.Game.Graphics.UserInterface;
 using osu.Game.Online.Matchmaking;
 using osu.Game.Overlays;
 using osu.Game.Screens.OnlinePlay.Matchmaking.Queue;
+using osuTK;
 using osuTK.Graphics;
 using osuTK.Input;
 
@@ -26,32 +27,18 @@ namespace osu.Game.Tests.Visual.Matchmaking
 
         private readonly Bindable<bool> enabled = new Bindable<bool>(true);
 
+        private readonly Bindable<MatchmakingPool?> selectedPool = new Bindable<MatchmakingPool?>();
+
         [Cached]
         private readonly OverlayColourProvider colourProvider = new OverlayColourProvider(OverlayColourScheme.Aquamarine);
 
         [SetUpSteps]
         public void SetUpSteps()
         {
-            AddStep("add selector", () => Child = new Container
+            AddStep("add selector", () =>
             {
-                RelativeSizeAxes = Axes.X,
-                Height = 100,
-                Anchor = Anchor.Centre,
-                Origin = Anchor.Centre,
-                Children = new Drawable[]
-                {
-                    new Box
-                    {
-                        RelativeSizeAxes = Axes.Both,
-                        Colour = Color4.Black.Opacity(0.5f),
-                    },
-                    selector = new ScreenQueue.PoolSelector
-                    {
-                        Enabled = { BindTarget = enabled },
-                        AvailablePools = { Value = pools },
-                        SelectedPool = { Value = pools.First() },
-                    }
-                },
+                Child = createSelector();
+                selectedPool.Value = pools.First();
             });
         }
 
@@ -84,6 +71,20 @@ namespace osu.Game.Tests.Visual.Matchmaking
             );
         }
 
+        [Test]
+        public void TestSelectedIndicatorPositionRetainedAfterRecreate()
+        {
+            Vector2 position = Vector2.Zero;
+
+            attemptSelectPool(2);
+            AddWaitStep("wait for animations to complete", 3);
+            AddStep("save indicator position", () => position = selector.ChildrenOfType<Circle>().Single(d => d.Name == "Selected pool indicator").Position);
+
+            AddStep("recreate selector", () => Child = createSelector());
+            AddWaitStep("wait for animations to complete", 3);
+            AddAssert("indicator is in the same position", () => selector.ChildrenOfType<Circle>().Single(d => d.Name == "Selected pool indicator").Position.X, () => Is.EqualTo(position.X).Within(0.5));
+        }
+
         private void attemptSelectPool(int index) => AddStep(
             $"attempt change to pool at index {index}",
             () =>
@@ -91,6 +92,28 @@ namespace osu.Game.Tests.Visual.Matchmaking
                 InputManager.MoveMouseTo(selector.ChildrenOfType<OsuAnimatedButton>().ElementAt(index));
                 InputManager.Click(MouseButton.Left);
             });
+
+        private Container createSelector() => new Container
+        {
+            RelativeSizeAxes = Axes.X,
+            Height = 100,
+            Anchor = Anchor.Centre,
+            Origin = Anchor.Centre,
+            Children = new Drawable[]
+            {
+                new Box
+                {
+                    RelativeSizeAxes = Axes.Both,
+                    Colour = Color4.Black.Opacity(0.5f),
+                },
+                selector = new ScreenQueue.PoolSelector
+                {
+                    Enabled = { BindTarget = enabled },
+                    AvailablePools = { Value = pools },
+                    SelectedPool = { BindTarget = selectedPool },
+                }
+            },
+        };
 
         private static readonly MatchmakingPool[] pools =
         [

@@ -34,7 +34,6 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
 
             public readonly IBindable<bool> Enabled = new Bindable<bool>();
 
-            private readonly Container poolContainer;
             private readonly Circle strip;
             private readonly SimpleHorizontalFlowContainer<SelectorButton> poolFlow;
 
@@ -99,7 +98,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
                                     },
                                 },
                             },
-                            poolContainer = new Container
+                            new Container
                             {
                                 Anchor = Anchor.Centre,
                                 Origin = Anchor.Centre,
@@ -109,6 +108,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
                                 {
                                     strip = new Circle
                                     {
+                                        Name = "Selected pool indicator",
                                         Anchor = Anchor.TopLeft,
                                         Origin = Anchor.TopCentre,
                                         Height = 4,
@@ -159,9 +159,9 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
                 if (e.NewValue == null)
                     return;
 
-                foreach ((var p, int i) in e.NewValue.Select((p, i) => (p, i)))
+                foreach ((int i, var pool) in e.NewValue.Index())
                 {
-                    poolFlow.Add(new SelectorButton(p)
+                    poolFlow.Add(new SelectorButton(pool)
                     {
                         Enabled = { BindTarget = Enabled },
                         SelectedPool = { BindTarget = SelectedPool },
@@ -177,9 +177,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
 
             private void onSelectedPoolChanged()
             {
-                var selected = poolFlow.FirstOrDefault(b => b.IsSelected);
-
-                if (selected == null)
+                if (SelectedPool.Value == null || AvailablePools.Value == null)
                 {
                     strip.ResizeWidthTo(0, 400, Easing.OutQuint).FadeOut(100);
                     return;
@@ -187,7 +185,8 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
 
                 selectedPoolLabel.Text = SelectedPool.Value?.Name ?? string.Empty;
 
-                float dest = selected.ToSpaceOfOtherDrawable(SelectorButton.SIZE / 2, poolContainer).X;
+                int selectedIndex = AvailablePools.Value.Index().First(el => el.Item.Equals(SelectedPool.Value)).Index;
+                float dest = selectedIndex * (SelectorButton.SIZE.X + poolFlow.Spacing) + SelectorButton.SIZE.X / 2;
 
                 strip.MoveToX(dest, 400, Easing.OutElasticQuarter);
 
