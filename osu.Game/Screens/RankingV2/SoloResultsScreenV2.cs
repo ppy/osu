@@ -40,12 +40,12 @@ namespace osu.Game.Screens.RankingV2
         public bool IsLocalPlay { get; init; }
 
         [Cached(typeof(IBindable<IScoreInfo>))]
-        private Bindable<IScoreInfo> score = new Bindable<IScoreInfo>();
+        private readonly Bindable<IScoreInfo> score = new Bindable<IScoreInfo>();
 
-        private IBindable<ScoreBasedUserStatisticsUpdate?> latestStatisticsUpdate = new Bindable<ScoreBasedUserStatisticsUpdate?>();
+        private readonly IBindable<ScoreBasedUserStatisticsUpdate?> latestStatisticsUpdate = new Bindable<ScoreBasedUserStatisticsUpdate?>();
 
         [Cached(typeof(IBindable<ScoreBasedUserStatisticsUpdate?>))]
-        private Bindable<ScoreBasedUserStatisticsUpdate?> displayedStatisticsUpdate = new Bindable<ScoreBasedUserStatisticsUpdate?>();
+        private readonly Bindable<ScoreBasedUserStatisticsUpdate?> displayedStatisticsUpdate = new Bindable<ScoreBasedUserStatisticsUpdate?>();
 
         [Cached]
         private OverlayColourProvider colourProvider = new OverlayColourProvider(OverlayColourScheme.Blue);
