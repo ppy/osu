@@ -868,14 +868,5 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
             userModsSelectOverlayRegistration?.Dispose();
             room.PropertyChanged -= onRoomPropertyChanged;
         }
-
-        private partial class PlayerLoader : Play.PlayerLoader
-        {
-            public PlayerLoader(Func<Player> createPlayer)
-                : base(createPlayer)
-            {
-                FooterContent.Value = ScreenFooterContent.Argon();
-            }
-        }
     }
 }

@@ -96,6 +96,9 @@ namespace osu.Game.Screens.Footer
 
         private void footerContentChanged()
         {
+            // Reset whenever footer content changes else this could get stuck in a disabled state.
+            Footer.BackButton.Enabled.Value = true;
+
             switch (footerContent.Value.Mode)
             {
                 case ScreenFooterContent.FooterMode.None:
@@ -113,6 +116,7 @@ namespace osu.Game.Screens.Footer
                 case ScreenFooterContent.FooterMode.Argon:
                     BackButton.State.Value = Visibility.Hidden;
                     Footer.Show();
+                    Footer.BackButton.Enabled.Value = footerContent.Value.BackButton;
 
                     var osuScreen = screenTracker.LeadingScreen as OsuScreen;
                     Debug.Assert(osuScreen != null);
