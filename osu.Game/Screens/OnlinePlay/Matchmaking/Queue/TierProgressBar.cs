@@ -22,25 +22,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
 {
     public partial class TierProgressBar : Container
     {
-        private IReadOnlyList<APIRankedPlayDivision> divisions = null!;
-
-        public required IReadOnlyList<APIRankedPlayDivision> Divisions
-        {
-            private get => divisions;
-            set
-            {
-                if (Transforms.Any() || segmentFlow.Transforms.Any())
-                    throw new InvalidOperationException("Cannot set divisions while a transform is in progress.");
-
-                divisions = value;
-
-                if (!IsLoaded)
-                    return;
-
-                createDivisionSegments();
-                updateDivisionSegmentSizes();
-            }
-        }
+        public required IReadOnlyList<APIRankedPlayDivision> Divisions { get; init; }
 
         /// <summary>
         /// The initial state that should be displayed upon load.
@@ -146,6 +128,13 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
             createDivisionSegments();
         }
 
+        protected override void LoadComplete()
+        {
+            base.LoadComplete();
+
+            updateDivisionSegmentSizes();
+        }
+
         protected override void Update()
         {
             base.Update();
@@ -163,20 +152,12 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
             }
         }
 
-        protected override void LoadComplete()
-        {
-            base.LoadComplete();
-
-            updateDivisionSegmentSizes();
-        }
-
         private void createDivisionSegments()
         {
+            // Clamp displayed rating to division bounds so that the component
+            // doesn't display an invalid state if an initial state isn't provided.
             int ratingClamped = Math.Clamp(currentState.Value.Rating, lowerBound, upperBound);
 
-            // This is mostly a sanity check, even if we were to update divisions
-            // mid-session, it shouldn't be possible for someone's rating to end up
-            // outside the division bounds.
             currentState.Value = currentState.Value with { Rating = ratingClamped };
             currentRatingInstantaneous.Value = ratingClamped;
 
