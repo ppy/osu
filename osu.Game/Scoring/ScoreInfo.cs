@@ -219,6 +219,7 @@ namespace osu.Game.Scoring
         IReadOnlyDictionary<HitResult, int> IScoreInfo.MaximumStatistics => MaximumStatistics;
         IReadOnlyList<HitEvent> IScoreWithReplayData.HitEvents => HitEvents;
         IReadOnlyList<HealthValue> IScoreWithReplayData.HealthGraph => HealthGraph;
+        bool IScoreInfo.IsReplayAvailable => Files.Any() || HasOnlineReplay;
 
         #endregion
 

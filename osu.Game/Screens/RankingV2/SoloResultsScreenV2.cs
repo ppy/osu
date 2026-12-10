@@ -33,11 +33,17 @@ namespace osu.Game.Screens.RankingV2
 
         public override bool? AllowGlobalTrackControl => true;
 
-        public bool AllowRetry { get; init; }
+        public bool CanRetry { get; init; }
 
         public bool AllowWatchingReplay { get; init; } = true;
 
+        public IBindable<bool> CanWatchReplay => canWatchReplay;
+        private readonly Bindable<bool> canWatchReplay = new BindableBool();
+
         public bool IsLocalPlay { get; init; }
+
+        [Cached(typeof(OverlayColourProvider))]
+        private readonly OverlayColourProvider colourProvider = new OverlayColourProvider(OverlayColourScheme.Blue);
 
         [Cached(typeof(IBindable<IScoreInfo>))]
         private readonly Bindable<IScoreInfo> score = new Bindable<IScoreInfo>();
@@ -47,17 +53,11 @@ namespace osu.Game.Screens.RankingV2
         [Cached(typeof(IBindable<ScoreBasedUserStatisticsUpdate?>))]
         private readonly Bindable<ScoreBasedUserStatisticsUpdate?> displayedStatisticsUpdate = new Bindable<ScoreBasedUserStatisticsUpdate?>();
 
-        [Cached]
-        private OverlayColourProvider colourProvider = new OverlayColourProvider(OverlayColourScheme.Blue);
-
         [Resolved]
         private OsuColour colours { get; set; } = null!;
 
         [Resolved]
         private Player? player { get; set; }
-
-        [Resolved]
-        private OsuGame? game { get; set; }
 
         private readonly Bindable<ExtendedResultsView?> activeExtendedView = new Bindable<ExtendedResultsView?>();
         private readonly LayoutValue drawSizeLayout;
@@ -71,6 +71,8 @@ namespace osu.Game.Screens.RankingV2
         private Drawable ranking = null!;
         private Drawable moreStatistics = null!;
         private Drawable catalogue = null!;
+
+        private ResultsReplayHandler? replayHandler;
 
         private double? animationEndTime;
 
@@ -143,6 +145,15 @@ namespace osu.Game.Screens.RankingV2
 
             if (userStatisticsWatcher != null)
                 latestStatisticsUpdate.BindTo(userStatisticsWatcher.LatestUpdate);
+
+            if (AllowWatchingReplay)
+            {
+                AddInternal(replayHandler = new ResultsReplayHandler
+                {
+                    Score = { BindTarget = score },
+                    CanWatchReplay = { BindTarget = canWatchReplay },
+                });
+            }
         }
 
         public void StartAnimating()
@@ -270,10 +281,7 @@ namespace osu.Game.Screens.RankingV2
 
         public void WatchReplay()
         {
-            // TODO: This only works if the score is locally available.
-            // If it's not (e.g. viewed from global leaderboard), this is a no-op.
-            // Instead it should start downloading the replay, post a notification about it, and then present the score once done.
-            game?.PresentScore(score.Value, ScorePresentType.Gameplay);
+            replayHandler?.WatchReplay(automaticallyWatchAfterDownload: true);
         }
 
         #endregion
@@ -324,10 +332,11 @@ namespace osu.Game.Screens.RankingV2
                     Action = WatchReplay,
                     DarkerColour = colours.Lime3,
                     LighterColour = colours.Lime4,
+                    Enabled = { BindTarget = canWatchReplay },
                 };
             }
 
-            if (AllowRetry)
+            if (CanRetry)
             {
                 yield return new ShearedButtonWithIcon
                 {
