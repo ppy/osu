@@ -27,6 +27,7 @@ namespace osu.Game.Beatmaps
         private readonly Storage storage;
 
         private FileWebRequest? cacheDownloadRequest;
+        private Task? ongoingFetchTask;
 
         private const string cache_database_name = @"online.db";
 
@@ -175,10 +176,13 @@ namespace osu.Game.Beatmaps
             if (DebugUtils.IsNUnitRunning)
                 return Task.CompletedTask;
 
+            if (ongoingFetchTask != null && !ongoingFetchTask.IsCompleted)
+                return ongoingFetchTask;
+
             bool isRefetch = storage.Exists(cache_database_name);
 
             string cacheFilePath = storage.GetFullPath(cache_database_name);
-            string compressedCacheFilePath = $@"{cacheFilePath}.bz2";
+            string compressedCacheFilePath = Path.ChangeExtension(Path.GetRandomFileName(), @"bz2");
 
             cacheDownloadRequest = new FileWebRequest(compressedCacheFilePath, $@"https://assets.ppy.sh/client-resources/{cache_database_name}.bz2?{DateTimeOffset.UtcNow:yyyyMMdd}");
 
@@ -208,11 +212,8 @@ namespace osu.Game.Beatmaps
                     SqliteConnection.ClearAllPools();
 
                     using (var stream = File.OpenRead(cacheDownloadRequest.Filename))
-                    using (var outStream = File.OpenWrite(cacheFilePath))
+                    using (var outStream = storage.CreateFileSafely(cache_database_name))
                     {
-                        // ensure to clobber any and all existing data to avoid accidental corruption.
-                        outStream.SetLength(0);
-
                         using (var bz2 = BZip2Stream.Create(stream, CompressionMode.Decompress, false))
                             bz2.CopyTo(outStream);
                     }
@@ -233,7 +234,7 @@ namespace osu.Game.Beatmaps
                 }
             };
 
-            return Task.Run(async () =>
+            return ongoingFetchTask = Task.Run(async () =>
             {
                 try
                 {
