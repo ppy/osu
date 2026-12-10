@@ -22,7 +22,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
 {
     public partial class TierProgressBar : Container
     {
-        private IReadOnlyList<APIRankedPlayDivision> divisions;
+        private IReadOnlyList<APIRankedPlayDivision> divisions = null!;
 
         public required IReadOnlyList<APIRankedPlayDivision> Divisions
         {
