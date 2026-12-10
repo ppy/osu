@@ -22,15 +22,17 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
 {
     public partial class TierProgressBar : Container
     {
+        private IReadOnlyList<APIRankedPlayDivision> divisions;
+
         public required IReadOnlyList<APIRankedPlayDivision> Divisions
         {
-            private get;
+            private get => divisions;
             set
             {
                 if (Transforms.Any() || segmentFlow.Transforms.Any())
                     throw new InvalidOperationException("Cannot set divisions while a transform is in progress.");
 
-                field = value;
+                divisions = value;
 
                 if (!IsLoaded)
                     return;
