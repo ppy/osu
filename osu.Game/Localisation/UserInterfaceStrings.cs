@@ -210,9 +210,9 @@ namespace osu.Game.Localisation
         public static LocalisableString UseNewResultsScreen => new TranslatableString(getKey(@"use_new_results_screen"), @"Use new results screen");
 
         /// <summary>
-        /// "The new results screen is currently only usable in solo play and is not feature-complete yet. Feel free to submit feedback about it on the forums!"
+        /// "The new results screen is currently only usable in solo play and is not feature-complete yet. Feel free to submit feedback about it [on the forums]({0})!"
         /// </summary>
-        public static LocalisableString UseNewResultsScreenDisclaimer => new TranslatableString(getKey(@"use_new_results_screen_disclaimer"), @"The new results screen is currently only usable in solo play and is not feature-complete yet. Feel free to submit feedback about it on the forums!");
+        public static LocalisableString UseNewResultsScreenDisclaimer(string forumThreadUrl) => new TranslatableString(getKey(@"use_new_results_screen_disclaimer"), @"The new results screen is currently only usable in solo play and is not feature-complete yet. Feel free to submit feedback about it [on the forums]({0})!", forumThreadUrl);
 
         private static string getKey(string key) => $@"{prefix}:{key}";
     }
