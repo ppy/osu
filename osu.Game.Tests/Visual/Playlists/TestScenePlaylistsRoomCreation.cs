@@ -85,6 +85,28 @@ namespace osu.Game.Tests.Visual.Playlists
         }
 
         [Test]
+        public void TestLoadSimpleMatchViaKeyboard()
+        {
+            setupAndCreateRoom(room =>
+            {
+                room.Name = "my awesome room";
+                room.Host = API.LocalUser.Value;
+                room.RecentParticipants = [room.Host];
+                room.EndDate = DateTimeOffset.Now.AddMinutes(5);
+                room.Playlist =
+                [
+                    new PlaylistItem(importedBeatmap.Beatmaps.First())
+                    {
+                        RulesetID = new OsuRuleset().RulesetInfo.OnlineID
+                    }
+                ];
+            });
+
+            AddStep("press enter", () => InputManager.Key(Key.Enter));
+            AddUntilStep("player loader loaded", () => Stack.CurrentScreen is PlayerLoader);
+        }
+
+        [Test]
         public void TestAttemptLimitedMatch()
         {
             setupAndCreateRoom(room =>
