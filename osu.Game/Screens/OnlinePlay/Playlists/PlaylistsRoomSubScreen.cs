@@ -66,7 +66,7 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
         /// <summary>
         /// Padding between columns of the content.
         /// </summary>
-        private const float column_padding = 10;
+        private const float column_padding = 20;
 
         /// <summary>
         /// Padding between rows of the content.
@@ -131,7 +131,7 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
         private PlaylistsRoomUpdater roomUpdater = null!;
         private PlaylistsRoomSettingsOverlay settingsOverlay = null!;
 
-        private MatchLeaderboard leaderboard = null!;
+        private PlaylistsLeaderboard leaderboard = null!;
         private FillFlowContainer progressSection = null!;
         private DrawableRoomPlaylist drawablePlaylist = null!;
 
@@ -235,7 +235,8 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
                                                             new Dimension(),
                                                             new Dimension(GridSizeMode.Absolute, column_padding),
                                                             new Dimension(),
-                                                            new Dimension(GridSizeMode.Absolute, column_padding),
+                                                            // padding between second and third column is handled internally
+                                                            // (it's used to contain the scrollbar for the leaderboard)
                                                             new Dimension(),
                                                         },
                                                         Content = new[]
@@ -287,7 +288,6 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
                                                                     {
                                                                         new Dimension(GridSizeMode.AutoSize),
                                                                         new Dimension(GridSizeMode.AutoSize),
-                                                                        new Dimension(GridSizeMode.AutoSize),
                                                                     },
                                                                     Content = new[]
                                                                     {
@@ -298,6 +298,7 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
                                                                                 RelativeSizeAxes = Axes.X,
                                                                                 AutoSizeAxes = Axes.Y,
                                                                                 Margin = new MarginPadding { Bottom = row_padding },
+                                                                                Padding = new MarginPadding { Right = column_padding },
                                                                                 Alpha = 0,
                                                                                 Children = new Drawable[]
                                                                                 {
@@ -328,18 +329,13 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
                                                                         },
                                                                         new Drawable[]
                                                                         {
-                                                                            new SectionHeader(OnlinePlayStrings.PlaylistLeaderboard)
-                                                                        },
-                                                                        new Drawable[]
-                                                                        {
-                                                                            leaderboard = new MatchLeaderboard(room)
+                                                                            leaderboard = new PlaylistsLeaderboard(room)
                                                                             {
                                                                                 RelativeSizeAxes = Axes.Both
                                                                             },
                                                                         }
                                                                     }
                                                                 },
-                                                                null,
                                                                 new GridContainer
                                                                 {
                                                                     RelativeSizeAxes = Axes.Both,
@@ -871,15 +867,6 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
 
             userModsSelectOverlayRegistration?.Dispose();
             room.PropertyChanged -= onRoomPropertyChanged;
-        }
-
-        private partial class PlayerLoader : Play.PlayerLoader
-        {
-            public PlayerLoader(Func<Player> createPlayer)
-                : base(createPlayer)
-            {
-                FooterContent.Value = ScreenFooterContent.Argon();
-            }
         }
     }
 }
