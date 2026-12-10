@@ -185,13 +185,19 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
                     return;
                 }
 
-                selectedPoolLabel.Text = SelectedPool.Value?.Name ?? "";
+                selectedPoolLabel.Text = SelectedPool.Value?.Name ?? string.Empty;
 
                 Scheduler.AddDelayed(() =>
                 {
-                    strip.MoveToX(selected.ToSpaceOfOtherDrawable(SelectorButton.SIZE / 2, poolContainer).X, strip.IsPresent ? 800 : 0, Easing.OutElasticHalf)
-                         .FadeIn()
-                         .ResizeWidthTo(32, 400, strip_resize);
+                    if (!strip.IsPresent)
+                    {
+                        strip
+                            .Delay(50)
+                            .FadeIn(50)
+                            .ResizeWidthTo(32, 400, Easing.OutQuint);
+                    }
+
+                    strip.MoveToX(selected.ToSpaceOfOtherDrawable(SelectorButton.SIZE / 2, poolContainer).X, strip.IsPresent ? 400 : 0, Easing.OutElasticQuarter);
                 }, strip.IsPresent ? 0 : 100);
             }
 

@@ -47,8 +47,6 @@ namespace osu.Game.Tests.Visual.Matchmaking
                     },
                     selector = new ScreenQueue.PoolSelector
                     {
-                        Anchor = Anchor.Centre,
-                        Origin = Anchor.Centre,
                         Enabled = { BindTarget = enabled },
                         AvailablePools = { Value = pools },
                         SelectedPool = { Value = pools.First() },
