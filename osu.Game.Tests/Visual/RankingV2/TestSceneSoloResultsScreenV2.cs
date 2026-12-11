@@ -52,7 +52,34 @@ namespace osu.Game.Tests.Visual.RankingV2
         }
 
         [Test]
-        public void TestDisplay()
+        public void TestBasic()
+        {
+            AddStep("create screen", () =>
+            {
+                SoloResultsScreenV2 soloResults;
+                SkinEditorOverlay skinEditor;
+
+                skins.CurrentSkinInfo.SetDefault();
+
+                LoadScreen(soloResults = new SoloResultsScreenV2(createTestScore())
+                {
+                    CanRetry = true,
+                    AllowWatchingReplay = true,
+                    IsLocalPlay = true,
+                });
+                // dodgy as hell but it's annoying to set this up otherwise.
+                // TL;DR: the intention is to add the skin editor *outside* of the scaling container
+                // but tricks like `base.Content.Add()` don't work here because that is *inside* the scaling container already
+                // which makes the skin editor look broken
+                ((Container)ScalingContainer.Parent!).Add(skinEditor = new SkinEditorOverlay(ScalingContainer));
+                skinEditor.SetTarget(soloResults);
+
+                soloResults.StartAnimating();
+            });
+        }
+
+        [Test]
+        public void TestStates()
         {
             SoloResultsScreenV2 soloResults = null!;
             SkinEditorOverlay skinEditor = null!;

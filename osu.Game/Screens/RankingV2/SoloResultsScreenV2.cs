@@ -343,8 +343,18 @@ namespace osu.Game.Screens.RankingV2
             return base.OnBackButton();
         }
 
+        public override void OnEntering(ScreenTransitionEvent e)
+        {
+            this.FadeInFromZero(400, Easing.OutQuint);
+            this.ScaleTo(1.01f).ScaleTo(1, 1000, Easing.OutQuint);
+
+            base.OnEntering(e);
+        }
+
         public override bool OnExiting(ScreenExitEvent e)
         {
+            this.FadeOut(300, Easing.OutQuint);
+
             samplePlaybackDisabled.Value = true;
             return base.OnExiting(e);
         }
