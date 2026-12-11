@@ -64,7 +64,23 @@ namespace osu.Game.Screens.RankingV2
 
         private void updateCanWatchReplay()
         {
-            CanWatchReplay.Value = Score.Value?.IsReplayAvailable == true || downloadState.Value == DownloadState.LocallyAvailable;
+            switch (downloadState.Value)
+            {
+                case DownloadState.Unknown:
+                case DownloadState.NotDownloaded:
+                default:
+                    CanWatchReplay.Value = Score.Value?.IsReplayAvailable == true;
+                    break;
+
+                case DownloadState.Downloading:
+                case DownloadState.Importing:
+                    CanWatchReplay.Value = false;
+                    break;
+
+                case DownloadState.LocallyAvailable:
+                    CanWatchReplay.Value = true;
+                    break;
+            }
         }
 
         public void WatchReplay(bool automaticallyWatchAfterDownload)
