@@ -15,7 +15,9 @@ using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
 using osu.Framework.Layout;
 using osu.Framework.Logging;
+using osu.Framework.Screens;
 using osu.Framework.Threading;
+using osu.Game.Audio;
 using osu.Game.Beatmaps;
 using osu.Game.Extensions;
 using osu.Game.Graphics;
@@ -35,11 +37,14 @@ using osu.Game.Skinning;
 
 namespace osu.Game.Screens.RankingV2
 {
-    public partial class SoloResultsScreenV2 : ScreenWithBeatmapBackground, IResultsScreenV2
+    public partial class SoloResultsScreenV2 : ScreenWithBeatmapBackground, IResultsScreenV2, ISamplePlaybackDisabler
     {
         public override bool DisallowExternalBeatmapRulesetChanges => true;
 
         public override bool? AllowGlobalTrackControl => true;
+
+        public IBindable<bool> SamplePlaybackDisabled => samplePlaybackDisabled;
+        private readonly Bindable<bool> samplePlaybackDisabled = new BindableBool();
 
         public bool CanRetry { get; init; }
 
@@ -328,6 +333,12 @@ namespace osu.Game.Screens.RankingV2
             }
 
             return base.OnBackButton();
+        }
+
+        public override bool OnExiting(ScreenExitEvent e)
+        {
+            samplePlaybackDisabled.Value = true;
+            return base.OnExiting(e);
         }
 
         #region Operations
