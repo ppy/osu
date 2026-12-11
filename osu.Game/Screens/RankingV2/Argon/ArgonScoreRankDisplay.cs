@@ -182,8 +182,8 @@ namespace osu.Game.Screens.RankingV2.Argon
             };
 
             glowLayer.Colour = ColourInfo.GradientHorizontal(
-                OsuColour.ForRank(score.Value.Rank).Opacity(0.0f),
-                OsuColour.ForRank(score.Value.Rank).Opacity(0.3f)
+                OsuColour.ForRankClassic(score.Value.Rank).Opacity(0.0f),
+                OsuColour.ForRankClassic(score.Value.Rank).Opacity(0.4f)
             );
 
             rankSprite.Texture = rankSpriteAdditive.Texture = skinManager.DefaultClassicSkin.GetTexture(DrawableRank.GetLegacyRankTextureName(score.Value.Rank));
@@ -329,8 +329,8 @@ namespace osu.Game.Screens.RankingV2.Argon
                         glowLayer
                             .FadeIn()
                             .FlashColour(ColourInfo.GradientHorizontal(
-                                OsuColour.ForRank(score.Value.Rank).Opacity(0.0f),
-                                OsuColour.ForRank(score.Value.Rank).Opacity(0.7f)
+                                OsuColour.ForRankClassic(score.Value.Rank).Opacity(0.0f),
+                                OsuColour.ForRankClassic(score.Value.Rank)
                             ), 3000, Easing.OutSine);
 
                         rankSpriteAdditive
@@ -352,8 +352,8 @@ namespace osu.Game.Screens.RankingV2.Argon
                         glowLayer
                             .FadeIn()
                             .FlashColour(ColourInfo.GradientHorizontal(
-                                OsuColour.ForRank(score.Value.Rank).Opacity(0.0f),
-                                OsuColour.ForRank(score.Value.Rank).Opacity(0.7f)
+                                OsuColour.ForRankClassic(score.Value.Rank).Opacity(0.0f),
+                                OsuColour.ForRankClassic(score.Value.Rank).Opacity(0.7f)
                             ), 1000, Easing.OutSine);
 
                         rankSpriteAdditive
