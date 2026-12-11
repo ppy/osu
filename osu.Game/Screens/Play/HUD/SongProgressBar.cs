@@ -57,7 +57,7 @@ namespace osu.Game.Screens.Play.HUD
 
                 double progress = Math.Clamp(lastMouseX, 0, DrawWidth) / DrawWidth;
 
-                TimeSpan currentSpan = TimeSpan.FromMilliseconds(Math.Round((EndTime - StartTime) * progress));
+                TimeSpan currentSpan = TimeSpan.FromMilliseconds(Math.Round(length * progress));
 
                 int seconds = currentSpan.Duration().Seconds;
                 int minutes = (int)Math.Floor(currentSpan.Duration().TotalMinutes);
@@ -116,7 +116,7 @@ namespace osu.Game.Screens.Play.HUD
                 return;
 
             double relativeX = Math.Clamp(ToLocalSpace(e.ScreenSpaceMousePosition).X / DrawWidth, 0, 1);
-            onUserChange(StartTime + (EndTime - StartTime) * relativeX);
+            onUserChange(StartTime + length * relativeX);
         }
 
         private ScheduledDelegate? scheduledSeek;
