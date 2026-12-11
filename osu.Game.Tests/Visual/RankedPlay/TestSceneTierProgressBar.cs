@@ -4,6 +4,7 @@
 using System.Linq;
 using NUnit.Framework;
 using osu.Framework.Allocation;
+using osu.Framework.Bindables;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Testing;
@@ -28,6 +29,7 @@ namespace osu.Game.Tests.Visual.RankedPlay
 
         private int customRating;
         private float width = 1.0f;
+        private readonly BindableBool soundEnabled = new BindableBool(true);
 
         public TestSceneTierProgressBar()
         {
@@ -44,12 +46,18 @@ namespace osu.Game.Tests.Visual.RankedPlay
                 if (progressBar.IsLoaded)
                     progressBar.Width = value;
             });
+            AddToggleStep("toggle sound", action => soundEnabled.Value = !action);
         }
 
         [SetUpSteps]
         public void SetUpSteps()
         {
-            AddStep("create", () => Child = createProgressBar());
+            AddStep("create", () =>
+            {
+                var bar = createProgressBar();
+                bar.SoundEnabled.BindTarget = soundEnabled;
+                Child = bar;
+            });
         }
 
         [Test]
