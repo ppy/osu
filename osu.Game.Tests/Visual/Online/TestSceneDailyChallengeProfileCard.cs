@@ -38,8 +38,6 @@ namespace osu.Game.Tests.Visual.Online
                 Origin = Anchor.Centre,
                 Child = display = new DailyChallengeProfileCard { User = { BindTarget = userProfileData } },
             });
-
-            AddStep("set local user", () => update(s => s.UserID = API.LocalUser.Value.Id));
         }
 
         protected override void LoadComplete()
@@ -58,6 +56,7 @@ namespace osu.Game.Tests.Visual.Online
         [Test]
         public void TestStates()
         {
+            AddStep("set local user", () => update(s => s.UserID = API.LocalUser.Value.Id));
             AddStep("played today", () => update(s => s.LastUpdate = DateTimeOffset.UtcNow.Date));
             AddStep("played yesterday", () => update(s => s.LastUpdate = DateTimeOffset.UtcNow.Date.AddDays(-1)));
             AddStep("change to non-local user", () => update(s => s.UserID = API.LocalUser.Value.Id + 1000));
@@ -65,10 +64,11 @@ namespace osu.Game.Tests.Visual.Online
             AddStep("hover", () => InputManager.MoveMouseTo(display));
         }
 
-        private void update(Action<APIUserDailyChallengeStatistics> change)
+        [Test]
+        public void TestNoDailyChallengeUsage()
         {
-            change.Invoke(userProfileData.Value!.User.DailyChallengeStatistics);
-            userProfileData.Value = new UserProfileData(userProfileData.Value.User, userProfileData.Value.Ruleset);
+            AddStep("set no playcount", () => update(s => s.PlayCount = 0));
+            AddStep("set playcount", () => update(s => s.PlayCount = 1));
         }
 
         [Test]
@@ -76,6 +76,12 @@ namespace osu.Game.Tests.Visual.Online
         {
             AddAssert("1 before silver", () => DailyChallengeStatsTooltip.TierForPlayCount(29) == RankingTier.Bronze);
             AddAssert("first silver", () => DailyChallengeStatsTooltip.TierForPlayCount(30) == RankingTier.Silver);
+        }
+
+        private void update(Action<APIUserDailyChallengeStatistics> change)
+        {
+            change.Invoke(userProfileData.Value!.User.DailyChallengeStatistics);
+            userProfileData.Value = new UserProfileData(userProfileData.Value.User, userProfileData.Value.Ruleset);
         }
     }
 }
