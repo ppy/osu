@@ -92,7 +92,7 @@ namespace osu.Game.Screens.RankingV2.Argon
                     Shear = OsuGame.SHEAR,
                     CornerRadius = ShearedButton.CORNER_RADIUS * 4,
                     Masking = true,
-                    Width = 2,
+                    Width = 1.2f,
                     EdgeEffect = new EdgeEffectParameters
                     {
                         Type = EdgeEffectType.Shadow,
@@ -112,7 +112,6 @@ namespace osu.Game.Screens.RankingV2.Argon
                             Anchor = Anchor.CentreRight,
                             Origin = Anchor.CentreRight,
                             RelativeSizeAxes = Axes.Both,
-                            Shear = OsuGame.SHEAR,
                             Blending = BlendingParameters.Additive,
                         },
                     },
@@ -318,7 +317,30 @@ namespace osu.Game.Screens.RankingV2.Argon
 
             using (BeginAbsoluteSequence(startTime + ArgonTotalScorePanel.TotalScoreCounter.ROLLING_DURATION - 500))
             {
-                if (score.Value.Rank > ScoreRank.C)
+                if (score.Value.Rank >= ScoreRank.S)
+                {
+                    rankSprite
+                        .ScaleTo(0.9f)
+                        .ScaleTo(1.1f, 1400, Easing.OutElasticHalf)
+                        .FadeIn(200);
+
+                    using (BeginDelayedSequence(50))
+                    {
+                        glowLayer
+                            .FadeIn()
+                            .FlashColour(ColourInfo.GradientHorizontal(
+                                OsuColour.ForRank(score.Value.Rank).Opacity(0.0f),
+                                OsuColour.ForRank(score.Value.Rank).Opacity(0.7f)
+                            ), 3000, Easing.OutSine);
+
+                        rankSpriteAdditive
+                            .FadeOutFromOne(2500, Easing.OutPow10)
+                            .ScaleTo(new Vector2(1.8f), 2500, Easing.OutQuint);
+
+                        playAccuracyAdjustAnimation();
+                    }
+                }
+                else if (score.Value.Rank > ScoreRank.C)
                 {
                     rankSprite
                         .ScaleTo(0.9f)
@@ -344,7 +366,7 @@ namespace osu.Game.Screens.RankingV2.Argon
                 else
                 {
                     rankSprite.FadeIn(300, Easing.OutQuint);
-                    glowLayer.FadeIn(300, Easing.OutQuint);
+                    glowLayer.FadeIn(500, Easing.OutQuint);
 
                     playAccuracyAdjustAnimation();
                 }
