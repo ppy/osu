@@ -164,6 +164,8 @@ namespace osu.Game.Screens.Select
 
         private InputManager inputManager = null!;
 
+        private readonly Bindable<IReadOnlyList<Mod>> mods = new Bindable<IReadOnlyList<Mod>>();
+
         private readonly RealmPopulatingOnlineLookupSource onlineLookupSource = new RealmPopulatingOnlineLookupSource();
 
         private Bindable<bool> configBackgroundBlur = null!;
@@ -363,7 +365,7 @@ namespace osu.Game.Screens.Select
             new FooterButtonMods(modSelectOverlay)
             {
                 Hotkey = GlobalAction.ToggleModSelection,
-                Mods = Mods,
+                Mods = mods,
                 Ruleset = Ruleset,
                 RequestDeselectAllMods = () =>
                 {
@@ -678,6 +680,8 @@ namespace osu.Game.Screens.Select
 
         public override void OnEntering(ScreenTransitionEvent e)
         {
+            mods.BindTo(Mods);
+
             base.OnEntering(e);
 
             this.FadeIn();
@@ -686,6 +690,8 @@ namespace osu.Game.Screens.Select
 
         public override void OnResuming(ScreenTransitionEvent e)
         {
+            mods.BindTo(Mods);
+
             base.OnResuming(e);
 
             this.FadeIn(fade_duration, Easing.OutQuint);
@@ -706,6 +712,8 @@ namespace osu.Game.Screens.Select
 
         public override void OnSuspending(ScreenTransitionEvent e)
         {
+            mods.UnbindBindings();
+
             carousel.VisuallyFocusSelected = true;
 
             this.FadeOut(fade_duration, Easing.OutQuint);
@@ -1175,6 +1183,9 @@ namespace osu.Game.Screens.Select
 
         void ISongSelect.PresentScore(ScoreInfo score, ScorePresentType presentType)
         {
+            // Unbind earlier than `OnSuspending` to avoid footer button state updating on showing a replay.
+            mods.UnbindBindings();
+
             switch (presentType)
             {
                 case ScorePresentType.Results:
