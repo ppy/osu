@@ -4,13 +4,15 @@
 using System;
 using osu.Framework.Allocation;
 using osu.Framework.Graphics.Containers;
+using osu.Framework.Graphics.Cursor;
 using osu.Framework.Input.Events;
+using osu.Framework.Localisation;
 using osu.Framework.Threading;
 using osuTK;
 
 namespace osu.Game.Screens.Play.HUD
 {
-    public abstract partial class SongProgressBar : CompositeDrawable
+    public abstract partial class SongProgressBar : CompositeDrawable, IHasTooltip
     {
         /// <summary>
         /// The current seek position of the audio, on a (0..1) range.
@@ -44,10 +46,40 @@ namespace osu.Game.Screens.Play.HUD
 
         private bool handleClick;
 
+        private float lastMouseX;
+
+        public LocalisableString TooltipText
+        {
+            get
+            {
+                if (!Interactive)
+                    return default;
+
+                double progress = Math.Clamp(lastMouseX, 0, DrawWidth) / DrawWidth;
+
+                TimeSpan currentSpan = TimeSpan.FromMilliseconds(Math.Round(length * progress));
+
+                int seconds = currentSpan.Duration().Seconds;
+                int minutes = (int)Math.Floor(currentSpan.Duration().TotalMinutes);
+
+                return $"{minutes}:{seconds:D2} ({progress:P0})";
+            }
+        }
+
         protected override bool OnMouseDown(MouseDownEvent e)
         {
             handleClick = true;
             return base.OnMouseDown(e);
+        }
+
+        protected override bool OnMouseMove(MouseMoveEvent e)
+        {
+            base.OnMouseMove(e);
+
+            if (!IsDragged)
+                lastMouseX = e.MousePosition.X;
+
+            return false;
         }
 
         protected override bool OnClick(ClickEvent e)
@@ -61,6 +93,7 @@ namespace osu.Game.Screens.Play.HUD
         protected override void OnDrag(DragEvent e)
         {
             handleMouseInput(e);
+            lastMouseX = e.MousePosition.X;
         }
 
         protected override bool OnDragStart(DragStartEvent e)
@@ -83,7 +116,7 @@ namespace osu.Game.Screens.Play.HUD
                 return;
 
             double relativeX = Math.Clamp(ToLocalSpace(e.ScreenSpaceMousePosition).X / DrawWidth, 0, 1);
-            onUserChange(StartTime + (EndTime - StartTime) * relativeX);
+            onUserChange(StartTime + length * relativeX);
         }
 
         private ScheduledDelegate? scheduledSeek;
