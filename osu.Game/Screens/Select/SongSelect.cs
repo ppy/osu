@@ -693,7 +693,8 @@ namespace osu.Game.Screens.Select
 
             ensureGlobalBeatmapValid();
 
-            detailsArea.Refresh();
+            if (e.Last is SubmittingPlayer)
+                detailsArea.Refresh();
 
             if (ControlGlobalMusic)
             {
