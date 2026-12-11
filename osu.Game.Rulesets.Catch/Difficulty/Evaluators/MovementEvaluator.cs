@@ -159,7 +159,7 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
                 linearSpacingCount++;
             }
 
-            return DiffUtils.Pow(0.7, linearSpacingCount);
+            return DiffUtils.Pow(0.5, linearSpacingCount);
         }
     }
 }
