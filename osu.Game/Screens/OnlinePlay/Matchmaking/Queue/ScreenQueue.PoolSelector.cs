@@ -1,7 +1,7 @@
 // Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
-using System.Collections.Generic;
+using System;
 using System.Linq;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
@@ -27,7 +27,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
     {
         public partial class PoolSelector : CompositeDrawable
         {
-            public readonly Bindable<IReadOnlyList<MatchmakingPool>?> AvailablePools = new Bindable<IReadOnlyList<MatchmakingPool>?>([]);
+            public readonly Bindable<MatchmakingPool[]?> AvailablePools = new Bindable<MatchmakingPool[]?>([]);
             public readonly Bindable<MatchmakingPool?> SelectedPool = new Bindable<MatchmakingPool?>();
 
             public readonly IBindable<bool> Enabled = new Bindable<bool>();
@@ -150,14 +150,16 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
                 Enabled.BindValueChanged(_ => strip.FadeColour(Enabled.Value ? Color4.White : colours.Gray9, 200, Easing.OutQuint), true);
             }
 
-            private void onPoolsChanged(ValueChangedEvent<IReadOnlyList<MatchmakingPool>?> e)
+            private void onPoolsChanged(ValueChangedEvent<MatchmakingPool[]?> pools)
             {
                 poolFlow.Clear();
 
-                if (e.NewValue == null)
+                if (pools.NewValue == null)
                     return;
 
-                foreach ((int i, var pool) in e.NewValue.Index())
+                int delay = 0;
+
+                foreach (var pool in pools.NewValue)
                 {
                     poolFlow.Add(new SelectorButton(pool)
                     {
@@ -167,7 +169,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
                         Origin = Anchor.CentreLeft,
                         Alpha = 0,
                         AlwaysPresent = true,
-                    }.With(b => b.OnLoadComplete += _ => b.Appear(i * 40)));
+                    }.With(b => b.OnLoadComplete += _ => b.Appear(delay += 40)));
                 }
 
                 onSelectedPoolChanged();
@@ -183,17 +185,20 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
 
                 selectedPoolLabel.Text = SelectedPool.Value?.Name ?? string.Empty;
 
-                int selectedIndex = AvailablePools.Value.Index().First(el => el.Item.Equals(SelectedPool.Value)).Index;
-                float dest = selectedIndex * (SelectorButton.SIZE.X + poolFlow.Spacing) + SelectorButton.SIZE.X / 2;
+                int selectedIndex = AvailablePools.Value!.IndexOf(SelectedPool.Value!);
 
-                strip.MoveToX(dest, 400, Easing.OutElasticQuarter);
+                float dest = selectedIndex * (SelectorButton.SIZE.X + poolFlow.Spacing) + SelectorButton.SIZE.X / 2;
 
                 if (!strip.IsPresent)
                 {
                     strip.MoveToX(dest)
-                         .Delay(150)
+                         .Delay(220)
                          .FadeIn(50)
                          .ResizeWidthTo(32, 400, Easing.OutQuint);
+                }
+                else
+                {
+                    strip.MoveToX(dest, 400, Easing.OutElasticQuarter);
                 }
             }
 
