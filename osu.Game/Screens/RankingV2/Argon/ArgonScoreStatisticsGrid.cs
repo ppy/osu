@@ -36,8 +36,8 @@ namespace osu.Game.Screens.RankingV2.Argon
 {
     public partial class ArgonScoreStatisticsGrid : CompositeDrawable, ISerialisableDrawable, IAnimatableSkinnable
     {
-        private const double cell_fade_in_time = 300;
-        private const double cell_fade_in_overlap = 160;
+        private const double cell_fade_in_time = 600;
+        private const double cell_fade_in_overlap = cell_fade_in_time - 80;
 
         private StatisticsCell accuracyCell = null!;
         private StatisticsCell comboCell = null!;
@@ -252,7 +252,7 @@ namespace osu.Game.Screens.RankingV2.Argon
         {
             FinishAnimating();
 
-            double lastTransformStartTime = startTime - ArgonScoreRankDisplay.TRANSITION_OVERLAP + cell_fade_in_overlap;
+            double lastTransformStartTime = startTime - ArgonScoreRankDisplay.TRANSITION_OVERLAP + 400;
 
             foreach (var cell in this.ChildrenOfType<StatisticsCell>())
                 lastTransformStartTime = cell.StartAnimating(lastTransformStartTime) - cell_fade_in_overlap;
@@ -273,7 +273,7 @@ namespace osu.Game.Screens.RankingV2.Argon
 
         #endregion
 
-        public partial class StatisticsCell : CompositeDrawable, IHasTooltip
+        public partial class StatisticsCell : AnimatedCell, IHasTooltip
         {
             public required LocalisableString Caption { get; init; }
 
@@ -321,7 +321,6 @@ namespace osu.Game.Screens.RankingV2.Argon
                 }
             }
 
-            private Container contentContainer = null!;
             private Box backgroundBox = null!;
             private OsuSpriteText captionText = null!;
             private OsuSpriteText valueText = null!;
@@ -343,7 +342,7 @@ namespace osu.Game.Screens.RankingV2.Argon
                 Padding = new MarginPadding { Right = padding, };
                 Margin = new MarginPadding { Bottom = padding, };
 
-                InternalChild = contentContainer = new Container
+                InternalChild = ContentContainer = new Container
                 {
                     RelativeSizeAxes = Axes.Both,
                     Shear = OsuGame.SHEAR,
@@ -418,46 +417,25 @@ namespace osu.Game.Screens.RankingV2.Argon
                 if (AccentColour != null)
                 {
                     backgroundBox.Colour = Interpolation.ValueAt(0.05, (ColourInfo)colourProvider.Background5, AccentColour.Value, 0, 1);
-                    contentContainer.BorderThickness = 2;
-                    contentContainer.BorderColour = AccentColour.Value;
+                    ContentContainer.BorderThickness = 2;
+                    ContentContainer.BorderColour = AccentColour.Value;
                     captionText.Colour = valueText.Colour = maxValueText.Colour = ColourInfo.GradientVertical(AccentColour.Value.TopLeft, AccentColour.Value.BottomRight);
                 }
                 else
                 {
                     backgroundBox.Colour = colourProvider.Background5;
-                    contentContainer.BorderThickness = 0;
+                    ContentContainer.BorderThickness = 0;
                     captionText.Colour = colourProvider.Content1;
                     valueText.Colour = maxValueText.Colour = ArgonTotalScorePanel.TEXT_GRADIENT;
                 }
             }
 
-            public double StartAnimating(double startTime)
-            {
-                contentContainer.FadeOut()
-                                .MoveToOffset(new Vector2(-30, 0));
-
-                using (BeginAbsoluteSequence(startTime))
-                {
-                    contentContainer.FadeIn(cell_fade_in_time, Easing.OutQuint)
-                                    .MoveToOffset(new Vector2(30, 0), cell_fade_in_time, Easing.OutQuint);
-
-                    return contentContainer.LatestTransformEndTime;
-                }
-            }
-
-            public void FinishAnimating()
-            {
-                contentContainer.FinishTransforms();
-            }
-
             public LocalisableString TooltipText { get; set; }
         }
 
-        public partial class ModCell : CompositeDrawable
+        public partial class ModCell : AnimatedCell
         {
             public ModDisplay ModDisplay { get; private set; } = null!;
-
-            private Container contentContainer = null!;
 
             [BackgroundDependencyLoader]
             private void load(OverlayColourProvider colourProvider)
@@ -468,7 +446,7 @@ namespace osu.Game.Screens.RankingV2.Argon
                 Shear = -OsuGame.SHEAR;
                 Padding = new MarginPadding { Right = 5, };
 
-                InternalChild = contentContainer = new Container
+                InternalChild = ContentContainer = new Container
                 {
                     AutoSizeAxes = Axes.Both,
                     Shear = OsuGame.SHEAR,
@@ -510,24 +488,31 @@ namespace osu.Game.Screens.RankingV2.Argon
                     ]
                 };
             }
+        }
+
+        public abstract partial class AnimatedCell : CompositeComponent
+        {
+            protected Container ContentContainer = null!;
 
             public double StartAnimating(double startTime)
             {
-                contentContainer.FadeOut()
-                                .MoveToOffset(new Vector2(-30, 0));
+                const float offset = 20;
+
+                ContentContainer.FadeOut()
+                                .MoveToOffset(new Vector2(-offset, 0));
 
                 using (BeginAbsoluteSequence(startTime))
                 {
-                    contentContainer.FadeIn(cell_fade_in_time, Easing.OutQuint)
-                                    .MoveToOffset(new Vector2(30, 0), cell_fade_in_time, Easing.OutQuint);
+                    ContentContainer.FadeIn(cell_fade_in_time, Easing.OutQuint)
+                                    .MoveToOffset(new Vector2(offset, 0), cell_fade_in_time, Easing.OutElasticQuarter);
 
-                    return contentContainer.LatestTransformEndTime;
+                    return ContentContainer.LatestTransformEndTime;
                 }
             }
 
             public void FinishAnimating()
             {
-                contentContainer.FinishTransforms();
+                ContentContainer.FinishTransforms();
             }
         }
     }
