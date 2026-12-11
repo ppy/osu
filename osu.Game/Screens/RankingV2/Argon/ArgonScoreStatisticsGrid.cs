@@ -283,7 +283,7 @@ namespace osu.Game.Screens.RankingV2.Argon
 
         #endregion
 
-        public partial class StatisticsCell : AnimatedCell, IHasTooltip
+        public partial class StatisticsCell : CompositeDrawable, IHasTooltip
         {
             public required LocalisableString Caption { get; init; }
 
@@ -335,6 +335,9 @@ namespace osu.Game.Screens.RankingV2.Argon
             private OsuSpriteText captionText = null!;
             private OsuSpriteText valueText = null!;
             private OsuSpriteText maxValueText = null!;
+            private Container content = null!;
+            private HoverLayer hoverLayer = null!;
+            private Container border = null!;
 
             private const float padding = 5;
 
@@ -352,7 +355,7 @@ namespace osu.Game.Screens.RankingV2.Argon
                 Padding = new MarginPadding { Right = padding, };
                 Margin = new MarginPadding { Bottom = padding, };
 
-                InternalChild = ContentContainer = new Container
+                InternalChild = content = new Container
                 {
                     RelativeSizeAxes = Axes.Both,
                     Shear = OsuGame.SHEAR,
@@ -361,9 +364,19 @@ namespace osu.Game.Screens.RankingV2.Argon
                     CornerRadius = ShearedButton.CORNER_RADIUS,
                     Children =
                     [
-                        backgroundBox = new Box
+                        // required to workaround border + additive hover layer blend issues.
+                        border = new Container
                         {
                             RelativeSizeAxes = Axes.Both,
+                            CornerRadius = ShearedButton.CORNER_RADIUS,
+                            Masking = true,
+                            Children = new Drawable[]
+                            {
+                                backgroundBox = new Box
+                                {
+                                    RelativeSizeAxes = Axes.Both,
+                                },
+                            }
                         },
                         new FillFlowContainer
                         {
@@ -407,7 +420,8 @@ namespace osu.Game.Screens.RankingV2.Argon
                                     ],
                                 },
                             ],
-                        }
+                        },
+                        hoverLayer = new HoverLayer(),
                     ]
                 };
             }
@@ -426,26 +440,52 @@ namespace osu.Game.Screens.RankingV2.Argon
 
                 if (AccentColour != null)
                 {
+                    hoverLayer.Colour = AccentColour.Value.MultiplyAlpha(0.2f);
+
                     backgroundBox.Colour = Interpolation.ValueAt(0.05, (ColourInfo)colourProvider.Background5, AccentColour.Value, 0, 1);
-                    ContentContainer.BorderThickness = 2;
-                    ContentContainer.BorderColour = AccentColour.Value;
+                    border.BorderThickness = 2;
+                    border.BorderColour = AccentColour.Value;
                     captionText.Colour = valueText.Colour = maxValueText.Colour = ColourInfo.GradientVertical(AccentColour.Value.TopLeft, AccentColour.Value.BottomRight);
                 }
                 else
                 {
+                    hoverLayer.Colour = new Color4(255, 255, 255, 40);
                     backgroundBox.Colour = colourProvider.Background5;
-                    ContentContainer.BorderThickness = 0;
+                    border.BorderThickness = 0;
                     captionText.Colour = colourProvider.Content1;
                     valueText.Colour = maxValueText.Colour = ArgonTotalScorePanel.TEXT_GRADIENT;
                 }
             }
 
             public LocalisableString TooltipText { get; set; }
+
+            public double StartAnimating(double startTime)
+            {
+                const float offset = 20;
+
+                content.FadeOut()
+                       .MoveToOffset(new Vector2(-offset, 0));
+
+                using (BeginAbsoluteSequence(startTime))
+                {
+                    content.FadeIn(cell_fade_in_time, Easing.OutQuint)
+                           .MoveToOffset(new Vector2(offset, 0), cell_fade_in_time, Easing.OutElasticQuarter);
+
+                    return content.LatestTransformEndTime;
+                }
+            }
+
+            public void FinishAnimating()
+            {
+                content.FinishTransforms();
+            }
         }
 
-        public partial class ModCell : AnimatedCell
+        public partial class ModCell : CompositeDrawable
         {
             public ModDisplay ModDisplay { get; private set; } = null!;
+
+            private Container content = null!;
 
             [BackgroundDependencyLoader]
             private void load(OverlayColourProvider colourProvider)
@@ -455,8 +495,9 @@ namespace osu.Game.Screens.RankingV2.Argon
                 Height = 70;
                 Shear = -OsuGame.SHEAR;
                 Padding = new MarginPadding { Right = 5, };
+                AutoSizeAxes = Axes.X;
 
-                InternalChild = ContentContainer = new Container
+                InternalChild = content = new Container
                 {
                     AutoSizeAxes = Axes.Both,
                     Shear = OsuGame.SHEAR,
@@ -494,44 +535,58 @@ namespace osu.Game.Screens.RankingV2.Argon
                                     ExpansionMode = ExpansionMode.AlwaysExpanded
                                 }
                             ],
-                        }
+                        },
+                        new HoverLayer(),
                     ]
                 };
             }
+
+            public double StartAnimating(double startTime)
+            {
+                const float offset = 20;
+
+                content.FadeOut()
+                       .MoveToOffset(new Vector2(-offset, 0));
+
+                using (BeginAbsoluteSequence(startTime))
+                {
+                    content.FadeIn(cell_fade_in_time, Easing.OutQuint)
+                           .MoveToOffset(new Vector2(offset, 0), cell_fade_in_time, Easing.OutElasticQuarter);
+
+                    return content.LatestTransformEndTime;
+                }
+            }
+
+            public void FinishAnimating()
+            {
+                content.FinishTransforms();
+            }
         }
 
-        public abstract partial class AnimatedCell : CompositeComponent
+        private partial class HoverLayer : CompositeDrawable
         {
-            protected Container ContentContainer = null!;
-
             private Drawable hoverLayer = null!;
+
+            public HoverLayer()
+            {
+                Colour = new Color4(255, 255, 255, 40);
+                RelativeSizeAxes = Axes.Both;
+            }
 
             protected override void LoadComplete()
             {
                 base.LoadComplete();
 
-                AddInternal(hoverLayer = new Container
+                AddInternal(hoverLayer = new Box
                 {
-                    Colour = new Color4(255, 255, 255, 40),
                     Alpha = 0,
-                    Shear = OsuGame.SHEAR,
-                    Masking = true,
-                    EdgeEffect = ArgonBeatmapInfoPanel.CreateShadowEdgeEffect(),
-                    CornerRadius = ShearedButton.CORNER_RADIUS,
                     RelativeSizeAxes = Axes.Both,
-                    Child = new Box
-                    {
-                        RelativeSizeAxes = Axes.Both,
-                        Blending = BlendingParameters.Additive,
-                    }
+                    Blending = BlendingParameters.Additive,
                 });
             }
 
             protected override bool OnHover(HoverEvent e)
             {
-                if (ContentContainer.BorderThickness > 0)
-                    hoverLayer.Colour = ContentContainer.BorderColour.MultiplyAlpha(0.2f);
-
                 hoverLayer.FadeIn(300, Easing.OutQuint).Then().FadeTo(0.8f, 2000, Easing.In);
                 return base.OnHover(e);
             }
@@ -540,27 +595,6 @@ namespace osu.Game.Screens.RankingV2.Argon
             {
                 hoverLayer.FadeTo(0, 300, Easing.Out);
                 base.OnHoverLost(e);
-            }
-
-            public double StartAnimating(double startTime)
-            {
-                const float offset = 20;
-
-                ContentContainer.FadeOut()
-                                .MoveToOffset(new Vector2(-offset, 0));
-
-                using (BeginAbsoluteSequence(startTime))
-                {
-                    ContentContainer.FadeIn(cell_fade_in_time, Easing.OutQuint)
-                                    .MoveToOffset(new Vector2(offset, 0), cell_fade_in_time, Easing.OutElasticQuarter);
-
-                    return ContentContainer.LatestTransformEndTime;
-                }
-            }
-
-            public void FinishAnimating()
-            {
-                ContentContainer.FinishTransforms();
             }
         }
     }
