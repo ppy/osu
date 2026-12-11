@@ -19,9 +19,11 @@ using osu.Game.Online;
 using osu.Game.Overlays;
 using osu.Game.Rulesets;
 using osu.Game.Rulesets.Catch;
+using osu.Game.Rulesets.Difficulty;
 using osu.Game.Rulesets.Mania;
 using osu.Game.Rulesets.Mods;
 using osu.Game.Rulesets.Osu;
+using osu.Game.Rulesets.Osu.Difficulty;
 using osu.Game.Rulesets.Osu.Mods;
 using osu.Game.Rulesets.Scoring;
 using osu.Game.Rulesets.Taiko;
@@ -45,7 +47,10 @@ namespace osu.Game.Tests.Visual.RankingV2
         private readonly Bindable<IScoreInfo> score = new Bindable<IScoreInfo>();
 
         [Cached(typeof(IBindable<ScoreBasedUserStatisticsUpdate>))]
-        private Bindable<ScoreBasedUserStatisticsUpdate?> statisticsUpdate = new Bindable<ScoreBasedUserStatisticsUpdate?>();
+        private readonly Bindable<ScoreBasedUserStatisticsUpdate?> statisticsUpdate = new Bindable<ScoreBasedUserStatisticsUpdate?>();
+
+        [Cached(typeof(IBindable<PerformanceBreakdown?>))]
+        private readonly Bindable<PerformanceBreakdown?> breakdown = new Bindable<PerformanceBreakdown?>();
 
         [Cached]
         private readonly OverlayColourProvider colourProvider = new OverlayColourProvider(OverlayColourScheme.Blue);
@@ -253,6 +258,26 @@ namespace osu.Game.Tests.Visual.RankingV2
                     TotalScore = 132218497,
                     MaxCombo = 1233,
                 });
+
+            var performance = new OsuPerformanceAttributes
+            {
+                Aim = 1,
+                Speed = 2,
+                Accuracy = 3,
+                Flashlight = 4,
+                Reading = 5,
+                Total = 3.3,
+            };
+            var perfectPerformance = new OsuPerformanceAttributes
+            {
+                Aim = 5,
+                Speed = 5,
+                Accuracy = 5,
+                Flashlight = 5,
+                Reading = 5,
+                Total = 5,
+            };
+            breakdown.Value = new PerformanceBreakdown(performance, perfectPerformance);
         }
     }
 }

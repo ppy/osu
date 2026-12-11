@@ -4,14 +4,19 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
+using osu.Framework.Extensions;
 using osu.Framework.Extensions.ObjectExtensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
 using osu.Framework.Layout;
+using osu.Framework.Logging;
 using osu.Framework.Threading;
+using osu.Game.Beatmaps;
 using osu.Game.Extensions;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Containers;
@@ -19,6 +24,9 @@ using osu.Game.Graphics.UserInterface;
 using osu.Game.Localisation;
 using osu.Game.Online;
 using osu.Game.Overlays;
+using osu.Game.Rulesets;
+using osu.Game.Rulesets.Difficulty;
+using osu.Game.Rulesets.Mods;
 using osu.Game.Scoring;
 using osu.Game.Screens.Footer;
 using osu.Game.Screens.Play;
@@ -53,8 +61,17 @@ namespace osu.Game.Screens.RankingV2
         [Cached(typeof(IBindable<ScoreBasedUserStatisticsUpdate?>))]
         private readonly Bindable<ScoreBasedUserStatisticsUpdate?> displayedStatisticsUpdate = new Bindable<ScoreBasedUserStatisticsUpdate?>();
 
+        [Cached(typeof(IBindable<StarDifficulty>))]
+        private readonly Bindable<StarDifficulty> starDifficulty = new Bindable<StarDifficulty>();
+
+        [Cached(typeof(IBindable<PerformanceBreakdown?>))]
+        private readonly Bindable<PerformanceBreakdown?> performanceBreakdown = new Bindable<PerformanceBreakdown?>();
+
         [Resolved]
         private OsuColour colours { get; set; } = null!;
+
+        [Resolved]
+        private BeatmapDifficultyCache difficultyCache { get; set; } = null!;
 
         [Resolved]
         private Player? player { get; set; }
@@ -71,6 +88,8 @@ namespace osu.Game.Screens.RankingV2
         private Drawable ranking = null!;
         private Drawable moreStatistics = null!;
         private Drawable catalogue = null!;
+
+        private CancellationTokenSource? difficultyCancellation;
 
         private ResultsReplayHandler? replayHandler;
 
@@ -249,10 +268,49 @@ namespace osu.Game.Screens.RankingV2
 
         private void updateScore()
         {
+            var currentScore = score.Value;
+
             // `SkinnableModDisplay` binds to the global mods bindable to read mods to display
             // setting it here seems less bad than adjusting that component to receive an `IScoreInfo` and magically decide what to show.
-            var ruleset = score.Value.Ruleset.CreateInstance();
-            Mods.Value = score.Value.Mods.Select(m => m.ToMod(ruleset)).ToArray();
+            var ruleset = currentScore.Ruleset.CreateInstance();
+            var mods = currentScore.Mods.Select(m => m.ToMod(ruleset)).ToArray();
+            Mods.Value = mods;
+
+            difficultyCancellation?.Cancel();
+            difficultyCancellation = new CancellationTokenSource();
+
+            Task.Run(() => computeDifficultyAndPerformance(currentScore, ruleset, mods, difficultyCancellation.Token))
+                .ContinueWith(t => Schedule(() =>
+                {
+                    if (t.Exception != null)
+                    {
+                        Logger.Log($@"Difficulty calculation failed: {t.Exception}");
+                        return;
+                    }
+
+                    var (difficulty, performance) = t.GetResultSafely();
+                    starDifficulty.Value = difficulty ?? new StarDifficulty(currentScore.Beatmap!.StarRating, 0);
+                    performanceBreakdown.Value = performance;
+                }));
+        }
+
+        private async Task<(StarDifficulty? difficulty, PerformanceBreakdown? performance)> computeDifficultyAndPerformance(IScoreInfo score, Ruleset ruleset, Mod[] mods, CancellationToken cancellationToken)
+        {
+            var starsTask = difficultyCache.GetDifficultyAsync(score.Beatmap!, score.Ruleset, mods, cancellationToken).ConfigureAwait(false);
+            if (await starsTask is not StarDifficulty stars)
+                return (null, null);
+
+            if (stars.DifficultyAttributes == null || stars.PerformanceAttributes == null)
+                return (stars, null);
+
+            var performanceCalculator = ruleset.CreatePerformanceCalculator();
+            if (performanceCalculator == null)
+                return (stars, null);
+
+            var breakdown = new PerformanceBreakdown(
+                await performanceCalculator.CalculateAsync(score, stars.DifficultyAttributes, cancellationToken).ConfigureAwait(false),
+                stars.PerformanceAttributes);
+            return (stars, breakdown);
         }
 
         public override bool OnBackButton()
