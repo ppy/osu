@@ -11,6 +11,7 @@ using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
 using osu.Framework.Layout;
+using osu.Framework.Screens;
 using osu.Framework.Threading;
 using osu.Game.Extensions;
 using osu.Game.Graphics;
@@ -143,6 +144,21 @@ namespace osu.Game.Screens.RankingV2
 
             if (userStatisticsWatcher != null)
                 latestStatisticsUpdate.BindTo(userStatisticsWatcher.LatestUpdate);
+        }
+
+        public override void OnEntering(ScreenTransitionEvent e)
+        {
+            this.FadeInFromZero(400, Easing.OutQuint);
+            this.ScaleTo(1.01f).ScaleTo(1, 1000, Easing.OutQuint);
+
+            base.OnEntering(e);
+        }
+
+        public override bool OnExiting(ScreenExitEvent e)
+        {
+            this.FadeOut(300, Easing.OutQuint);
+
+            return base.OnExiting(e);
         }
 
         public void StartAnimating()
