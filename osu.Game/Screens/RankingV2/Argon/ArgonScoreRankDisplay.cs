@@ -42,7 +42,7 @@ namespace osu.Game.Screens.RankingV2.Argon
         /// <summary>
         /// Delay before the accuracy circle starts filling.
         /// </summary>
-        public const double ACCURACY_TRANSFORM_DELAY = 450;
+        public const double ACCURACY_TRANSFORM_DELAY = 50;
 
         public bool CanBeScaled(Axes axes) => false;
         public bool CanBeMoved => false;
@@ -222,13 +222,15 @@ namespace osu.Game.Screens.RankingV2.Argon
 
         public double StartAnimating(double startTime)
         {
+            startTime -= TRANSITION_OVERLAP;
+
             FinishAnimating();
 
             var scoreProcessor = score.Value.Ruleset.CreateInstance().CreateScoreProcessor();
             double initialAccuracy = getTargetAccuracy(scoreProcessor, animated: true);
             double finalAccuracy = getTargetAccuracy(scoreProcessor, animated: false);
 
-            const Easing accuracy_transform_easing = Easing.OutQuint;
+            const Easing accuracy_transform_easing = ArgonTotalScorePanel.TotalScoreCounter.ROLLING_EASING;
             const double accuracy_transform_duration = ArgonTotalScorePanel.TotalScoreCounter.ROLLING_DURATION - ACCURACY_TRANSFORM_DELAY;
 
             const double score_tick_debounce_rate_start = 18f;
@@ -244,8 +246,17 @@ namespace osu.Game.Screens.RankingV2.Argon
             sampleContainer.TransformBindableTo(tickPlaybackRate, score_tick_debounce_rate_start);
             scoreTickSound.FrequencyTo(1);
 
+            const float horizontal_offset = 30;
+
+            this.MoveToOffset(new Vector2(horizontal_offset, 0));
+            Hide();
+
             using (BeginAbsoluteSequence(startTime))
             {
+                this.Delay(80)
+                    .FadeInFromZero(1000, Easing.OutPow10)
+                    .MoveToOffset(new Vector2(-horizontal_offset, 0), 1000, Easing.OutPow10);
+
                 const double swoosh_volume = 0.4f;
 
                 this.Delay(SWOOSH_PRE_DELAY).Schedule(() =>
@@ -277,7 +288,9 @@ namespace osu.Game.Screens.RankingV2.Argon
                 foreach (var scoreRank in Enum.GetValues<ScoreRank>().Where(r => r <= score.Value.Rank && r != ScoreRank.F && r != ScoreRank.XH && r != ScoreRank.SH))
                 {
                     using (BeginAbsoluteSequence(
-                               startTime + ACCURACY_TRANSFORM_DELAY + inverseEasing(accuracy_transform_easing, Math.Min(1 - VIRTUAL_SS_PERCENTAGE, scoreProcessor.AccuracyCutoffFromRank(scoreRank)) / initialAccuracy) * accuracy_transform_duration))
+                               startTime + ACCURACY_TRANSFORM_DELAY
+                                         + inverseEasing(accuracy_transform_easing, Math.Min(1 - VIRTUAL_SS_PERCENTAGE, scoreProcessor.AccuracyCutoffFromRank(scoreRank)) / initialAccuracy)
+                                         * accuracy_transform_duration))
                     {
                         Schedule(() =>
                         {
