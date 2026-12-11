@@ -127,6 +127,7 @@ namespace osu.Game.Rulesets.Taiko.Skinning.Legacy
                                 // for the sake of hacky full screen area health bars
                                 new LegacyHealthDisplay(),
                             };
+
                         case GlobalSkinnableContainers.Playfield:
                             return new DefaultSkinComponentsContainer(container =>
                             {
@@ -140,6 +141,9 @@ namespace osu.Game.Rulesets.Taiko.Skinning.Legacy
                                     combo.Y = 76.0f * (768.0f / 480.0f);
                                     combo.Scale = new Vector2(0.8f);
                                 }
+
+                                foreach (var d in container.OfType<ISerialisableDrawable>())
+                                    d.UsesFixedAnchor = true;
                             })
                             {
                                 new LegacyTaikoComboCounter(),
