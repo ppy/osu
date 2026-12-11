@@ -44,8 +44,6 @@ namespace osu.Game.Skinning
 
         protected override SkinInfo CreateModel(ArchiveReader archive, ImportParameters parameters) => new SkinInfo { Name = archive.Name ?? @"No name" };
 
-        private const string unknown_creator_string = @"Unknown";
-
         /// <summary>
         /// Update an existing skin with the contents of a path
         /// </summary>
@@ -81,8 +79,7 @@ namespace osu.Game.Skinning
                         if (!string.IsNullOrEmpty(decodedSkinIni.SkinInfo.Name))
                             skinInfo.Name = decodedSkinIni.SkinInfo.Name;
 
-                        if (!string.IsNullOrEmpty(decodedSkinIni.SkinInfo.Creator))
-                            skinInfo.Creator = decodedSkinIni.SkinInfo.Creator;
+                        skinInfo.Creator = decodedSkinIni.SkinInfo.Creator;
                     }
                 }
 
@@ -141,7 +138,7 @@ namespace osu.Game.Skinning
             if (isImport)
             {
                 item.Name = !string.IsNullOrEmpty(skinIniSourcedName) ? skinIniSourcedName : archiveName;
-                item.Creator = !string.IsNullOrEmpty(skinIniSourcedCreator) ? skinIniSourcedCreator : unknown_creator_string;
+                item.Creator = skinIniSourcedCreator;
 
                 // For imports, we want to use the archive or folder name as part of the metadata, in addition to any existing skin.ini metadata.
                 // In an ideal world, skin.ini would be the only source of metadata, but a lot of skin creators and users don't update it when making modifications.
