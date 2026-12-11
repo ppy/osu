@@ -165,7 +165,7 @@ namespace osu.Game.Screens.Play
                 var results = new SoloResultsScreenV2(score)
                 {
                     AllowWatchingReplay = !isAutoplayPlayback,
-                    AllowRetry = isAutoplayPlayback,
+                    CanRetry = isAutoplayPlayback,
                 };
                 if (!score.User.IsBot)
                     results.StartAnimating();

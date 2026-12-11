@@ -4,14 +4,21 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
+using osu.Framework.Extensions;
 using osu.Framework.Extensions.ObjectExtensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
 using osu.Framework.Layout;
+using osu.Framework.Logging;
+using osu.Framework.Screens;
 using osu.Framework.Threading;
+using osu.Game.Audio;
+using osu.Game.Beatmaps;
 using osu.Game.Extensions;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Containers;
@@ -19,6 +26,9 @@ using osu.Game.Graphics.UserInterface;
 using osu.Game.Localisation;
 using osu.Game.Online;
 using osu.Game.Overlays;
+using osu.Game.Rulesets;
+using osu.Game.Rulesets.Difficulty;
+using osu.Game.Rulesets.Mods;
 using osu.Game.Scoring;
 using osu.Game.Screens.Footer;
 using osu.Game.Screens.Play;
@@ -27,17 +37,26 @@ using osu.Game.Skinning;
 
 namespace osu.Game.Screens.RankingV2
 {
-    public partial class SoloResultsScreenV2 : ScreenWithBeatmapBackground, IResultsScreenV2
+    public partial class SoloResultsScreenV2 : ScreenWithBeatmapBackground, IResultsScreenV2, ISamplePlaybackDisabler
     {
         public override bool DisallowExternalBeatmapRulesetChanges => true;
 
         public override bool? AllowGlobalTrackControl => true;
 
-        public bool AllowRetry { get; init; }
+        public IBindable<bool> SamplePlaybackDisabled => samplePlaybackDisabled;
+        private readonly Bindable<bool> samplePlaybackDisabled = new BindableBool();
+
+        public bool CanRetry { get; init; }
 
         public bool AllowWatchingReplay { get; init; } = true;
 
+        public IBindable<bool> CanWatchReplay => canWatchReplay;
+        private readonly Bindable<bool> canWatchReplay = new BindableBool();
+
         public bool IsLocalPlay { get; init; }
+
+        [Cached(typeof(OverlayColourProvider))]
+        private readonly OverlayColourProvider colourProvider = new OverlayColourProvider(OverlayColourScheme.Blue);
 
         [Cached(typeof(IBindable<IScoreInfo>))]
         private readonly Bindable<IScoreInfo> score = new Bindable<IScoreInfo>();
@@ -47,17 +66,20 @@ namespace osu.Game.Screens.RankingV2
         [Cached(typeof(IBindable<ScoreBasedUserStatisticsUpdate?>))]
         private readonly Bindable<ScoreBasedUserStatisticsUpdate?> displayedStatisticsUpdate = new Bindable<ScoreBasedUserStatisticsUpdate?>();
 
-        [Cached]
-        private OverlayColourProvider colourProvider = new OverlayColourProvider(OverlayColourScheme.Blue);
+        [Cached(typeof(IBindable<StarDifficulty>))]
+        private readonly Bindable<StarDifficulty> starDifficulty = new Bindable<StarDifficulty>();
+
+        [Cached(typeof(IBindable<PerformanceBreakdown?>))]
+        private readonly Bindable<PerformanceBreakdown?> performanceBreakdown = new Bindable<PerformanceBreakdown?>();
 
         [Resolved]
         private OsuColour colours { get; set; } = null!;
 
         [Resolved]
-        private Player? player { get; set; }
+        private BeatmapDifficultyCache difficultyCache { get; set; } = null!;
 
         [Resolved]
-        private OsuGame? game { get; set; }
+        private Player? player { get; set; }
 
         private readonly Bindable<ExtendedResultsView?> activeExtendedView = new Bindable<ExtendedResultsView?>();
         private readonly LayoutValue drawSizeLayout;
@@ -71,6 +93,10 @@ namespace osu.Game.Screens.RankingV2
         private Drawable ranking = null!;
         private Drawable moreStatistics = null!;
         private Drawable catalogue = null!;
+
+        private CancellationTokenSource? difficultyCancellation;
+
+        private ResultsReplayHandler? replayHandler;
 
         private double? animationEndTime;
 
@@ -143,6 +169,23 @@ namespace osu.Game.Screens.RankingV2
 
             if (userStatisticsWatcher != null)
                 latestStatisticsUpdate.BindTo(userStatisticsWatcher.LatestUpdate);
+
+            if (AllowWatchingReplay)
+            {
+                AddInternal(replayHandler = new ResultsReplayHandler
+                {
+                    Score = { BindTarget = score },
+                    CanWatchReplay = { BindTarget = canWatchReplay },
+                });
+            }
+
+            if (CanRetry)
+            {
+                AddInternal(new HotkeyRetryOverlay
+                {
+                    Action = PerformRetry
+                });
+            }
         }
 
         public void StartAnimating()
@@ -238,10 +281,49 @@ namespace osu.Game.Screens.RankingV2
 
         private void updateScore()
         {
+            var currentScore = score.Value;
+
             // `SkinnableModDisplay` binds to the global mods bindable to read mods to display
             // setting it here seems less bad than adjusting that component to receive an `IScoreInfo` and magically decide what to show.
-            var ruleset = score.Value.Ruleset.CreateInstance();
-            Mods.Value = score.Value.Mods.Select(m => m.ToMod(ruleset)).ToArray();
+            var ruleset = currentScore.Ruleset.CreateInstance();
+            var mods = currentScore.Mods.Select(m => m.ToMod(ruleset)).ToArray();
+            Mods.Value = mods;
+
+            difficultyCancellation?.Cancel();
+            difficultyCancellation = new CancellationTokenSource();
+
+            Task.Run(() => computeDifficultyAndPerformance(currentScore, ruleset, mods, difficultyCancellation.Token))
+                .ContinueWith(t => Schedule(() =>
+                {
+                    if (t.Exception != null)
+                    {
+                        Logger.Log($@"Difficulty calculation failed: {t.Exception}");
+                        return;
+                    }
+
+                    var (difficulty, performance) = t.GetResultSafely();
+                    starDifficulty.Value = difficulty ?? new StarDifficulty(currentScore.Beatmap!.StarRating, 0);
+                    performanceBreakdown.Value = performance;
+                }));
+        }
+
+        private async Task<(StarDifficulty? difficulty, PerformanceBreakdown? performance)> computeDifficultyAndPerformance(IScoreInfo score, Ruleset ruleset, Mod[] mods, CancellationToken cancellationToken)
+        {
+            var starsTask = difficultyCache.GetDifficultyAsync(score.Beatmap!, score.Ruleset, mods, cancellationToken).ConfigureAwait(false);
+            if (await starsTask is not StarDifficulty stars)
+                return (null, null);
+
+            if (stars.DifficultyAttributes == null || stars.PerformanceAttributes == null)
+                return (stars, null);
+
+            var performanceCalculator = ruleset.CreatePerformanceCalculator();
+            if (performanceCalculator == null)
+                return (stars, null);
+
+            var breakdown = new PerformanceBreakdown(
+                await performanceCalculator.CalculateAsync(score, stars.DifficultyAttributes, cancellationToken).ConfigureAwait(false),
+                stars.PerformanceAttributes);
+            return (stars, breakdown);
         }
 
         public override bool OnBackButton()
@@ -261,19 +343,28 @@ namespace osu.Game.Screens.RankingV2
             return base.OnBackButton();
         }
 
+        public override bool OnExiting(ScreenExitEvent e)
+        {
+            samplePlaybackDisabled.Value = true;
+            return base.OnExiting(e);
+        }
+
         #region Operations
 
         public void PerformRetry()
         {
+            if (!this.IsCurrentScreen())
+                return;
+
             player?.Restart(true);
         }
 
         public void WatchReplay()
         {
-            // TODO: This only works if the score is locally available.
-            // If it's not (e.g. viewed from global leaderboard), this is a no-op.
-            // Instead it should start downloading the replay, post a notification about it, and then present the score once done.
-            game?.PresentScore(score.Value, ScorePresentType.Gameplay);
+            if (!this.IsCurrentScreen())
+                return;
+
+            replayHandler?.WatchReplay(automaticallyWatchAfterDownload: true);
         }
 
         #endregion
@@ -324,10 +415,11 @@ namespace osu.Game.Screens.RankingV2
                     Action = WatchReplay,
                     DarkerColour = colours.Lime3,
                     LighterColour = colours.Lime4,
+                    Enabled = { BindTarget = canWatchReplay },
                 };
             }
 
-            if (AllowRetry)
+            if (CanRetry)
             {
                 yield return new ShearedButtonWithIcon
                 {
