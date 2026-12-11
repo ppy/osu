@@ -571,7 +571,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
                         Spacing = new Vector2(10),
                         Children = new Drawable[]
                         {
-                            new PoolSelector
+                            new Queue.PoolSelector
                             {
                                 Anchor = Anchor.TopCentre,
                                 Origin = Anchor.TopCentre,
