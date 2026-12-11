@@ -178,6 +178,14 @@ namespace osu.Game.Screens.RankingV2
                     CanWatchReplay = { BindTarget = canWatchReplay },
                 });
             }
+
+            if (CanRetry)
+            {
+                AddInternal(new HotkeyRetryOverlay
+                {
+                    Action = PerformRetry
+                });
+            }
         }
 
         public void StartAnimating()
@@ -345,11 +353,17 @@ namespace osu.Game.Screens.RankingV2
 
         public void PerformRetry()
         {
+            if (!this.IsCurrentScreen())
+                return;
+
             player?.Restart(true);
         }
 
         public void WatchReplay()
         {
+            if (!this.IsCurrentScreen())
+                return;
+
             replayHandler?.WatchReplay(automaticallyWatchAfterDownload: true);
         }
 
