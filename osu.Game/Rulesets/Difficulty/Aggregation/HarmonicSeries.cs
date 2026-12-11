@@ -34,7 +34,7 @@ namespace osu.Game.Rulesets.Difficulty.Aggregation
             int index = 0;
             double objectWeightSum = 0;
 
-            foreach (double obj in difficulties.OrderDescending().Where(v => v > 0))
+            foreach (double obj in difficulties.Where(v => v > 0).OrderDescending())
             {
                 // Use a harmonic sum that considers each object of the map according to a predefined weight.
                 double weight = (1 + (harmonicScale / (1 + index))) / (DiffUtils.Pow(index, decayExponent) + 1 + (harmonicScale / (1 + index)));

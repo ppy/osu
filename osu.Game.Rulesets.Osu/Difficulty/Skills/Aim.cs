@@ -207,7 +207,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
                 skipCount++;
             }
 
-            return strains.Skip(skipCount).OrderByDescending(p => p.Value);
+            return strains.Skip(skipCount);
         }
     }
 }

@@ -46,7 +46,7 @@ namespace osu.Game.Rulesets.Difficulty.Aggregation
             double time = 0;
 
             // Difficulty is a continuous weighted sum of the sorted strains
-            foreach (VariableLengthStrainSkill.StrainPeak strain in strains.Where(p => p.Value > 0))
+            foreach (VariableLengthStrainSkill.StrainPeak strain in strains.Where(p => p.Value > 0).OrderByDescending(p => p.Value))
             {
                 /* Weighting function can be thought of as:
                         b
