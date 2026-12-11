@@ -110,8 +110,16 @@ namespace osu.Game.Screens.Play.HUD
         {
             base.OnMouseMove(e);
 
-            lastMouseX = e.MousePosition.X;
+            if (!IsDragged)
+                lastMouseX = e.MousePosition.X;
+
             return false;
+        }
+
+        protected override void OnDrag(DragEvent e)
+        {
+            base.OnDrag(e);
+            lastMouseX = e.MousePosition.X;
         }
 
         protected override bool OnHover(HoverEvent e)
