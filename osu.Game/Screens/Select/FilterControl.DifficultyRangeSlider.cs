@@ -133,7 +133,7 @@ namespace osu.Game.Screens.Select
                         if (Current.IsDefault && isUpper)
                             return UserInterfaceStrings.NoLimit;
 
-                        return SongSelectStrings.Stars(Current.Value.ToLocalisableString(@"0.##"));
+                        return SongSelectStrings.Stars(Current.Value.ToLocalisableString("N1"));
                     }
                 }
 
