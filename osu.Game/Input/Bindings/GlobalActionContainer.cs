@@ -110,7 +110,7 @@ namespace osu.Game.Input.Bindings
 
             new KeyBinding(InputKey.F10, GlobalAction.ToggleGameplayMouseButtons),
             new KeyBinding(InputKey.F12, GlobalAction.TakeScreenshot),
-            new KeyBinding(new[] { InputKey.Shift, InputKey.F12 }, GlobalAction.TakeAndUploadScreeshot),
+            new KeyBinding(new[] { InputKey.Shift, InputKey.F12 }, GlobalAction.TakeAndUploadScreenshot),
         };
 
         private static IEnumerable<KeyBinding> overlayKeyBindings => new[]
@@ -634,7 +634,7 @@ namespace osu.Game.Input.Bindings
         EditorSeekToEnd,
 
         [LocalisableDescription(typeof(GlobalActionKeyBindingStrings), nameof(GlobalActionKeyBindingStrings.TakeAndUploadScreenshot))]
-        TakeAndUploadScreeshot,
+        TakeAndUploadScreenshot,
     }
 
     public enum GlobalActionCategory
