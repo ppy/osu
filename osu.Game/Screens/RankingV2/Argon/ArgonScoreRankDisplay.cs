@@ -78,6 +78,8 @@ namespace osu.Game.Screens.RankingV2.Argon
         private PausableSkinnableSound applauseASound = null!;
         private PausableSkinnableSound applauseSSound = null!;
 
+        private Container content = null!;
+
         [Resolved]
         private IBindable<IScoreInfo> score { get; set; } = null!;
 
@@ -87,7 +89,7 @@ namespace osu.Game.Screens.RankingV2.Argon
         [BackgroundDependencyLoader]
         private void load(OverlayColourProvider colourProvider)
         {
-            AutoSizeAxes = Axes.Both;
+            Size = new Vector2(540);
 
             Anchor = Anchor.CentreRight;
             Origin = Anchor.CentreRight;
@@ -96,69 +98,77 @@ namespace osu.Game.Screens.RankingV2.Argon
 
             InternalChildren =
             [
-                new Container
+                content = new Container
                 {
                     RelativeSizeAxes = Axes.Both,
-                    Anchor = Anchor.CentreLeft,
-                    Origin = Anchor.CentreLeft,
-                    Shear = OsuGame.SHEAR,
-                    CornerRadius = ShearedButton.CORNER_RADIUS * 4,
-                    Masking = true,
-                    Width = 1.2f,
-                    EdgeEffect = new EdgeEffectParameters
+                    AlwaysPresent = true,
+                    Children = new Drawable[]
                     {
-                        Type = EdgeEffectType.Shadow,
-                        Radius = 10,
-                        Hollow = true,
-                        Colour = Colour4.Black.Opacity(0.24f),
-                    },
-                    Children = new[]
-                    {
-                        new Box
+                        new Container
                         {
                             RelativeSizeAxes = Axes.Both,
-                            Colour = colourProvider.Background5.Opacity(0.96f),
+                            Anchor = Anchor.CentreLeft,
+                            Origin = Anchor.CentreLeft,
+                            Shear = OsuGame.SHEAR,
+                            CornerRadius = ShearedButton.CORNER_RADIUS * 4,
+                            Masking = true,
+                            Width = 1.2f,
+                            EdgeEffect = new EdgeEffectParameters
+                            {
+                                Type = EdgeEffectType.Shadow,
+                                Radius = 10,
+                                Hollow = true,
+                                Colour = Colour4.Black.Opacity(0.24f),
+                            },
+                            Children = new[]
+                            {
+                                new Box
+                                {
+                                    RelativeSizeAxes = Axes.Both,
+                                    Colour = colourProvider.Background5.Opacity(0.96f),
+                                },
+                                glowLayer = new Box
+                                {
+                                    Anchor = Anchor.CentreRight,
+                                    Origin = Anchor.CentreRight,
+                                    RelativeSizeAxes = Axes.Both,
+                                    Blending = BlendingParameters.Additive,
+                                },
+                            },
                         },
-                        glowLayer = new Box
+                        new Container
                         {
-                            Anchor = Anchor.CentreRight,
-                            Origin = Anchor.CentreRight,
-                            RelativeSizeAxes = Axes.Both,
-                            Blending = BlendingParameters.Additive,
-                        },
-                    },
-                },
-                new Container
-                {
-                    Anchor = Anchor.Centre,
-                    Origin = Anchor.Centre,
-                    Size = new Vector2(540),
-                    Padding = new MarginPadding(40),
-                    Children =
-                    [
-                        gradedCirclesContainer = new Container
-                        {
-                            RelativeSizeAxes = Axes.Both,
-                        },
-                        rankSprite = new Sprite
-                        {
-                            RelativeSizeAxes = Axes.Both,
-                            Size = new Vector2(0.66f),
                             Anchor = Anchor.Centre,
                             Origin = Anchor.Centre,
-                            FillMode = FillMode.Fit,
+                            Size = new Vector2(540),
+                            Padding = new MarginPadding(40),
+                            Children =
+                            [
+                                gradedCirclesContainer = new Container
+                                {
+                                    RelativeSizeAxes = Axes.Both,
+                                },
+                                rankSprite = new Sprite
+                                {
+                                    RelativeSizeAxes = Axes.Both,
+                                    Size = new Vector2(0.66f),
+                                    Anchor = Anchor.Centre,
+                                    Origin = Anchor.Centre,
+                                    FillMode = FillMode.Fit,
+                                },
+                                rankSpriteAdditive = new Sprite
+                                {
+                                    RelativeSizeAxes = Axes.Both,
+                                    Size = new Vector2(0.66f),
+                                    Anchor = Anchor.Centre,
+                                    Origin = Anchor.Centre,
+                                    FillMode = FillMode.Fit,
+                                    Alpha = 0,
+                                    Blending = BlendingParameters.Additive,
+                                },
+                            ]
                         },
-                        rankSpriteAdditive = new Sprite
-                        {
-                            RelativeSizeAxes = Axes.Both,
-                            Size = new Vector2(0.66f),
-                            Anchor = Anchor.Centre,
-                            Origin = Anchor.Centre,
-                            FillMode = FillMode.Fit,
-                            Alpha = 0,
-                            Blending = BlendingParameters.Additive,
-                        },
-                    ]
+                    }
                 },
                 sampleContainer = new Container<PoolableSkinnableSample>
                 {
@@ -277,18 +287,18 @@ namespace osu.Game.Screens.RankingV2.Argon
 
             const float horizontal_offset = 30;
 
-            this.MoveToOffset(new Vector2(horizontal_offset, 0));
-            Hide();
+            content.MoveToOffset(new Vector2(horizontal_offset, 0));
+            content.Hide();
 
             using (BeginAbsoluteSequence(startTime))
             {
-                this.Delay(80)
-                    .FadeInFromZero(1000, Easing.OutPow10)
-                    .MoveToOffset(new Vector2(-horizontal_offset, 0), 1000, Easing.OutPow10);
+                content.Delay(80)
+                       .FadeInFromZero(1000, Easing.OutPow10)
+                       .MoveToOffset(new Vector2(-horizontal_offset, 0), 1000, Easing.OutPow10);
 
                 const double swoosh_volume = 0.4f;
 
-                this.Delay(SWOOSH_PRE_DELAY).Schedule(() =>
+                content.Delay(SWOOSH_PRE_DELAY).Schedule(() =>
                 {
                     swooshUpSound.VolumeTo(swoosh_volume);
                     swooshUpSound.Play();
