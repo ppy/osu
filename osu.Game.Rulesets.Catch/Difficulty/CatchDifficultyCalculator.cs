@@ -56,8 +56,8 @@ namespace osu.Game.Rulesets.Catch.Difficulty
 
             float halfCatcherWidth = Catcher.CalculateCatchWidth(beatmap.Difficulty) * 0.5f;
 
-            // For circle sizes above 5.5, reduce the catcher width further to simulate imperfect gameplay.
-            halfCatcherWidth *= 1 - (Math.Max(0, beatmap.Difficulty.CircleSize - 5.5f) * 0.0625f);
+            // For circle sizes above 6, reduce the catcher width further to simulate imperfect gameplay.
+            halfCatcherWidth *= 1 - (Math.Max(0, beatmap.Difficulty.CircleSize - 6.0f) * 0.0625f);
 
             // In 2B beatmaps, it is possible that a normal Fruit is placed in the middle of a JuiceStream.
             foreach (var hitObject in CatchBeatmap.GetPalpableObjects(beatmap.HitObjects))
@@ -79,7 +79,7 @@ namespace osu.Game.Rulesets.Catch.Difficulty
         {
             return new Skill[]
             {
-                new Movement(mods),
+                new Movement(mods, beatmap.Difficulty.CircleSize),
             };
         }
 

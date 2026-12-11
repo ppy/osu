@@ -13,7 +13,7 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
     {
         private const double direction_change_bonus = 21.0;
 
-        public static double EvaluateDifficultyOf(DifficultyHitObject current)
+        public static double EvaluateDifficultyOf(DifficultyHitObject current, double circleSize)
         {
             var catchCurrent = (CatchDifficultyHitObject)current;
             var catchLast = (CatchDifficultyHitObject?)current.Previous();
@@ -27,8 +27,6 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
 
             double distanceAddition = (DiffUtils.Pow(Math.Abs(catchCurrent.DistanceMoved), 1.3) / 510);
             double sqrtStrain = Math.Sqrt(weightedStrainTime);
-
-            double edgeDashBonus = 0;
 
             // Direction change bonus.
             if (Math.Abs(catchCurrent.DistanceMoved) > 0.1)
@@ -53,13 +51,16 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
             distanceAddition *= calculateLinearSpacingPenalty(catchCurrent);
 
             // Bonus for edge dashes.
-            if (catchCurrent.LastObject.DistanceToHyperDash <= 20.0f)
+            if (catchCurrent.LastObject.DistanceToHyperDash <= 30.0f && !catchCurrent.LastObject.HyperDash)
             {
-                if (!catchCurrent.LastObject.HyperDash)
-                    edgeDashBonus += 5.7;
+                // Precision value (time window to hit the note) is lower for higher CS assuming the distance to the hyperdash is fixed.
+                double edgeDashMultiplier = 2.9 + 0.1 * DiffUtils.Pow(circleSize, 0.8);
+                if (catchLast != null && catchLast.LastObject.HyperDash) // Edge dashes are harder when they appear right after a hyperdash.
+                    edgeDashMultiplier *= 1.3;
+                if (catchLast != null && catchCurrent.MovementDirection == catchLast.MovementDirection)
+                    edgeDashMultiplier *= 0.75; // Edge dashes in the middle of the streams are easier for both precision and positioning.
 
-                distanceAddition *= 1.0 + edgeDashBonus * ((20 - catchCurrent.LastObject.DistanceToHyperDash) / 20)
-                                                        * DiffUtils.Pow((Math.Min(catchCurrent.StrainTime * clockRate, 265) / 265), 1.5); // Edge Dashes are easier at lower ms values
+                distanceAddition *= 1.0 + edgeDashMultiplier * (30 - catchCurrent.LastObject.DistanceToHyperDash) / 30;
             }
 
             // There is an edge case where horizontal back and forth sliders create "buzz" patterns which are repeated "movements" with a distance lower than
@@ -158,7 +159,7 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
                 linearSpacingCount++;
             }
 
-            return DiffUtils.Pow(0.7, linearSpacingCount);
+            return DiffUtils.Pow(0.5, linearSpacingCount);
         }
     }
 }
