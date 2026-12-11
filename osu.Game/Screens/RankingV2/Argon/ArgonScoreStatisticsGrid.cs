@@ -12,6 +12,7 @@ using osu.Framework.Graphics.Colour;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Cursor;
 using osu.Framework.Graphics.Shapes;
+using osu.Framework.Input.Events;
 using osu.Framework.Localisation;
 using osu.Framework.Testing;
 using osu.Framework.Utils;
@@ -31,6 +32,7 @@ using osu.Game.Screens.Play.HUD;
 using osu.Game.Skinning;
 using osu.Game.Utils;
 using osuTK;
+using osuTK.Graphics;
 
 namespace osu.Game.Screens.RankingV2.Argon
 {
@@ -493,6 +495,44 @@ namespace osu.Game.Screens.RankingV2.Argon
         public abstract partial class AnimatedCell : CompositeComponent
         {
             protected Container ContentContainer = null!;
+
+            private Drawable hoverLayer = null!;
+
+            protected override void LoadComplete()
+            {
+                base.LoadComplete();
+
+                AddInternal(hoverLayer = new Container
+                {
+                    Colour = new Color4(255, 255, 255, 40),
+                    Alpha = 0,
+                    Shear = OsuGame.SHEAR,
+                    Masking = true,
+                    EdgeEffect = ArgonBeatmapInfoPanel.CreateShadowEdgeEffect(),
+                    CornerRadius = ShearedButton.CORNER_RADIUS,
+                    RelativeSizeAxes = Axes.Both,
+                    Child = new Box
+                    {
+                        RelativeSizeAxes = Axes.Both,
+                        Blending = BlendingParameters.Additive,
+                    }
+                });
+            }
+
+            protected override bool OnHover(HoverEvent e)
+            {
+                if (ContentContainer.BorderThickness > 0)
+                    hoverLayer.Colour = ContentContainer.BorderColour.MultiplyAlpha(0.2f);
+
+                hoverLayer.FadeIn(300, Easing.OutQuint).Then().FadeTo(0.8f, 2000, Easing.In);
+                return base.OnHover(e);
+            }
+
+            protected override void OnHoverLost(HoverLostEvent e)
+            {
+                hoverLayer.FadeTo(0, 300, Easing.Out);
+                base.OnHoverLost(e);
+            }
 
             public double StartAnimating(double startTime)
             {
