@@ -3,15 +3,19 @@
 
 using System;
 using osu.Framework.Allocation;
+using osu.Framework.Extensions.Color4Extensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
 using osu.Framework.Graphics.UserInterface;
 using osu.Framework.Input.Events;
 using osu.Framework.Threading;
+using osu.Framework.Utils;
+using osu.Game.Graphics;
 using osu.Game.Screens.Play;
 using osu.Game.Screens.Play.HUD;
 using osuTK;
+using osuTK.Graphics;
 
 namespace osu.Game.Skinning
 {
@@ -22,12 +26,21 @@ namespace osu.Game.Skinning
         /// </summary>
         public Action<double>? OnSeek { get; set; }
 
-        private CircularProgress circularProgress = null!;
+        private Container progressContainer = null!;
+        private CircularProgress audioProgress = null!;
+        private CircularProgress playfieldProgress = null!;
         private bool handleClick;
         private ScheduledDelegate? scheduledSeek;
 
+        private readonly Color4 mainColour = new Color4(255, 255, 255, 153);
+
+        private double length => LastHitTime - FirstHitTime;
+
         [Resolved]
         private Player? player { get; set; }
+
+        [Resolved]
+        private OsuColour colours { get; set; } = null!;
 
         public LegacySongProgress()
         {
@@ -41,16 +54,23 @@ namespace osu.Game.Skinning
         {
             InternalChildren = new Drawable[]
             {
-                new Container
+                progressContainer = new Container
                 {
                     Anchor = Anchor.Centre,
                     Origin = Anchor.Centre,
                     RelativeSizeAxes = Axes.Both,
                     Size = new Vector2(0.92f),
-                    Child = circularProgress = new CircularProgress
+                    Children = new Drawable[]
                     {
-                        RelativeSizeAxes = Axes.Both,
-                    },
+                        audioProgress = new CircularProgress
+                        {
+                            RelativeSizeAxes = Axes.Both,
+                        },
+                        playfieldProgress = new CircularProgress
+                        {
+                            RelativeSizeAxes = Axes.Both,
+                        },
+                    }
                 },
                 new CircularContainer
                 {
@@ -77,19 +97,42 @@ namespace osu.Game.Skinning
 
         protected override void UpdateProgress(double progress, bool isIntro)
         {
+            double trackTime = length * progress;
+            double audioTime = Math.Clamp(GameplayClock.CurrentTime - FirstHitTime, 0.0, length);
+
+            if (trackTime > audioTime)
+                progressContainer.ChangeChildDepth(audioProgress, -1);
+            else
+                progressContainer.ChangeChildDepth(audioProgress, 1);
+
+            float timeDelta = (float)Math.Abs(audioTime - trackTime);
+
+            const float colour_transition_threshold = 20000;
+
+            audioProgress.Colour = Interpolation.ValueAt(
+                Math.Min(timeDelta, colour_transition_threshold),
+                mainColour.Opacity(0),
+                colours.BlueDark.Opacity(0.6f),
+                0, colour_transition_threshold,
+                Easing.OutQuint);
+
             if (isIntro)
             {
-                circularProgress.Scale = new Vector2(-1, 1);
-                circularProgress.Anchor = Anchor.TopRight;
-                circularProgress.Colour = new Colour4(199, 255, 47, 153);
-                circularProgress.Progress = 1 - progress;
+                playfieldProgress.Scale = new Vector2(-1, 1);
+                playfieldProgress.Anchor = Anchor.TopRight;
+                playfieldProgress.Colour = new Colour4(199, 255, 47, 153);
+                playfieldProgress.Progress = 1 - progress;
+
+                audioProgress.Progress = 0;
             }
             else
             {
-                circularProgress.Scale = new Vector2(1);
-                circularProgress.Anchor = Anchor.TopLeft;
-                circularProgress.Colour = new Colour4(255, 255, 255, 153);
-                circularProgress.Progress = progress;
+                playfieldProgress.Scale = new Vector2(1);
+                playfieldProgress.Anchor = Anchor.TopLeft;
+                playfieldProgress.Colour = mainColour;
+                playfieldProgress.Progress = progress;
+
+                audioProgress.Progress = (float)Interpolation.Lerp(audioProgress.Progress, length == 0 ? 1 : audioTime / length, Math.Clamp(Time.Elapsed / 40, 0, 1));
             }
         }
 
@@ -132,7 +175,7 @@ namespace osu.Game.Skinning
             scheduledSeek?.Cancel();
             scheduledSeek = Schedule(() =>
             {
-                double seekTarget = FirstHitTime + (LastHitTime - FirstHitTime) * relativeAngle;
+                double seekTarget = FirstHitTime + length * relativeAngle;
                 player?.Seek(seekTarget);
                 OnSeek?.Invoke(seekTarget);
             });
