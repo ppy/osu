@@ -138,7 +138,7 @@ namespace osu.Game.Overlays.Profile.Header.Components
             {
                 if (completionMark.Alpha > 0.8f)
                 {
-                    completionMark.ScaleTo(1.2f).ScaleTo(1, 800, Easing.OutElastic);
+                    completionMark.ScaleTo(1.4f, 300, Easing.Out).Then().ScaleTo(1, 800, Easing.OutElastic);
                 }
                 else
                 {
