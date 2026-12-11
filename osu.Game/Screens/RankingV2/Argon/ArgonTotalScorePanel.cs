@@ -229,7 +229,7 @@ namespace osu.Game.Screens.RankingV2.Argon
             scoreContainer.FadeOut()
                           .MoveToOffset(new Vector2(-50, 0));
 
-            double latestTransformEndTime = startTime;
+            double latestTransformEndTime = startTime - ArgonScoreRankDisplay.TRANSITION_OVERLAP;
 
             using (BeginAbsoluteSequence(latestTransformEndTime))
             {

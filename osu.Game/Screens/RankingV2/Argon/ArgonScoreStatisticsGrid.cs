@@ -37,7 +37,7 @@ namespace osu.Game.Screens.RankingV2.Argon
     public partial class ArgonScoreStatisticsGrid : CompositeDrawable, ISerialisableDrawable, IAnimatableSkinnable
     {
         private const double cell_fade_in_time = 300;
-        private const double cell_fade_in_overlap = 120;
+        private const double cell_fade_in_overlap = 160;
 
         private StatisticsCell accuracyCell = null!;
         private StatisticsCell comboCell = null!;
@@ -240,7 +240,7 @@ namespace osu.Game.Screens.RankingV2.Argon
         #region IAnimatableSkinnable
 
         [SettingSource(typeof(SkinnableComponentStrings), nameof(SkinnableComponentStrings.AnimationSequence))]
-        public BindableInt GroupNumber { get; } = new BindableInt(3)
+        public BindableInt GroupNumber { get; } = new BindableInt(2)
         {
             MinValue = 0,
             MaxValue = 10,
@@ -252,7 +252,7 @@ namespace osu.Game.Screens.RankingV2.Argon
         {
             FinishAnimating();
 
-            double lastTransformStartTime = startTime + cell_fade_in_overlap;
+            double lastTransformStartTime = startTime - ArgonScoreRankDisplay.TRANSITION_OVERLAP + cell_fade_in_overlap;
 
             foreach (var cell in this.ChildrenOfType<StatisticsCell>())
                 lastTransformStartTime = cell.StartAnimating(lastTransformStartTime) - cell_fade_in_overlap;

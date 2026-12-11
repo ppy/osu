@@ -30,6 +30,8 @@ namespace osu.Game.Screens.RankingV2.Argon
 {
     public partial class ArgonScoreRankDisplay : CompositeDrawable, ISerialisableDrawable, IAnimatableSkinnable
     {
+        public const double TRANSITION_OVERLAP = 380;
+
         /// <summary>
         /// SS is displayed as a 1% region, otherwise it would be invisible.
         /// </summary>
