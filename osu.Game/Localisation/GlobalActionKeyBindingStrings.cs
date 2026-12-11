@@ -15,9 +15,9 @@ namespace osu.Game.Localisation
         public static LocalisableString ToggleChat => new TranslatableString(getKey(@"toggle_chat"), @"Toggle chat overlay");
 
         /// <summary>
-        /// "Toggle social overlay"
+        /// "Toggle dashboard"
         /// </summary>
-        public static LocalisableString ToggleSocial => new TranslatableString(getKey(@"toggle_social"), @"Toggle social overlay");
+        public static LocalisableString ToggleDashboard => new TranslatableString(getKey(@"toggle_dashboard"), @"Toggle dashboard");
 
         /// <summary>
         /// "Reset input settings"
