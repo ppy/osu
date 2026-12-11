@@ -193,6 +193,16 @@ namespace osu.Game.Tests.Visual.RankingV2
                 new OsuModSynesthesia(),
                 new OsuModTransform(),
             }));
+
+            AddStep("limited range of health", () => setScore(new OsuRuleset().RulesetInfo, s =>
+            {
+                var graph = new List<HealthValue>();
+
+                for (int i = 0; i < 300; ++i)
+                    graph.Add(new HealthValue(1000 * i, RNG.NextDouble(0.3, 0.7)));
+
+                s.HealthGraph = graph;
+            }));
         }
 
         private void setScore(RulesetInfo ruleset, Action<ScoreInfo>? setUp = null)

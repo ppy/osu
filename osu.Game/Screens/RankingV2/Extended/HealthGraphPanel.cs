@@ -107,9 +107,15 @@ namespace osu.Game.Screens.RankingV2.Extended
             double maxTime = hpGraph.Max(hv => hv.Time);
             double timeRange = maxTime - minTime;
 
+            double minHealth = hpGraph.Min(hv => hv.Health);
+            double maxHealth = hpGraph.Max(hv => hv.Health);
+
+            Colour4 minHealthColour = Interpolation.ValueAt(minHealth, colours.Red1, colours.Green1, 0, 1);
+            Colour4 maxHealthColour = Interpolation.ValueAt(maxHealth, colours.Red1, colours.Green1, 0, 1);
+
             graphContainer.Add(path = new SmoothPath
             {
-                Colour = ColourInfo.GradientVertical(colours.Green1, colours.Red1),
+                Colour = ColourInfo.GradientVertical(maxHealthColour, minHealthColour),
                 PathRadius = 1.5f,
             });
 
