@@ -132,7 +132,7 @@ namespace osu.Game.Skinning
             scheduledSeek?.Cancel();
             scheduledSeek = Schedule(() =>
             {
-                double seekTarget = LastHitTime * relativeAngle;
+                double seekTarget = FirstHitTime + (LastHitTime - FirstHitTime) * relativeAngle;
                 player?.Seek(seekTarget);
                 OnSeek?.Invoke(seekTarget);
             });
