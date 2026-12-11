@@ -15,11 +15,6 @@ namespace osu.Game.Localisation
         public static LocalisableString ViewProfile => new TranslatableString(getKey(@"view_profile"), @"View profile");
 
         /// <summary>
-        /// "View beatmap"
-        /// </summary>
-        public static LocalisableString ViewBeatmap => new TranslatableString(getKey(@"view_beatmap"), @"View beatmap");
-
-        /// <summary>
         /// "Invite to room"
         /// </summary>
         public static LocalisableString InvitePlayer => new TranslatableString(getKey(@"invite_player"), @"Invite to room");

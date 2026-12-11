@@ -26,6 +26,7 @@ using osu.Game.Graphics.Containers;
 using osu.Game.Graphics.Cursor;
 using osu.Game.Graphics.Sprites;
 using osu.Game.Graphics.UserInterface;
+using osu.Game.Input.Bindings;
 using osu.Game.Localisation;
 using osu.Game.Online.API;
 using osu.Game.Online.API.Requests.Responses;
@@ -36,12 +37,14 @@ using osu.Game.Overlays;
 using osu.Game.Overlays.Notifications;
 using osu.Game.Rulesets;
 using osu.Game.Rulesets.Mods;
+using osu.Game.Screens.Footer;
 using osu.Game.Scoring;
 using osu.Game.Screens.OnlinePlay.DailyChallenge.Events;
 using osu.Game.Screens.OnlinePlay.Match;
 using osu.Game.Screens.OnlinePlay.Match.Components;
 using osu.Game.Screens.OnlinePlay.Playlists;
 using osu.Game.Screens.Play;
+using osu.Game.Screens.Select;
 using osu.Game.Users;
 using osuTK;
 
@@ -127,8 +130,6 @@ namespace osu.Game.Screens.OnlinePlay.DailyChallenge
         {
             sampleStart = audio.Samples.Get(@"SongSelect/confirm-selection");
 
-            FillFlowContainer footerButtons;
-
             InternalChild = waves = new OnlinePlayScreenWaveContainer
             {
                 RelativeSizeAxes = Axes.Both,
@@ -150,14 +151,13 @@ namespace osu.Game.Screens.OnlinePlay.DailyChallenge
                             {
                                 Horizontal = WaveOverlayContainer.WIDTH_PADDING,
                                 Top = Header.HEIGHT,
+                                Bottom = ScreenFooter.HEIGHT + 30,
                             },
                             RowDimensions =
                             [
                                 new Dimension(GridSizeMode.AutoSize),
                                 new Dimension(GridSizeMode.Absolute, 10),
                                 new Dimension(),
-                                new Dimension(GridSizeMode.Absolute, 30),
-                                new Dimension(GridSizeMode.Absolute, 50)
                             ],
                             Content = new[]
                             {
@@ -188,7 +188,7 @@ namespace osu.Game.Screens.OnlinePlay.DailyChallenge
                                             new GridContainer
                                             {
                                                 RelativeSizeAxes = Axes.Both,
-                                                Padding = new MarginPadding(10),
+                                                Padding = new MarginPadding(20) { Top = 10 },
                                                 ColumnDimensions =
                                                 [
                                                     new Dimension(),
@@ -271,43 +271,6 @@ namespace osu.Game.Screens.OnlinePlay.DailyChallenge
                                         }
                                     }
                                 ],
-                                null,
-                                [
-                                    new Container
-                                    {
-                                        RelativeSizeAxes = Axes.Both,
-                                        Padding = new MarginPadding
-                                        {
-                                            Horizontal = -WaveOverlayContainer.WIDTH_PADDING,
-                                        },
-                                        Children = new Drawable[]
-                                        {
-                                            new Box
-                                            {
-                                                RelativeSizeAxes = Axes.Both,
-                                                Colour = colourProvider.Background5,
-                                            },
-                                            footerButtons = new FillFlowContainer
-                                            {
-                                                RelativeSizeAxes = Axes.Both,
-                                                Direction = FillDirection.Horizontal,
-                                                Padding = new MarginPadding(5),
-                                                Spacing = new Vector2(10),
-                                                Children = new Drawable[]
-                                                {
-                                                    new PlaylistsReadyButton(room)
-                                                    {
-                                                        Anchor = Anchor.Centre,
-                                                        Origin = Anchor.Centre,
-                                                        RelativeSizeAxes = Axes.Y,
-                                                        Size = new Vector2(250, 1),
-                                                        Action = startPlay
-                                                    }
-                                                }
-                                            },
-                                        }
-                                    }
-                                ],
                             }
                         }
                     }
@@ -322,18 +285,44 @@ namespace osu.Game.Screens.OnlinePlay.DailyChallenge
                 IsValidMod = _ => false
             });
 
+            FooterContent.Value = ScreenFooterContent.Argon(
+                leftButtons: () =>
+                {
+                    var footerButtonMods = new FooterButtonMods(userModsSelectOverlay)
+                    {
+                        Hotkey = GlobalAction.ToggleModSelection,
+                        Mods = Mods,
+                        Ruleset = Ruleset,
+                        RequestDeselectAllMods = () =>
+                        {
+                            if (userModsSelectOverlay.State.Value == Visibility.Visible)
+                                userModsSelectOverlay.DeselectAll();
+                            else
+                                userMods.Value = Array.Empty<Mod>();
+                        },
+                        Enabled = { Value = false },
+                    };
+
+                    // This needs to be done in such a roundabout way because `ScreenFooter` sets
+                    // the show overlay `Action` while adding the button to the footer, which in
+                    // turn sets `Enabled` to true.
+                    // We set `Enabled` in `OnLoadComplete` to ensure we update enabled state
+                    // after this has happened.
+                    footerButtonMods.OnLoadComplete += _ => footerButtonMods.Enabled.Value = playlistItem.AllowedMods.Length > 0;
+
+                    return [footerButtonMods];
+                },
+                rightButtons: () =>
+                [
+                    new PlaylistsPlayButton(room)
+                    {
+                        Action = startPlay,
+                    },
+                ]
+            );
+
             if (playlistItem.AllowedMods.Any())
             {
-                footerButtons.Insert(-1, new UserModSelectButton
-                {
-                    Text = OnlinePlayStrings.FooterButtonFreemods,
-                    Anchor = Anchor.Centre,
-                    Origin = Anchor.Centre,
-                    RelativeSizeAxes = Axes.Y,
-                    Size = new Vector2(250, 1),
-                    Action = () => userModsSelectOverlay.Show(),
-                });
-
                 var rulesetInstance = rulesets.GetRuleset(playlistItem.RulesetID)!.CreateInstance();
                 var allowedMods = playlistItem.AllowedMods.Select(m => m.ToMod(rulesetInstance));
                 userModsSelectOverlay.IsValidMod = leaderboard.IsValidMod = m => allowedMods.Any(a => a.GetType() == m.GetType());

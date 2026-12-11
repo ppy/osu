@@ -92,7 +92,10 @@ namespace osu.Game.Screens.OnlinePlay.Match.Components
             room.PropertyChanged += onRoomPropertyChanged;
 
             if (multiplayerClient != null)
+            {
                 multiplayerClient.RoomUpdated += onRoomUpdated;
+                onRoomUpdated();
+            }
 
             updateChannel();
         }

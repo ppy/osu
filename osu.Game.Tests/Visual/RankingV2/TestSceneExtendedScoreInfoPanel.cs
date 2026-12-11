@@ -194,7 +194,7 @@ namespace osu.Game.Tests.Visual.RankingV2
         {
             var newScore = new ScoreInfo
             {
-                BeatmapInfo = CreateBeatmap(ruleset).BeatmapInfo,
+                BeatmapInfo = Beatmap.Value.BeatmapInfo,
                 Ruleset = ruleset,
                 Accuracy = 0.8475,
                 MaxCombo = 727,

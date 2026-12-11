@@ -60,7 +60,12 @@ namespace osu.Game.Tests.Visual.RankingV2
             AddStep("create screen", () =>
             {
                 var score = createTestScore();
-                LoadScreen(soloResults = new SoloResultsScreenV2(score));
+                LoadScreen(soloResults = new SoloResultsScreenV2(score)
+                {
+                    AllowRetry = true,
+                    AllowWatchingReplay = true,
+                    IsLocalPlay = true,
+                });
                 // dodgy as hell but it's annoying to set this up otherwise.
                 // TL;DR: the intention is to add the skin editor *outside* of the scaling container
                 // but tricks like `base.Content.Add()` don't work here because that is *inside* the scaling container already

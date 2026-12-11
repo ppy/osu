@@ -198,7 +198,7 @@ namespace osu.Game.Screens.RankingV2.Extended
                 _ => (@"+0", StatisticValue.Kind.NoChange),
             };
 
-            accuracy.Value = statisticsUpdate.Value.After.Accuracy.FormatAccuracy();
+            accuracy.Value = (statisticsUpdate.Value.After.Accuracy / 100).FormatAccuracy();
 
             double accuracyDelta = statisticsUpdate.Value.After.Accuracy - statisticsUpdate.Value.Before.Accuracy;
             (accuracy.Difference, accuracy.DifferenceKind) = accuracyDelta switch

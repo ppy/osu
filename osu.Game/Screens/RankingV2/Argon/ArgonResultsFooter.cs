@@ -8,8 +8,6 @@ using osu.Framework.Bindables;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Game.Graphics;
-using osu.Game.Graphics.UserInterface;
-using osu.Game.Localisation;
 using osu.Game.Overlays.SkinEditor;
 using osu.Game.Screens.Footer;
 using osu.Game.Screens.RankingV2.Legacy;
@@ -47,9 +45,7 @@ namespace osu.Game.Screens.RankingV2.Argon
             {
                 leasedFooterContent = results.FooterContent.BeginLease(true);
 
-                leasedFooterContent?.Value = ScreenFooterContent.Argon(
-                    leftButtons: createLeftButtons,
-                    rightButtons: createRightButtons);
+                leasedFooterContent?.Value = results.CreateFooterContent();
             }
             else
             {
@@ -61,58 +57,10 @@ namespace osu.Game.Screens.RankingV2.Argon
                     Origin = Anchor.Centre,
                     Direction = FillDirection.Horizontal,
                     Spacing = new Vector2(7, 0),
-                    ChildrenEnumerable = createLeftButtons()
+                    ChildrenEnumerable = SoloResultsScreenV2.CreateLeftButtons(colours)
                 };
             }
         }
-
-        private IEnumerable<ScreenFooterButton> createLeftButtons() =>
-        [
-            new ScreenFooterButton
-            {
-                Icon = OsuIcon.Ranking,
-                Text = ResultsScreenStrings.RankingFooterButtonText,
-                Action = () => { },
-                AccentColour = colours.Green1, // to match web ranking pages
-            },
-            new ScreenFooterButton
-            {
-                Icon = OsuIcon.Information,
-                Text = ResultsScreenStrings.MoreStatisticsFooterButtonText,
-                Action = () => { },
-                AccentColour = colours.Blue1, // to match web score pages
-            },
-            new ScreenFooterButton
-            {
-                Icon = OsuIcon.Folder,
-                Text = ResultsScreenStrings.CatalogueFooterButtonText,
-                Action = () => { },
-                AccentColour = colours.Blue1, // to match web beatmap pages
-            },
-        ];
-
-        private IEnumerable<ShearedButton> createRightButtons() =>
-        [
-            // button widths mostly arbitrary, but chosen to ensure no overflows at 4:3 aspect ratio
-            new ShearedButtonWithIcon
-            {
-                Width = 150,
-                Text = ResultsScreenStrings.WatchReplayFooterButtonText,
-                Icon = OsuIcon.Reel,
-                Action = () => { },
-                DarkerColour = colours.Lime3,
-                LighterColour = colours.Lime1,
-            },
-            new ShearedButtonWithIcon
-            {
-                Width = 150,
-                Text = ResultsScreenStrings.PlayAgainFooterButtonText,
-                Icon = OsuIcon.ArrowCycle,
-                Action = () => { },
-                DarkerColour = colours.Blue3,
-                LighterColour = colours.Blue1,
-            }
-        ];
 
         protected override void Dispose(bool isDisposing)
         {

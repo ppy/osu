@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Net;
 using Newtonsoft.Json;
 using osu.Framework.Utils;
 using osu.Game.Beatmaps;
@@ -51,6 +52,8 @@ namespace osu.Game.Tests.Visual.OnlinePlay
                     // Passwords are explicitly not copied between rooms.
                     apiRoom.Password = createRoomRequest.Room.Password;
 
+                    apiRoom.StartDate ??= DateTimeOffset.Now;
+
                     AddServerSideRoom(apiRoom, localUser);
 
                     var responseRoom = new APICreatedRoom();
@@ -81,18 +84,38 @@ namespace osu.Game.Tests.Visual.OnlinePlay
                             new APIUserScoreAggregate
                             {
                                 TotalScore = 1000000,
+                                Accuracy = 1,
                                 TotalAttempts = 5,
                                 CompletedBeatmaps = 2,
                                 User = new APIUser { Username = "best user" }
                             },
                             new APIUserScoreAggregate
                             {
+                                TotalScore = 500000,
+                                Accuracy = 0.5f,
+                                TotalAttempts = 2,
+                                CompletedBeatmaps = 2,
+                                User = localUser,
+                                UserID = localUser.Id,
+                            },
+                            new APIUserScoreAggregate
+                            {
                                 TotalScore = 50,
+                                Accuracy = 0.05f,
                                 TotalAttempts = 1,
                                 CompletedBeatmaps = 1,
                                 User = new APIUser { Username = "worst user" }
                             }
-                        }
+                        },
+                        UserScore = new APIUserScoreAggregate
+                        {
+                            Position = 2,
+                            TotalScore = 500000,
+                            TotalAttempts = 2,
+                            CompletedBeatmaps = 2,
+                            User = localUser,
+                            UserID = localUser.Id,
+                        },
                     });
                     return true;
 
@@ -234,6 +257,19 @@ namespace osu.Game.Tests.Visual.OnlinePlay
                     });
                     return true;
                 }
+
+                case ClosePlaylistRequest closePlaylistRequest:
+                    var roomToClose = ServerSideRooms.FirstOrDefault(r => r.RoomID == closePlaylistRequest.RoomId);
+
+                    if (roomToClose == null)
+                    {
+                        closePlaylistRequest.TriggerFailure(new APIException("Not found", null, HttpStatusCode.NotFound));
+                        return true;
+                    }
+
+                    roomToClose.EndDate = DateTimeOffset.UtcNow;
+                    closePlaylistRequest.TriggerSuccess();
+                    return true;
 
                 case JoinChannelRequest joinChannel:
                 {

@@ -17,7 +17,7 @@ namespace osu.Game.Tests.Visual.UserInterface
 
         public TestSceneBackButton()
         {
-            ScreenFooter.BackReceptor receptor = new ScreenFooter.BackReceptor();
+            ScreenFooter.InputReceptor receptor = new ScreenFooter.InputReceptor();
 
             Child = new Container
             {
