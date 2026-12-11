@@ -280,9 +280,9 @@ namespace osu.Game.Localisation
         public static LocalisableString SelectPreviousRandom => new TranslatableString(getKey(@"select_previous_random"), @"Rewind");
 
         /// <summary>
-        /// "Beatmap Options"
+        /// "Toggle beatmap options"
         /// </summary>
-        public static LocalisableString ToggleBeatmapOptions => new TranslatableString(getKey(@"toggle_beatmap_options"), @"Beatmap Options");
+        public static LocalisableString ToggleBeatmapOptions => new TranslatableString(getKey(@"toggle_beatmap_options"), @"Toggle beatmap options");
 
         /// <summary>
         /// "Verify mode"
