@@ -7,6 +7,7 @@ using osu.Game.Graphics;
 using osu.Framework.Graphics.Sprites;
 using osuTK;
 using osu.Framework.Bindables;
+using osu.Framework.Extensions.LocalisationExtensions;
 using osu.Game.Graphics.Sprites;
 using osu.Game.Resources.Localisation.Web;
 
@@ -55,7 +56,7 @@ namespace osu.Game.Overlays.Comments
         {
             if (!ShowDeleted.Value && Count.Value != 0)
             {
-                countText.Text = CommentsStrings.DeletedCount(Count.Value);
+                countText.Text = CommentsStrings.DeletedCount(Count.Value.ToLocalisableString()).ToQuantity(Count.Value);
                 Show();
             }
             else
