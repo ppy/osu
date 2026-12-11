@@ -25,6 +25,7 @@ using osu.Game.Localisation;
 using osu.Game.Localisation.SkinComponents;
 using osu.Game.Overlays;
 using osu.Game.Resources.Localisation.Web;
+using osu.Game.Rulesets.Difficulty;
 using osu.Game.Rulesets.Mods;
 using osu.Game.Rulesets.Scoring;
 using osu.Game.Scoring;
@@ -51,6 +52,9 @@ namespace osu.Game.Screens.RankingV2.Argon
 
         [Resolved]
         private IBindable<IScoreInfo> score { get; set; } = null!;
+
+        [Resolved]
+        private IBindable<PerformanceBreakdown?>? performance { get; set; }
 
         [Resolved]
         private OsuColour colours { get; set; } = null!;
@@ -127,6 +131,7 @@ namespace osu.Game.Screens.RankingV2.Argon
             base.LoadComplete();
 
             score.BindValueChanged(_ => updateScore(), true);
+            performance?.BindValueChanged(_ => setPerformanceValue(score.Value, performance.Value), true);
         }
 
         protected override void Update()
@@ -149,8 +154,7 @@ namespace osu.Game.Screens.RankingV2.Argon
             comboCell.Value = LocalisableString.Interpolate($"{newScore.MaxCombo}x");
             comboCell.AccentColour = newScore.IsPerfect() ? ArgonTotalScorePanel.PERFECT_GRADIENT : null;
 
-            // TODO: local scores do not have PP actually populated in the database, it will need to be recalculated on the spot
-            setPerformanceValue(newScore, mods);
+            setPerformanceValue(newScore, performance?.Value);
 
             var hitStatistics = newScore.GetStatisticsForDisplay().ToArray();
             var basicHitStatistics = hitStatistics.Where(s => s.Result.IsBasic()).ToArray();
@@ -191,23 +195,27 @@ namespace osu.Game.Screens.RankingV2.Argon
             modCell.ModDisplay.Current.Value = mods;
         }
 
-        private void setPerformanceValue(IScoreInfo newScore, IEnumerable<Mod> mods)
+        private void setPerformanceValue(IScoreInfo score, PerformanceBreakdown? performanceBreakdown)
         {
-            if (newScore.PP.HasValue)
-            {
-                ppCell.Value = LocalisableString.Interpolate($@"{(int)Math.Round(newScore.PP.Value, MidpointRounding.AwayFromZero):N0}pp");
+            var ruleset = score.Ruleset.CreateInstance();
+            var mods = score.Mods.Select(m => m.ToMod(ruleset)).ToArray();
+            double? pp = performanceBreakdown?.Performance.Total ?? score.PP;
 
-                if (newScore.Beatmap?.Status.GrantsPerformancePoints() != true)
+            if (pp.HasValue)
+            {
+                ppCell.Value = LocalisableString.Interpolate($@"{(int)Math.Round(pp.Value, MidpointRounding.AwayFromZero):N0}pp");
+
+                if (score.Beatmap?.Status.GrantsPerformancePoints() != true)
                 {
                     ppCell.Alpha = 0.5f;
                     ppCell.TooltipText = ResultsScreenStrings.NoPPForUnrankedBeatmaps;
                 }
-                else if (hasUnrankedMods(mods, newScore.IsLegacyScore))
+                else if (hasUnrankedMods(mods, score.IsLegacyScore))
                 {
                     ppCell.Alpha = 0.5f;
                     ppCell.TooltipText = ResultsScreenStrings.NoPPForUnrankedMods;
                 }
-                else if (newScore.Rank == ScoreRank.F)
+                else if (score.Rank == ScoreRank.F)
                 {
                     ppCell.Alpha = 0.5f;
                     ppCell.TooltipText = ResultsScreenStrings.NoPPForFailedScores;

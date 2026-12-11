@@ -144,6 +144,11 @@ Unstable Rate: {2:0.00}", earlyAverage, lateAverage, unstableRate);
         /// </summary>
         public static LocalisableString RateBeatmapPanelCannotRateOffline => new TranslatableString(getKey(@"rate_beatmap_panel_cannot_rate_offline"), @"Cannot rate or favourite beatmaps which are not in a submitted state.");
 
+        /// <summary>
+        /// "There is no available replay for this score."
+        /// </summary>
+        public static LocalisableString NoAvailableReplay => new TranslatableString(getKey(@"no_available_replay"), @"There is no available replay for this score.");
+
         private static string getKey(string key) => $@"{prefix}:{key}";
     }
 }

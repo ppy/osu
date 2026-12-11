@@ -63,7 +63,7 @@ namespace osu.Game.Tests.Visual.RankingV2
 
                 LoadScreen(soloResults = new SoloResultsScreenV2(createTestScore())
                 {
-                    AllowRetry = true,
+                    CanRetry = true,
                     AllowWatchingReplay = true,
                     IsLocalPlay = true,
                 });
@@ -89,7 +89,7 @@ namespace osu.Game.Tests.Visual.RankingV2
                 var score = createTestScore();
                 LoadScreen(soloResults = new SoloResultsScreenV2(score)
                 {
-                    AllowRetry = true,
+                    CanRetry = true,
                     AllowWatchingReplay = true,
                     IsLocalPlay = true,
                 });

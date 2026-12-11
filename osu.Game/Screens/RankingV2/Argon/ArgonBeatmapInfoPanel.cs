@@ -2,12 +2,8 @@
 // See the LICENCE file in the repository root for full licence text.
 
 using System.Diagnostics;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
-using osu.Framework.Extensions;
 using osu.Framework.Extensions.Color4Extensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
@@ -50,7 +46,7 @@ namespace osu.Game.Screens.RankingV2.Argon
         private IBindable<IScoreInfo> score { get; set; } = null!;
 
         [Resolved]
-        private BeatmapDifficultyCache difficultyCache { get; set; } = null!;
+        private IBindable<StarDifficulty> starDifficulty { get; set; } = null!;
 
         private Container content = null!;
         private BeatmapSetOnlineStatusPill statusPill = null!;
@@ -59,8 +55,6 @@ namespace osu.Game.Screens.RankingV2.Argon
         private Container rulesetIconContainer = null!;
         private StarRatingDisplay starRatingDisplay = null!;
         private MarqueeContainer difficultyText = null!;
-
-        private CancellationTokenSource? difficultyRetrievalCancellation;
 
         [BackgroundDependencyLoader]
         private void load(OverlayColourProvider colourProvider)
@@ -168,6 +162,8 @@ namespace osu.Game.Screens.RankingV2.Argon
                                                 Origin = Anchor.CentreLeft,
                                                 Scale = new Vector2(1.2f),
                                                 Margin = new MarginPadding { Right = 5, },
+
+                                                Current = { BindTarget = starDifficulty },
                                             },
                                             new Container
                                             {
@@ -198,6 +194,7 @@ namespace osu.Game.Screens.RankingV2.Argon
             base.LoadComplete();
 
             score.BindValueChanged(_ => updateScore(), true);
+            starDifficulty.BindValueChanged(_ => updateStarDifficulty(), true);
         }
 
         private void updateScore()
@@ -236,23 +233,20 @@ namespace osu.Game.Screens.RankingV2.Argon
 
                 return flow;
             };
+        }
 
-            difficultyRetrievalCancellation?.Cancel();
-            difficultyRetrievalCancellation = new CancellationTokenSource();
-            difficultyCache.GetDifficultyAsync(score.Value.Beatmap, ruleset.RulesetInfo, score.Value.Mods.Select(m => m.ToMod(ruleset)),
-                               cancellationToken: difficultyRetrievalCancellation.Token)
-                           .ContinueWith(t =>
-                           {
-                               var difficulty = t.GetResultSafely() ?? new StarDifficulty(score.Value.Beatmap.StarRating, 0);
-                               Schedule(() =>
-                               {
-                                   starRatingDisplay.Current.Value = difficulty;
+        private void updateStarDifficulty()
+        {
+            starRatingDisplay.Current.Value = starDifficulty.Value;
+        }
 
-                                   var col = starRatingDisplay.ForegroundTextColour;
-                                   rulesetIconContainer.Colour = col;
-                                   difficultyText.Colour = col;
-                               });
-                           }, TaskContinuationOptions.OnlyOnRanToCompletion);
+        protected override void Update()
+        {
+            base.Update();
+
+            var col = starRatingDisplay.ForegroundTextColour;
+            rulesetIconContainer.Colour = col;
+            difficultyText.Colour = col;
         }
 
         #region ISerialisableDrawable
