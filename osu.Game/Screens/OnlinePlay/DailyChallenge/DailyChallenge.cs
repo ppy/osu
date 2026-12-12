@@ -124,7 +124,7 @@ namespace osu.Game.Screens.OnlinePlay.DailyChallenge
 
             beatmapAvailabilityTracker = new DailyChallengeBeatmapAvailabilityTracker(playlistItem);
 
-            FooterContent.Value = ScreenFooterContent.Argon();
+            FooterContent.Value = ScreenFooterContent.Argon(createLeftFooterButtons, createRightFooterButtons);
         }
 
         [BackgroundDependencyLoader]
@@ -287,42 +287,6 @@ namespace osu.Game.Screens.OnlinePlay.DailyChallenge
                 IsValidMod = _ => false
             });
 
-            FooterContent.Value = ScreenFooterContent.Argon(
-                leftButtons: () =>
-                {
-                    var footerButtonMods = new FooterButtonMods(userModsSelectOverlay)
-                    {
-                        Hotkey = GlobalAction.ToggleModSelection,
-                        Mods = Mods,
-                        Ruleset = Ruleset,
-                        RequestDeselectAllMods = () =>
-                        {
-                            if (userModsSelectOverlay.State.Value == Visibility.Visible)
-                                userModsSelectOverlay.DeselectAll();
-                            else
-                                userMods.Value = Array.Empty<Mod>();
-                        },
-                        Enabled = { Value = false },
-                    };
-
-                    // This needs to be done in such a roundabout way because `ScreenFooter` sets
-                    // the show overlay `Action` while adding the button to the footer, which in
-                    // turn sets `Enabled` to true.
-                    // We set `Enabled` in `OnLoadComplete` to ensure we update enabled state
-                    // after this has happened.
-                    footerButtonMods.OnLoadComplete += _ => footerButtonMods.Enabled.Value = playlistItem.AllowedMods.Length > 0;
-
-                    return [footerButtonMods];
-                },
-                rightButtons: () =>
-                [
-                    new PlaylistsPlayButton(room)
-                    {
-                        Action = startPlay,
-                    },
-                ]
-            );
-
             if (playlistItem.AllowedMods.Any())
             {
                 var rulesetInstance = rulesets.GetRuleset(playlistItem.RulesetID)!.CreateInstance();
@@ -475,6 +439,41 @@ namespace osu.Game.Screens.OnlinePlay.DailyChallenge
                     this.Exit();
             }
         }
+
+        private IReadOnlyList<ScreenFooterButton> createLeftFooterButtons()
+        {
+            var footerButtonMods = new FooterButtonMods(userModsSelectOverlay)
+            {
+                Hotkey = GlobalAction.ToggleModSelection,
+                Mods = Mods,
+                Ruleset = Ruleset,
+                RequestDeselectAllMods = () =>
+                {
+                    if (userModsSelectOverlay.State.Value == Visibility.Visible)
+                        userModsSelectOverlay.DeselectAll();
+                    else
+                        userMods.Value = Array.Empty<Mod>();
+                },
+                Enabled = { Value = false },
+            };
+
+            // This needs to be done in such a roundabout way because `ScreenFooter` sets
+            // the show overlay `Action` while adding the button to the footer, which in
+            // turn sets `Enabled` to true.
+            // We set `Enabled` in `OnLoadComplete` to ensure we update enabled state
+            // after this has happened.
+            footerButtonMods.OnLoadComplete += _ => footerButtonMods.Enabled.Value = playlistItem.AllowedMods.Length > 0;
+
+            return [footerButtonMods];
+        }
+
+        private IReadOnlyList<ShearedButton> createRightFooterButtons() =>
+        [
+            new PlaylistsPlayButton(room)
+            {
+                Action = startPlay,
+            },
+        ];
 
         public override void OnEntering(ScreenTransitionEvent e)
         {
