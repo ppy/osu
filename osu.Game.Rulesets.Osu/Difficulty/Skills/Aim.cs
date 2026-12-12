@@ -57,9 +57,9 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
 
         private double calculateAdjustedDifficulty(DifficultyHitObject current)
         {
-            const double skill_multiplier_snap = 78.3;
-            const double skill_multiplier_agility = 32.5;
-            const double skill_multiplier_flow = 251.0;
+            const double skill_multiplier_snap = 83.5;
+            const double skill_multiplier_agility = 39.9;
+            const double skill_multiplier_flow = 252.0;
             const double skill_multiplier_spinner = 30.0;
 
             if (current.BaseObject is Spinner)
