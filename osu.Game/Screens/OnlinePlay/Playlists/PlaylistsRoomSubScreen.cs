@@ -158,6 +158,8 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
                 Horizontal = HORIZONTAL_OVERFLOW_PADDING
             };
 
+            FooterContent.Value = ScreenFooterContent.Argon();
+
             beatmapAvailabilityTracker = new PlaylistsBeatmapAvailabilityTracker
             {
                 PlaylistItem = { BindTarget = SelectedItem }
@@ -448,8 +450,6 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
                 // The main content should be hidden until the settings overlay is hidden, signaling the room is ready to be displayed.
                 roomContent.Hide();
                 settingsOverlay.Show();
-
-                FooterContent.Value = ScreenFooterContent.Argon();
             }
             else
             {

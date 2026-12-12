@@ -123,6 +123,8 @@ namespace osu.Game.Screens.OnlinePlay.DailyChallenge
             Padding = new MarginPadding { Horizontal = -HORIZONTAL_OVERFLOW_PADDING };
 
             beatmapAvailabilityTracker = new DailyChallengeBeatmapAvailabilityTracker(playlistItem);
+
+            FooterContent.Value = ScreenFooterContent.Argon();
         }
 
         [BackgroundDependencyLoader]
