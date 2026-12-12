@@ -10,9 +10,9 @@ namespace osu.Game.Localisation
         private const string prefix = @"osu.Game.Resources.Localisation.GlobalActionKeyBinding";
 
         /// <summary>
-        /// "Toggle chat overlay"
+        /// "Toggle chat"
         /// </summary>
-        public static LocalisableString ToggleChat => new TranslatableString(getKey(@"toggle_chat"), @"Toggle chat overlay");
+        public static LocalisableString ToggleChat => new TranslatableString(getKey(@"toggle_chat"), @"Toggle chat");
 
         /// <summary>
         /// "Toggle dashboard"
@@ -120,9 +120,9 @@ namespace osu.Game.Localisation
         public static LocalisableString MusicPlay => new TranslatableString(getKey(@"music_play"), @"Play / pause");
 
         /// <summary>
-        /// "Toggle now playing overlay"
+        /// "Toggle now playing"
         /// </summary>
-        public static LocalisableString ToggleNowPlaying => new TranslatableString(getKey(@"toggle_now_playing"), @"Toggle now playing overlay");
+        public static LocalisableString ToggleNowPlaying => new TranslatableString(getKey(@"toggle_now_playing"), @"Toggle now playing");
 
         /// <summary>
         /// "Previous selection"
