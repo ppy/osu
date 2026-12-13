@@ -42,7 +42,7 @@ namespace osu.Game.Rulesets.Difficulty.Skills
         /// The optimisations remove strain peaks which are too deep to contribute to difficulty with a geometric sum.
         /// Set this to false if all strain peaks are required (e.g. harmonic sum).
         /// </remarks>
-        protected readonly bool UseGeometricSumOptimisations = true;
+        protected readonly bool UseGeometricSumOptimisations;
 
         private readonly List<StrainPeak> strainPeaks = new List<StrainPeak>();
 
@@ -60,11 +60,13 @@ namespace osu.Game.Rulesets.Difficulty.Skills
         /// <param name="mods">The mods.</param>
         /// <param name="decayWeight">The weight by which each strain value decays.</param>
         /// <param name="maxSectionLength">The maximum length of each strain section.</param>
-        protected VariableLengthStrainSkill(Mod[] mods, double decayWeight = 0.9, int maxSectionLength = 400)
+        /// <param name="useGeometricSumOptimisations">Whether to use code optimisations specific to difficulty calculation with a geometric sum.</param>>
+        protected VariableLengthStrainSkill(Mod[] mods, double decayWeight = 0.9, int maxSectionLength = 400, bool useGeometricSumOptimisations = true)
             : base(mods)
         {
             DecayWeight = decayWeight;
             MaxSectionLength = maxSectionLength;
+            UseGeometricSumOptimisations = useGeometricSumOptimisations;
         }
 
         /// <summary>
