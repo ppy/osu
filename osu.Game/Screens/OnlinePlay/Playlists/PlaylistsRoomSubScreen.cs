@@ -163,10 +163,6 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
                 PlaylistItem = { BindTarget = SelectedItem }
             };
 
-            // This is separate from a similar check in `updateGameplayState` because otherwise
-            // entering this screen from another screen which also has a footer will cause it to
-            // briefly disappear.
-
             // This is separate from a similar check in `updateGameplayState` because footer
             // content needs to be set before screen load. If the content were to be set later,
             // the footer would briefly disappear when moving between two screens which both
