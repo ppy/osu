@@ -39,8 +39,8 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
         protected override double ProcessInternal(DifficultyHitObject current)
         {
             const double total_multiplier = 1.0;
-            const double burst_multiplier = 0.98;
-            const double stamina_multiplier = 0.042;
+            const double burst_multiplier = 0.985;
+            const double stamina_multiplier = 0.043;
 
             if (Mods.Any(m => m is OsuModRelax))
                 return 0;
