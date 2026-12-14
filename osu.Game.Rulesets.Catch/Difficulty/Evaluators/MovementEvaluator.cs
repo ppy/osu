@@ -50,18 +50,7 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
 
             distanceAddition *= calculateLinearSpacingPenalty(catchCurrent);
 
-            // Bonus for edge dashes.
-            if (catchCurrent.LastObject.DistanceToHyperDash <= 30.0f && !catchCurrent.LastObject.HyperDash)
-            {
-                // Precision value (time window to hit the note) is lower for higher CS assuming the distance to the hyperdash is fixed.
-                double edgeDashMultiplier = 2.9 + 0.1 * DiffUtils.Pow(circleSize, 0.8);
-                if (catchLast != null && catchLast.LastObject.HyperDash) // Edge dashes are harder when they appear right after a hyperdash.
-                    edgeDashMultiplier *= 1.3;
-                if (catchLast != null && catchCurrent.MovementDirection == catchLast.MovementDirection)
-                    edgeDashMultiplier *= 0.75; // Edge dashes in the middle of the streams are easier for both precision and positioning.
-
-                distanceAddition *= 1.0 + edgeDashMultiplier * (30 - catchCurrent.LastObject.DistanceToHyperDash) / 30;
-            }
+            distanceAddition *= calculateEdgeDashBonus(catchCurrent, catchLast, circleSize);
 
             // There is an edge case where horizontal back and forth sliders create "buzz" patterns which are repeated "movements" with a distance lower than
             // the platter's width but high enough to be considered a movement due to the absolute_player_positioning_error and NORMALIZED_HALF_CATCHER_WIDTH offsets
@@ -160,6 +149,23 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
             }
 
             return DiffUtils.Pow(0.5, linearSpacingCount);
+        }
+
+        private static double calculateEdgeDashBonus(CatchDifficultyHitObject current, CatchDifficultyHitObject? last, double circleSize)
+        {
+            if (current.LastObject.DistanceToHyperDash > 30.0f || current.LastObject.HyperDash)
+                return 1;
+
+            // Precision value (time window to hit the note) is lower for higher CS assuming the distance to the hyperdash is fixed.
+            double edgeDashMultiplier = 2.9 + 0.1 * DiffUtils.Pow(circleSize, 0.8);
+
+            if (last != null && last.LastObject.HyperDash)
+                edgeDashMultiplier *= 1.3; // Edge dashes are harder when they appear right after a hyperdash.
+
+            if (last != null && current.MovementDirection == last.MovementDirection)
+                edgeDashMultiplier *= 0.75; // Edge dashes in the middle of the streams are easier for both precision and positioning.
+
+            return 1 + edgeDashMultiplier * (30 - current.LastObject.DistanceToHyperDash) / 30;
         }
     }
 }
