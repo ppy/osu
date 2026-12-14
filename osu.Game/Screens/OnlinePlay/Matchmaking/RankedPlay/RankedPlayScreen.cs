@@ -17,6 +17,7 @@ using osu.Framework.Screens;
 using osu.Game.Audio;
 using osu.Game.Beatmaps;
 using osu.Game.Database;
+using osu.Game.Graphics;
 using osu.Game.Graphics.Cursor;
 using osu.Game.Online.API;
 using osu.Game.Online.API.Requests.Responses;
@@ -133,7 +134,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.RankedPlay
                 backgroundMusic = new BackgroundMusicManager(),
                 new RankedPlayBeatmapAvailabilityTracker(),
                 new ScrollAdjustsVolume(),
-                content = new InverseScalingDrawSizePreservingFillContainer
+                content = new ScaleRestrainingContainer
                 {
                     Anchor = Anchor.Centre,
                     Origin = Anchor.Centre,

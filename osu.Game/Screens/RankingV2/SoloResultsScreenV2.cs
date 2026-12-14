@@ -134,10 +134,6 @@ namespace osu.Game.Screens.RankingV2
                                 AutoSizeAxes = Axes.Y,
                                 AutoSizeEasing = Easing.OutQuint,
                                 AutoSizeDuration = 300,
-                                Padding = new MarginPadding
-                                {
-                                    Bottom = ScreenFooter.HEIGHT,
-                                },
                                 Children = new[]
                                 {
                                     new Box
@@ -274,7 +270,7 @@ namespace osu.Game.Screens.RankingV2
                 // This creates a problem as the naive solution of specifying relative sizing along Y axis will result in zero height.
                 // This does the height transfer manually instead to make work.
                 mainScreen.Height = DrawHeight;
-                extendedScreenHeightEnforcer.Height = DrawHeight - ScreenFooter.HEIGHT;
+                extendedScreenHeightEnforcer.Height = DrawHeight;
                 drawSizeLayout.Validate();
             }
         }

@@ -49,16 +49,6 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
     public partial class PlaylistsRoomSubScreen : OnlinePlaySubScreen, IPreviewTrackOwner
     {
         /// <summary>
-        /// Footer height.
-        /// </summary>
-        private const float footer_height = ScreenFooter.HEIGHT;
-
-        /// <summary>
-        /// Padding between content and footer.
-        /// </summary>
-        private const float footer_padding = 30;
-
-        /// <summary>
         /// Internal padding of the content.
         /// </summary>
         private const float content_padding = 20;
@@ -186,11 +176,7 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
                         new Container
                         {
                             RelativeSizeAxes = Axes.Both,
-                            Padding = new MarginPadding
-                            {
-                                Horizontal = 30,
-                                Bottom = footer_height + footer_padding
-                            },
+                            Padding = new MarginPadding(30),
                             Children = new[]
                             {
                                 roomContent = new GridContainer

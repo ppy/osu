@@ -4,11 +4,14 @@
 using osu.Game.Graphics.Containers;
 using osuTK;
 
-namespace osu.Game.Screens.OnlinePlay.Matchmaking
+namespace osu.Game.Graphics
 {
-    public partial class InverseScalingDrawSizePreservingFillContainer : ScalingContainer.ScalingDrawSizePreservingFillContainer
+    public partial class ScaleRestrainingContainer : ScalingContainer.ScalingDrawSizePreservingFillContainer
     {
-        public InverseScalingDrawSizePreservingFillContainer()
+        public float MinScale = 0.9f;
+        public float MaxScale = 1.1f;
+
+        public ScaleRestrainingContainer()
             : base(true)
         {
         }

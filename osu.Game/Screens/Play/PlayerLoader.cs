@@ -244,10 +244,6 @@ namespace osu.Game.Screens.Play
                     Origin = Anchor.TopRight,
                     RelativeSizeAxes = Axes.Y,
                     Width = SettingsToolboxGroup.CONTAINER_WIDTH + padding * 2,
-                    Padding = new MarginPadding
-                    {
-                        Bottom = ScreenFooter.HEIGHT
-                    },
                     RowDimensions =
                     [
                         new Dimension(),

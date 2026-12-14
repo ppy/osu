@@ -189,6 +189,7 @@ namespace osu.Game
         public virtual StableStorage GetStorageForStableInstall() => null;
 
         private float toolbarOffset => (Toolbar?.Position.Y ?? 0) + (Toolbar?.DrawHeight ?? 0);
+        private float footerOffset => ScreenFooter.DrawHeight * (1 - (ScreenFooter.Y / ScreenFooterButton.HEIGHT));
 
         private IdleTracker idleTracker;
 
@@ -1129,29 +1130,26 @@ namespace osu.Game
                                 inputReceptor = new ScreenFooter.InputReceptor(),
                                 ScreenStack = new OsuScreenStack { RelativeSizeAxes = Axes.Both },
                                 logoContainer = new Container { RelativeSizeAxes = Axes.Both },
-                                // TODO: what is this? why is this?
-                                // TODO: this is being screen scaled even though it's probably AN OVERLAY.
-                                footerBasedOverlayContent = new Container
-                                {
-                                    Depth = -1,
-                                    RelativeSizeAxes = Axes.Both,
-                                },
-                                new PopoverContainer
-                                {
-                                    // Ensure the footer is displayed above any content and/or overlays.
-                                    Depth = -1,
-                                    RelativeSizeAxes = Axes.Both,
-                                    Child = screenStackFooter = new ScreenStackFooter(ScreenStack, inputReceptor)
-                                    {
-                                        // TODO: this is really really weird and should not exist.
-                                        RequestLogoInFront = inFront => ScreenContainer.ChangeChildDepth(logoContainer, inFront ? float.MinValue : 0),
-                                        BackButtonPressed = handleBackButton
-                                    },
-                                },
                             }
                         },
                     }
                 },
+                footerBasedOverlayContent = new Container
+                {
+                    RelativeSizeAxes = Axes.Both,
+                },
+                new PopoverContainer
+                {
+                    // Ensure the footer is displayed above any content and/or overlays.
+                    RelativeSizeAxes = Axes.Both,
+                    Child = screenStackFooter = new ScreenStackFooter(ScreenStack, inputReceptor)
+                    {
+                        // TODO: this is really really weird and should not exist.
+                        RequestLogoInFront = inFront => ScreenContainer.ChangeChildDepth(logoContainer, inFront ? float.MinValue : 0),
+                        BackButtonPressed = handleBackButton
+                    },
+                },
+                logoContainer.CreateProxy(),
                 overlayOffsetContainer = new Container
                 {
                     RelativeSizeAxes = Axes.Both,
@@ -1773,7 +1771,11 @@ namespace osu.Game
         {
             base.UpdateAfterChildren();
 
-            ScreenOffsetContainer.Padding = new MarginPadding { Top = toolbarOffset };
+            ScreenOffsetContainer.Padding = new MarginPadding
+            {
+                Top = toolbarOffset,
+                Bottom = footerOffset,
+            };
             overlayOffsetContainer.Padding = new MarginPadding { Top = toolbarOffset };
 
             adjustGlobalScreenOffset();
