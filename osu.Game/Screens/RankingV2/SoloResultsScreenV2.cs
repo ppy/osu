@@ -29,11 +29,15 @@ using osu.Game.Overlays;
 using osu.Game.Rulesets;
 using osu.Game.Rulesets.Difficulty;
 using osu.Game.Rulesets.Mods;
+using osu.Game.Rulesets.Scoring;
+using osu.Game.Rulesets.UI;
 using osu.Game.Scoring;
 using osu.Game.Screens.Footer;
 using osu.Game.Screens.Play;
+using osu.Game.Screens.Play.Leaderboards;
 using osu.Game.Screens.RankingV2.Extended;
 using osu.Game.Skinning;
+using osu.Game.Utils;
 
 namespace osu.Game.Screens.RankingV2
 {
@@ -123,13 +127,7 @@ namespace osu.Game.Screens.RankingV2
                         AutoSizeAxes = Axes.Y,
                         Children =
                         [
-                            mainScreen = new SkinnableContainer(new GlobalSkinnableContainerLookup(GlobalSkinnableContainers.Results))
-                            {
-                                RelativeSizeAxes = Axes.X,
-                                // set so that child components can load themselves fully
-                                // even when the entire container is hidden
-                                AlwaysPresent = true,
-                            },
+                            mainScreen = new SkinnableResultsContainer(),
                             extendedView = new Container
                             {
                                 RelativeSizeAxes = Axes.X,
@@ -512,6 +510,33 @@ namespace osu.Game.Screens.RankingV2
 
             if (mainScreen.IsNotNull())
                 mainScreen.OnComponentsLoaded -= updateFooterContent;
+        }
+
+        private partial class SkinnableResultsContainer : SkinnableContainer
+        {
+            public SkinnableResultsContainer()
+                : base(new GlobalSkinnableContainerLookup(GlobalSkinnableContainers.Results))
+            {
+                RelativeSizeAxes = Axes.X;
+                // set so that child components can load themselves fully
+                // even when the entire container is hidden
+                AlwaysPresent = true;
+            }
+
+            protected override IReadOnlyDependencyContainer CreateChildDependencies(IReadOnlyDependencyContainer parent)
+                => new DependencyIsolationContainer(base.CreateChildDependencies(parent))
+                {
+                    BlockedTypes =
+                    [
+                        typeof(Player),
+                        typeof(GameplayState),
+                        typeof(ScoreProcessor),
+                        typeof(HealthProcessor),
+                        typeof(DrawableRuleset),
+                        typeof(IGameplayClock),
+                        typeof(IGameplayLeaderboardProvider),
+                    ]
+                };
         }
     }
 }
