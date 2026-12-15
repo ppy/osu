@@ -372,7 +372,7 @@ namespace osu.Game.Screens.Select
                     if (modSelectOverlay.State.Value == Visibility.Visible)
                         modSelectOverlay.DeselectAll();
                     else
-                        Mods.Value = Array.Empty<Mod>();
+                        mods.Value = Array.Empty<Mod>();
                 }
             },
             new FooterButtonRandom
@@ -680,8 +680,6 @@ namespace osu.Game.Screens.Select
 
         public override void OnEntering(ScreenTransitionEvent e)
         {
-            mods.BindTo(Mods);
-
             base.OnEntering(e);
 
             this.FadeIn();
@@ -690,8 +688,6 @@ namespace osu.Game.Screens.Select
 
         public override void OnResuming(ScreenTransitionEvent e)
         {
-            mods.BindTo(Mods);
-
             base.OnResuming(e);
 
             this.FadeIn(fade_duration, Easing.OutQuint);
@@ -712,7 +708,6 @@ namespace osu.Game.Screens.Select
 
         public override void OnSuspending(ScreenTransitionEvent e)
         {
-            mods.UnbindBindings();
 
             carousel.VisuallyFocusSelected = true;
 
@@ -732,11 +727,13 @@ namespace osu.Game.Screens.Select
 
         private void onArrivingAtScreen()
         {
+            mods.BindTo(Mods);
+
             modSelectOverlay.Beatmap.BindTo(Beatmap);
             modSelectOverlay.Ruleset.BindTo(Ruleset);
             // required due to https://github.com/ppy/osu-framework/issues/3218
             modSelectOverlay.SelectedMods.Disabled = false;
-            modSelectOverlay.SelectedMods.BindTo(Mods);
+            modSelectOverlay.SelectedMods.BindTo(mods);
 
             carousel.VisuallyFocusSelected = false;
 
@@ -780,10 +777,12 @@ namespace osu.Game.Screens.Select
 
             Beatmap.ValueChanged -= updateVariousState;
 
-            modSelectOverlay.SelectedMods.UnbindFrom(Mods);
+            modSelectOverlay.SelectedMods.UnbindFrom(mods);
             modSelectOverlay.Ruleset.UnbindFrom(Ruleset);
             modSelectOverlay.Beatmap.UnbindFrom(Beatmap);
             modSelectOverlay.Hide();
+
+            mods.UnbindBindings();
 
             updateWedgeVisibility();
 
