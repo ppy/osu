@@ -39,7 +39,7 @@ namespace osu.Game.Skinning.Components
         private IBindable<IScoreInfo> score { get; set; } = null!;
 
         [Resolved]
-        private IBindable<PerformanceBreakdown?> performanceBreakdown { get; set; } = new Bindable<PerformanceBreakdown?>();
+        private IBindable<PerformanceBreakdown?>? performanceBreakdown { get; set; }
 
         private readonly Bindable<ScoringMode> scoringMode = new Bindable<ScoringMode>();
         private readonly OsuSpriteText text;
@@ -73,7 +73,7 @@ namespace osu.Game.Skinning.Components
 
             score.BindValueChanged(_ => updateText());
             scoringMode.BindValueChanged(_ => updateText());
-            performanceBreakdown.BindValueChanged(_ => updateText());
+            performanceBreakdown?.BindValueChanged(_ => updateText());
             updateText();
         }
 
@@ -190,7 +190,7 @@ namespace osu.Game.Skinning.Components
                     return score.Value.Date.ToLocalisableString(@"G");
 
                 case ScoreAttribute.PP:
-                    double? pp = performanceBreakdown.Value?.Performance.Total ?? score.Value.PP;
+                    double? pp = performanceBreakdown?.Value?.Performance.Total ?? score.Value.PP;
                     return pp != null ? LocalisableString.Interpolate($@"{(int)Math.Round(pp.Value, MidpointRounding.AwayFromZero)}pp") : "-";
 
                 case ScoreAttribute.Rank:
@@ -200,7 +200,7 @@ namespace osu.Game.Skinning.Components
                     return formatMods(score.Value.Mods, ruleset);
 
                 case ScoreAttribute.MaxPP:
-                    double? maxPP = performanceBreakdown.Value?.PerfectPerformance.Total;
+                    double? maxPP = performanceBreakdown?.Value?.PerfectPerformance.Total;
                     return maxPP != null ? LocalisableString.Interpolate($@"{(int)Math.Round(maxPP.Value, MidpointRounding.AwayFromZero)}pp") : "-";
 
                 default:
