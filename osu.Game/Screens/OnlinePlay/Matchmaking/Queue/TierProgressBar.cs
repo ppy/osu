@@ -70,11 +70,10 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
 
         private readonly LayoutValue layout = new LayoutValue(Invalidation.DrawSize);
 
-        public readonly Bindable<bool> SoundEnabled = new Bindable<bool>(true);
-        private double sampleLastPlaybackTime;
-        private float lastTickValue;
-        private readonly Bindable<double> tickPlaybackPitch = new Bindable<double>();
-        private DrawableSample? tickSample;
+        /// <summary>
+        /// Whether to play samples and additional fla
+        /// </summary>
+        public readonly Bindable<bool> WithFlair = new Bindable<bool>(true);
 
         public TierProgressBar()
         {
@@ -128,20 +127,6 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
             AddLayout(layout);
         }
 
-        private void playRatingChangeAudioFeedback(ValueChangedEvent<float> obj)
-        {
-            if (!SoundEnabled.Value || Time.Current - sampleLastPlaybackTime <= 30)
-                return;
-
-            if (Math.Abs(obj.NewValue - lastTickValue) < 1)
-                return;
-
-            tickSample?.Play();
-
-            sampleLastPlaybackTime = Time.Current;
-            lastTickValue = obj.NewValue;
-        }
-
         [BackgroundDependencyLoader]
         private void load(OverlayColourProvider colourProvider, AudioManager audio)
         {
@@ -151,7 +136,8 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
             updateDivisionSegmentSizes();
 
             AddInternal(tickSample = new DrawableSample(audio.Samples.Get(@"Multiplayer/Matchmaking/Ranked/rank-tier-xp")));
-            tickSample.Frequency.BindTarget = tickPlaybackPitch;
+            tickSample.Frequency.BindTo(tickPlaybackPitch);
+
             currentRatingInstantaneous.ValueChanged += playRatingChangeAudioFeedback;
         }
 
@@ -207,7 +193,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
 
         private static readonly IEasingFunction next_div_display_fade = new CubicBezierEasingFunction(0.5, 0, 0.5, 1);
 
-        public void UpdateState(MatchmakingUserStats newState)
+        public void UpdateState(MatchmakingUserStats newState) // TODO: why isn't this a bindable?
         {
             if (newState.Rating < lowerBound || newState.Rating > upperBound)
                 throw new ArgumentException("Rating is outside the division bounds.");
@@ -220,15 +206,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
                 ? flow_easing_small_change
                 : flow_easing;
 
-            int newValue = newState.Rating;
-            int currentRating = currentState.Value.Rating;
-
-            int distance = Math.Abs(newValue - currentRating);
-            double pitchChangeAmount = Math.Min(1, (double)distance / displayed_rating_range);
-            double targetPitch = Math.Clamp(newValue > currentRating ? 1 + pitchChangeAmount : 1 - pitchChangeAmount, 0.7f, 3f);
-
-            tickPlaybackPitch.Value = 1;
-            this.TransformBindableTo(tickPlaybackPitch, targetPitch, rating_change_duration, rating_change_easing);
+            playChangeSample(newState.Rating - currentState.Value.Rating);
 
             currentState.Value = newState;
 
@@ -273,5 +251,41 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
             float filledBarLength = rating * widthPerRating;
             return -filledBarLength + segmentWindow.DrawWidth / 2;
         }
+
+        #region sound design
+
+        private double sampleLastPlaybackTime;
+        private float lastTickValue;
+        private readonly Bindable<double> tickPlaybackPitch = new Bindable<double>();
+        private DrawableSample? tickSample;
+
+        private void playRatingChangeAudioFeedback(ValueChangedEvent<float> obj)
+        {
+            if (!WithFlair.Value || Time.Current - sampleLastPlaybackTime <= 30)
+                return;
+
+            if (Math.Abs(obj.NewValue - lastTickValue) < 1)
+                return;
+
+            tickSample?.Play();
+
+            sampleLastPlaybackTime = Time.Current;
+            lastTickValue = obj.NewValue;
+        }
+
+        private void playChangeSample(int change)
+        {
+            if (!WithFlair.Value)
+                return;
+
+            int distance = Math.Abs(change);
+            double pitchChangeAmount = Math.Min(1, (double)distance / displayed_rating_range);
+            double targetPitch = Math.Clamp(change > 0 ? 1 + pitchChangeAmount : 1 - pitchChangeAmount, 0.7f, 3f);
+
+            tickPlaybackPitch.Value = 1;
+            this.TransformBindableTo(tickPlaybackPitch, targetPitch, rating_change_duration, rating_change_easing);
+        }
+
+        #endregion
     }
 }

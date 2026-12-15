@@ -55,7 +55,7 @@ namespace osu.Game.Tests.Visual.RankedPlay
             AddStep("create", () =>
             {
                 var bar = createProgressBar();
-                bar.SoundEnabled.BindTarget = soundEnabled;
+                bar.WithFlair.BindTarget = soundEnabled;
                 Child = bar;
             });
         }
