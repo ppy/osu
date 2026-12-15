@@ -200,7 +200,7 @@ namespace osu.Game.Screens.RankingV2.Extended
 
             accuracy.Value = (statisticsUpdate.Value.After.Accuracy / 100).FormatAccuracy();
 
-            double accuracyDelta = statisticsUpdate.Value.After.Accuracy - statisticsUpdate.Value.Before.Accuracy;
+            double accuracyDelta = (statisticsUpdate.Value.After.Accuracy - statisticsUpdate.Value.Before.Accuracy) / 100;
             (accuracy.Difference, accuracy.DifferenceKind) = accuracyDelta switch
             {
                 < 0 => (accuracyDelta.FormatAccuracy(), StatisticValue.Kind.Loss),

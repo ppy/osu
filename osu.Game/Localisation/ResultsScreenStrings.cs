@@ -36,6 +36,11 @@ namespace osu.Game.Localisation
         public static LocalisableString PerformancePointsHeader => new TranslatableString(getKey(@"performance_points_header"), @"Performance");
 
         /// <summary>
+        /// "Perfect performance"
+        /// </summary>
+        public static LocalisableString PerfectPerformancePointsHeader => new TranslatableString(getKey(@"perfect_performance_points_header"), @"Perfect performance");
+
+        /// <summary>
         /// "Personal best"
         /// </summary>
         public static LocalisableString PersonalBest => new TranslatableString(getKey(@"personal_best"), @"Personal best");

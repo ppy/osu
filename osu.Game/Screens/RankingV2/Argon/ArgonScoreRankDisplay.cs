@@ -25,7 +25,6 @@ using osu.Game.Online.Leaderboards;
 using osu.Game.Overlays;
 using osu.Game.Rulesets.Scoring;
 using osu.Game.Scoring;
-using osu.Game.Screens.Footer;
 using osu.Game.Screens.RankingV2.Legacy;
 using osu.Game.Skinning;
 using osuTK;
@@ -48,8 +47,7 @@ namespace osu.Game.Screens.RankingV2.Argon
         /// </summary>
         public const double ACCURACY_TRANSFORM_DELAY = 50;
 
-        public bool CanBeScaled(Axes axes) => false;
-        public bool CanBeMoved => false;
+        public bool CanBeScaled(Axes axes) => axes == Axes.Both;
 
         public bool CanBePlaced(IEnumerable<ISerialisableDrawable> otherComponents)
             => !otherComponents.OfType<ArgonScoreRankDisplay>().Any()
@@ -89,12 +87,9 @@ namespace osu.Game.Screens.RankingV2.Argon
         [BackgroundDependencyLoader]
         private void load(OverlayColourProvider colourProvider)
         {
+            // this size spec can remain here, because this component is only permitted to scale by both axes
+            // which changes `Scale` not `Size`
             Size = new Vector2(540);
-
-            Anchor = Anchor.CentreRight;
-            Origin = Anchor.CentreRight;
-
-            Y = -ScreenFooter.HEIGHT / 2f;
 
             InternalChildren =
             [

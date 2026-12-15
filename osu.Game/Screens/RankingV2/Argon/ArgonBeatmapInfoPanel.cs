@@ -56,12 +56,17 @@ namespace osu.Game.Screens.RankingV2.Argon
         private StarRatingDisplay starRatingDisplay = null!;
         private MarqueeContainer difficultyText = null!;
 
+        public ArgonBeatmapInfoPanel()
+        {
+            // default size specifications must reside in constructor specifically so that users can customise them
+            // putting them in BDL will lead to user values getting overridden by defaults
+            Width = WIDTH;
+            Height = HEIGHT;
+        }
+
         [BackgroundDependencyLoader]
         private void load(OverlayColourProvider colourProvider)
         {
-            Width = WIDTH;
-            Height = HEIGHT;
-
             InternalChildren =
             [
                 content = new Container

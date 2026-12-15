@@ -183,7 +183,7 @@ namespace osu.Game.Screens.RankingV2
             {
                 AddInternal(new HotkeyRetryOverlay
                 {
-                    Action = PerformRetry
+                    Action = () => PerformRetry(quick: true),
                 });
             }
         }
@@ -361,12 +361,12 @@ namespace osu.Game.Screens.RankingV2
 
         #region Operations
 
-        public void PerformRetry()
+        public void PerformRetry(bool quick)
         {
             if (!this.IsCurrentScreen())
                 return;
 
-            player?.Restart(true);
+            player?.Restart(quick);
         }
 
         public void WatchReplay()
@@ -416,18 +416,7 @@ namespace osu.Game.Screens.RankingV2
         {
             // button widths mostly arbitrary, but chosen to ensure no overflows at 4:3 aspect ratio
             if (AllowWatchingReplay)
-            {
-                yield return new ShearedButtonWithIcon
-                {
-                    Width = 150,
-                    Text = ResultsScreenStrings.WatchReplayFooterButtonText,
-                    Icon = OsuIcon.Reel,
-                    Action = WatchReplay,
-                    DarkerColour = colours.Lime3,
-                    LighterColour = colours.Lime4,
-                    Enabled = { BindTarget = canWatchReplay },
-                };
-            }
+                yield return new FooterButtonWatchReplay();
 
             if (CanRetry)
             {
@@ -436,10 +425,40 @@ namespace osu.Game.Screens.RankingV2
                     Width = 150,
                     Text = ResultsScreenStrings.PlayAgainFooterButtonText,
                     Icon = OsuIcon.ArrowCycle,
-                    Action = PerformRetry,
+                    Action = () => PerformRetry(quick: false),
                     DarkerColour = colours.Blue3,
                     LighterColour = colours.Blue4,
                 };
+            }
+        }
+
+        private partial class FooterButtonWatchReplay : ShearedButtonWithIcon
+        {
+            [Resolved]
+            private IResultsScreenV2 results { get; set; } = null!;
+
+            private readonly IBindable<bool> canWatchReplay = new BindableBool();
+
+            public FooterButtonWatchReplay()
+            {
+                Width = 150;
+                Text = ResultsScreenStrings.WatchReplayFooterButtonText;
+                Icon = OsuIcon.Reel;
+            }
+
+            [BackgroundDependencyLoader]
+            private void load(OsuColour colours)
+            {
+                DarkerColour = colours.Lime3;
+                LighterColour = colours.Lime4;
+            }
+
+            protected override void LoadComplete()
+            {
+                base.LoadComplete();
+
+                canWatchReplay.BindTo(results.CanWatchReplay);
+                canWatchReplay.BindValueChanged(_ => Action = canWatchReplay.Value ? results.WatchReplay : null, true);
             }
         }
 

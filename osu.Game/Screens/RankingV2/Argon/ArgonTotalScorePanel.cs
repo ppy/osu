@@ -63,12 +63,17 @@ namespace osu.Game.Screens.RankingV2.Argon
 
         private Bindable<ScoringMode> scoringMode { get; } = new Bindable<ScoringMode>();
 
+        public ArgonTotalScorePanel()
+        {
+            // default size specifications must reside in constructor specifically so that users can customise them
+            // putting them in BDL will lead to user values getting overridden by defaults
+            Width = ArgonBeatmapInfoPanel.WIDTH * 1.3f;
+            Height = 115;
+        }
+
         [BackgroundDependencyLoader]
         private void load(OverlayColourProvider colourProvider, TextureStore textures, OsuConfigManager configManager)
         {
-            Width = ArgonBeatmapInfoPanel.WIDTH * 1.3f;
-            Height = 115;
-
             InternalChildren =
             [
                 scoreContainer = new Container
