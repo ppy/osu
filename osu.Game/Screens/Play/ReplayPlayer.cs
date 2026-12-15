@@ -138,7 +138,10 @@ namespace osu.Game.Screens.Play
                             return;
 
                         ValidForResume = false;
-                        this.Push(new SoloResultsScreen(Score.ScoreInfo));
+                        if (config.Get<bool>(OsuSetting.UseResultsV2))
+                            this.Push(new SoloResultsScreenV2(Score.ScoreInfo));
+                        else
+                            this.Push(new SoloResultsScreen(Score.ScoreInfo));
                     }
                 }
             });
