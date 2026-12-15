@@ -16,6 +16,7 @@ using osu.Game.Localisation;
 using osu.Game.Localisation.SkinComponents;
 using osu.Game.Resources.Localisation.Web;
 using osu.Game.Rulesets;
+using osu.Game.Rulesets.Difficulty;
 using osu.Game.Rulesets.Scoring;
 using osu.Game.Scoring;
 using osu.Game.Scoring.Legacy;
@@ -36,6 +37,9 @@ namespace osu.Game.Skinning.Components
 
         [Resolved]
         private IBindable<IScoreInfo> score { get; set; } = null!;
+
+        [Resolved]
+        private IBindable<PerformanceBreakdown?> performanceBreakdown { get; set; } = new Bindable<PerformanceBreakdown?>();
 
         private readonly Bindable<ScoringMode> scoringMode = new Bindable<ScoringMode>();
         private readonly OsuSpriteText text;
@@ -69,6 +73,7 @@ namespace osu.Game.Skinning.Components
 
             score.BindValueChanged(_ => updateText());
             scoringMode.BindValueChanged(_ => updateText());
+            performanceBreakdown.BindValueChanged(_ => updateText());
             updateText();
         }
 
@@ -157,6 +162,9 @@ namespace osu.Game.Skinning.Components
                 case ScoreAttribute.Mods:
                     return BeatmapsetsStrings.ShowScoreboardHeadersMods;
 
+                case ScoreAttribute.MaxPP:
+                    return ResultsScreenStrings.PerfectPerformancePointsHeader;
+
                 default:
                     return string.Empty;
             }
@@ -182,13 +190,18 @@ namespace osu.Game.Skinning.Components
                     return score.Value.Date.ToLocalisableString(@"G");
 
                 case ScoreAttribute.PP:
-                    return score.Value.PP != null ? LocalisableString.Interpolate($@"{score.Value.PP}pp") : "-";
+                    double? pp = performanceBreakdown.Value?.Performance.Total ?? score.Value.PP;
+                    return pp != null ? LocalisableString.Interpolate($@"{(int)Math.Round(pp.Value, MidpointRounding.AwayFromZero)}pp") : "-";
 
                 case ScoreAttribute.Rank:
                     return score.Value.Rank.ToLocalisableString();
 
                 case ScoreAttribute.Mods:
                     return formatMods(score.Value.Mods, ruleset);
+
+                case ScoreAttribute.MaxPP:
+                    double? maxPP = performanceBreakdown.Value?.PerfectPerformance.Total;
+                    return maxPP != null ? LocalisableString.Interpolate($@"{(int)Math.Round(maxPP.Value, MidpointRounding.AwayFromZero)}pp") : "-";
 
                 default:
                     return string.Empty;
@@ -243,5 +256,6 @@ namespace osu.Game.Skinning.Components
         PP,
         Rank,
         Mods,
+        MaxPP,
     }
 }
