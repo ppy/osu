@@ -34,22 +34,22 @@ namespace osu.Game.Screens.RankingV2
         /// <summary>
         /// Whether the user can retry the beatmap from the results screen.
         /// </summary>
-        bool AllowRetry { get; }
+        bool CanRetry { get; }
 
         /// <summary>
         /// Starts another gameplay session using the current beatmap and mods.
-        /// Will only have an effect if <see cref="AllowRetry"/> is true.
+        /// Will only have an effect if <see cref="CanRetry"/> is true.
         /// </summary>
         void PerformRetry();
 
         /// <summary>
-        /// Whether the user can watch the replay of the completed play from the results screen.
+        /// Whether the user can watch the replay of the current score from the results screen.
         /// </summary>
-        bool AllowWatchingReplay { get; }
+        IBindable<bool> CanWatchReplay { get; }
 
         /// <summary>
         /// Starts watching the replay associated with this score.
-        /// Will only have an effect if <see cref="AllowWatchingReplay"/> is true.
+        /// Will only have an effect if <see cref="CanWatchReplay"/> is true.
         /// </summary>
         void WatchReplay();
 

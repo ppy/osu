@@ -305,7 +305,7 @@ namespace osu.Game.Rulesets.Catch
         {
             IEnumerable<Drawable> leftColumn()
             {
-                yield return new PerformanceBreakdownChartV2(score);
+                yield return new PerformanceBreakdownChartV2();
             }
 
             IEnumerable<Drawable> rightColumn()

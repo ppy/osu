@@ -5,10 +5,8 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using osu.Framework.Allocation;
-using osu.Framework.Extensions;
+using osu.Framework.Bindables;
 using osu.Framework.Extensions.Color4Extensions;
 using osu.Framework.Extensions.LocalisationExtensions;
 using osu.Framework.Graphics;
@@ -17,14 +15,12 @@ using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
 using osu.Framework.Graphics.UserInterface;
 using osu.Framework.Localisation;
-using osu.Game.Beatmaps;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Sprites;
 using osu.Game.Graphics.UserInterface;
 using osu.Game.Localisation;
 using osu.Game.Overlays;
 using osu.Game.Rulesets.Difficulty;
-using osu.Game.Scoring;
 using osu.Game.Screens.RankingV2.Argon;
 using osuTK;
 
@@ -32,10 +28,6 @@ namespace osu.Game.Screens.RankingV2.Extended
 {
     public partial class PerformanceBreakdownChartV2 : StatisticItemPanel
     {
-        private readonly IScoreInfo score;
-
-        private readonly CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
-
         private FillFlowContainer contentFlow = null!;
         private Container pieContainer = null!;
         private LoadingLayer loadingLayer = null!;
@@ -53,12 +45,11 @@ namespace osu.Game.Screens.RankingV2.Extended
         private OsuColour colours { get; set; } = null!;
 
         [Resolved]
-        private BeatmapDifficultyCache difficultyCache { get; set; } = null!;
+        private IBindable<PerformanceBreakdown?> performance { get; set; } = null!;
 
-        public PerformanceBreakdownChartV2(IScoreInfo score)
+        public PerformanceBreakdownChartV2()
             : base(ResultsScreenStrings.PerformanceBreakdownPanelHeader)
         {
-            this.score = score;
         }
 
         [BackgroundDependencyLoader]
@@ -130,38 +121,24 @@ namespace osu.Game.Screens.RankingV2.Extended
                 RelativeSizeAxes = Axes.Both,
                 State = { Value = Visibility.Visible, },
             });
-
-            computePerformance(cancellationTokenSource.Token)
-                .ContinueWith(t => Schedule(() =>
-                {
-                    if (t.GetResultSafely() is PerformanceBreakdown breakdown)
-                        SetPerformance(breakdown);
-                }), TaskContinuationOptions.OnlyOnRanToCompletion);
         }
 
-        private async Task<PerformanceBreakdown?> computePerformance(CancellationToken token)
+        protected override void LoadComplete()
         {
-            var rulesetInstance = score.Ruleset.CreateInstance();
-            var performanceCalculator = rulesetInstance.CreatePerformanceCalculator();
-            if (performanceCalculator == null)
-                return null;
-
-            var mods = score.Mods.Select(m => m.ToMod(rulesetInstance));
-
-            var starsTask = difficultyCache.GetDifficultyAsync(score.Beatmap!, score.Ruleset, mods, token).ConfigureAwait(false);
-            if (await starsTask is not StarDifficulty stars)
-                return null;
-
-            if (stars.DifficultyAttributes == null || stars.PerformanceAttributes == null)
-                return null;
-
-            return new PerformanceBreakdown(
-                await performanceCalculator.CalculateAsync(score, stars.DifficultyAttributes, token).ConfigureAwait(false),
-                stars.PerformanceAttributes);
+            performance.BindValueChanged(_ => SetPerformance(performance.Value), true);
         }
 
-        protected void SetPerformance(PerformanceBreakdown performanceBreakdown)
+        protected void SetPerformance(PerformanceBreakdown? performanceBreakdown)
         {
+            if (performanceBreakdown == null)
+            {
+                pieContainer.Height = pie_height;
+                pieContainer.Clear();
+                contentFlow.FadeOut(300, Easing.OutQuint);
+                loadingLayer.Show();
+                return;
+            }
+
             var toLoad = new List<Drawable>
             {
                 new Circle
@@ -293,13 +270,6 @@ namespace osu.Game.Screens.RankingV2.Extended
         {
             loadingLayer.Hide();
             contentFlow.FadeInFromZero(300, Easing.OutQuint);
-        }
-
-        protected override void Dispose(bool isDisposing)
-        {
-            cancellationTokenSource.Cancel();
-
-            base.Dispose(isDisposing);
         }
     }
 }

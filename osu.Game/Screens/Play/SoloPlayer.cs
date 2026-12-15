@@ -70,7 +70,7 @@ namespace osu.Game.Screens.Play
             {
                 var results = new SoloResultsScreenV2(score)
                 {
-                    AllowRetry = true,
+                    CanRetry = true,
                     IsLocalPlay = true,
                 };
                 if (!score.User.IsBot)

@@ -8,7 +8,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
-using osu.Framework.Extensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Colour;
 using osu.Framework.Graphics.Containers;
@@ -44,7 +43,7 @@ namespace osu.Game.Screens.RankingV2.Extended
         private IBindable<IScoreInfo> score { get; set; } = null!;
 
         [Resolved]
-        private BeatmapDifficultyCache difficultyCache { get; set; } = null!;
+        private IBindable<StarDifficulty> starDifficulty { get; set; } = null!;
 
         private CancellationTokenSource? cancellationTokenSource;
 
@@ -143,6 +142,7 @@ namespace osu.Game.Screens.RankingV2.Extended
                                             {
                                                 Anchor = Anchor.CentreLeft,
                                                 Origin = Anchor.CentreLeft,
+                                                Current = { BindTarget = starDifficulty },
                                             },
                                             difficultyNameFlow = new OsuTextFlowContainer
                                             {
@@ -196,17 +196,6 @@ namespace osu.Game.Screens.RankingV2.Extended
             var rulesetInstance = score.Value.Ruleset.CreateInstance();
             var mods = score.Value.Mods.Select(m => m.ToMod(rulesetInstance)).ToArray();
 
-            difficultyCache.GetDifficultyAsync(score.Value.Beatmap, score.Value.Ruleset, mods, cancellationTokenSource.Token)
-                           .ContinueWith(t =>
-                           {
-                               var difficulty = t.GetResultSafely() ?? new StarDifficulty(score.Value.Beatmap.StarRating, 0);
-                               Schedule(() =>
-                               {
-                                   starRatingDisplay.Current.Value = difficulty;
-                                   applyStarRatingColour();
-                               });
-                           }, TaskContinuationOptions.OnlyOnRanToCompletion);
-
             Task.Run(() =>
             {
                 var token = cancellationTokenSource.Token;
@@ -242,8 +231,6 @@ namespace osu.Game.Screens.RankingV2.Extended
                     statisticsFlow.AddRange(hitObjectCounts);
                     statisticsFlow.AddRange(difficultyStats);
 
-                    applyStarRatingColour();
-
                     ScheduleAfterChildren(() =>
                     {
                         float statisticWidth = Math.Max(65, statisticsFlow.Max(s => s.LabelWidth));
@@ -258,8 +245,10 @@ namespace osu.Game.Screens.RankingV2.Extended
             }, cancellationTokenSource.Token);
         }
 
-        private void applyStarRatingColour()
+        protected override void Update()
         {
+            base.Update();
+
             var col = starRatingDisplay.ForegroundTextColour;
             difficultyNameFlow.Colour = col;
             foreach (var statistic in statisticsFlow.OfType<BeatmapTitleWedge.StatisticDifficulty>())

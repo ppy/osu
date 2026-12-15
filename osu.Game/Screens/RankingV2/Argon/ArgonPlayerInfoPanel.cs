@@ -242,7 +242,7 @@ namespace osu.Game.Screens.RankingV2.Argon
             content.FadeOut()
                    .MoveToOffset(new Vector2(-50, 0));
 
-            using (BeginAbsoluteSequence(startTime))
+            using (BeginAbsoluteSequence(startTime - ArgonScoreRankDisplay.TRANSITION_OVERLAP))
             {
                 content.FadeIn(transition_duration, Easing.OutQuint)
                        .MoveToOffset(new Vector2(50, 0), transition_duration, Easing.OutQuint);

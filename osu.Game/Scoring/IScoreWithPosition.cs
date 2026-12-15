@@ -42,5 +42,6 @@ namespace osu.Game.Scoring
         public IEnumerable<IConfiguredMod> Mods => Score.Mods;
         public IReadOnlyDictionary<HitResult, int> Statistics => Score.Statistics;
         public IReadOnlyDictionary<HitResult, int> MaximumStatistics => Score.MaximumStatistics;
+        public bool IsReplayAvailable => Score.IsReplayAvailable;
     }
 }

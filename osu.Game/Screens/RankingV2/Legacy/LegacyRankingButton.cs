@@ -99,7 +99,7 @@ namespace osu.Game.Screens.RankingV2.Legacy
         [BackgroundDependencyLoader]
         private void load(IResultsScreenV2? results)
         {
-            if (results?.AllowRetry == true)
+            if (results?.CanRetry == true)
                 Action = results.PerformRetry;
             else
                 Alpha = 0;
@@ -114,13 +114,21 @@ namespace osu.Game.Screens.RankingV2.Legacy
         {
         }
 
+        private readonly IBindable<bool> canWatchReplay = new BindableBool(true);
+
         [BackgroundDependencyLoader]
         private void load(IResultsScreenV2? results)
         {
-            if (results?.AllowWatchingReplay == true)
+            if (results != null)
+            {
+                canWatchReplay.BindTo(results.CanWatchReplay);
                 Action = results.WatchReplay;
-            else
-                Alpha = 0;
+            }
+        }
+
+        protected override void LoadComplete()
+        {
+            canWatchReplay.BindValueChanged(val => Alpha = val.NewValue ? 1 : 0, true);
         }
     }
 }

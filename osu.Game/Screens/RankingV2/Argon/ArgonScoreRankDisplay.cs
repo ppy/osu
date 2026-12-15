@@ -11,18 +11,22 @@ using osu.Framework.Extensions.Color4Extensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Colour;
 using osu.Framework.Graphics.Containers;
+using osu.Framework.Graphics.Effects;
 using osu.Framework.Graphics.Shapes;
 using osu.Framework.Graphics.Sprites;
+using osu.Framework.Threading;
 using osu.Framework.Utils;
 using osu.Game.Audio;
 using osu.Game.Configuration;
 using osu.Game.Graphics;
+using osu.Game.Graphics.UserInterface;
 using osu.Game.Localisation.SkinComponents;
 using osu.Game.Online.Leaderboards;
 using osu.Game.Overlays;
 using osu.Game.Rulesets.Scoring;
 using osu.Game.Scoring;
 using osu.Game.Screens.Footer;
+using osu.Game.Screens.RankingV2.Legacy;
 using osu.Game.Skinning;
 using osuTK;
 
@@ -30,6 +34,8 @@ namespace osu.Game.Screens.RankingV2.Argon
 {
     public partial class ArgonScoreRankDisplay : CompositeDrawable, ISerialisableDrawable, IAnimatableSkinnable
     {
+        public const double TRANSITION_OVERLAP = 380;
+
         /// <summary>
         /// SS is displayed as a 1% region, otherwise it would be invisible.
         /// </summary>
@@ -40,11 +46,14 @@ namespace osu.Game.Screens.RankingV2.Argon
         /// <summary>
         /// Delay before the accuracy circle starts filling.
         /// </summary>
-        public const double ACCURACY_TRANSFORM_DELAY = 450;
+        public const double ACCURACY_TRANSFORM_DELAY = 50;
 
         public bool CanBeScaled(Axes axes) => false;
         public bool CanBeMoved => false;
-        public bool CanBePlaced(IEnumerable<ISerialisableDrawable> otherComponents) => !otherComponents.OfType<ArgonScoreRankDisplay>().Any();
+
+        public bool CanBePlaced(IEnumerable<ISerialisableDrawable> otherComponents)
+            => !otherComponents.OfType<ArgonScoreRankDisplay>().Any()
+               && !otherComponents.OfType<LegacyRankingGrade>().Any();
 
         private Container gradedCirclesContainer = null!;
         private GradedCirclesV2 gradedCircles = null!;
@@ -62,6 +71,15 @@ namespace osu.Game.Screens.RankingV2.Argon
         private PoolableSkinnableSample badgeMaxSound = null!;
         private PoolableSkinnableSample swooshUpSound = null!;
 
+        private ScheduledDelegate? scheduledApplause;
+        private PausableSkinnableSound applauseDSound = null!;
+        private PausableSkinnableSound applauseCSound = null!;
+        private PausableSkinnableSound applauseBSound = null!;
+        private PausableSkinnableSound applauseASound = null!;
+        private PausableSkinnableSound applauseSSound = null!;
+
+        private Container content = null!;
+
         [Resolved]
         private IBindable<IScoreInfo> score { get; set; } = null!;
 
@@ -71,68 +89,86 @@ namespace osu.Game.Screens.RankingV2.Argon
         [BackgroundDependencyLoader]
         private void load(OverlayColourProvider colourProvider)
         {
-            Size = new Vector2(640);
+            Size = new Vector2(540);
+
             Anchor = Anchor.CentreRight;
             Origin = Anchor.CentreRight;
+
             Y = -ScreenFooter.HEIGHT / 2f;
-            Masking = true;
 
             InternalChildren =
             [
-                new CircularContainer
+                content = new Container
                 {
                     RelativeSizeAxes = Axes.Both,
-                    Width = 2,
-                    Masking = true,
-                    EdgeEffect = ArgonBeatmapInfoPanel.CreateShadowEdgeEffect(),
-                    Child = new Box
+                    AlwaysPresent = true,
+                    Children = new Drawable[]
                     {
-                        RelativeSizeAxes = Axes.Both,
-                        Colour = ColourInfo.GradientHorizontal(
-                            colourProvider.Background4.Opacity(0.99f),
-                            colourProvider.Background4.Opacity(0.9f)
-                        ),
-                    },
-                },
-                new Container
-                {
-                    RelativeSizeAxes = Axes.Both,
-                    Padding = new MarginPadding(20),
-                    Children =
-                    [
-                        gradedCirclesContainer = new CircularContainer
+                        new Container
                         {
                             RelativeSizeAxes = Axes.Both,
+                            Anchor = Anchor.CentreLeft,
+                            Origin = Anchor.CentreLeft,
+                            Shear = OsuGame.SHEAR,
+                            CornerRadius = ShearedButton.CORNER_RADIUS * 4,
                             Masking = true,
-                            EdgeEffect = ArgonBeatmapInfoPanel.CreateShadowEdgeEffect()
+                            Width = 1.2f,
+                            EdgeEffect = new EdgeEffectParameters
+                            {
+                                Type = EdgeEffectType.Shadow,
+                                Radius = 10,
+                                Hollow = true,
+                                Colour = Colour4.Black.Opacity(0.24f),
+                            },
+                            Children = new[]
+                            {
+                                new Box
+                                {
+                                    RelativeSizeAxes = Axes.Both,
+                                    Colour = colourProvider.Background5.Opacity(0.96f),
+                                },
+                                glowLayer = new Box
+                                {
+                                    Anchor = Anchor.CentreRight,
+                                    Origin = Anchor.CentreRight,
+                                    RelativeSizeAxes = Axes.Both,
+                                    Blending = BlendingParameters.Additive,
+                                },
+                            },
                         },
-                        rankSprite = new Sprite
+                        new Container
                         {
-                            RelativeSizeAxes = Axes.Both,
-                            Size = new Vector2(0.7f),
                             Anchor = Anchor.Centre,
                             Origin = Anchor.Centre,
-                            FillMode = FillMode.Fit,
+                            Size = new Vector2(540),
+                            Padding = new MarginPadding(40),
+                            Children =
+                            [
+                                gradedCirclesContainer = new Container
+                                {
+                                    RelativeSizeAxes = Axes.Both,
+                                },
+                                rankSprite = new Sprite
+                                {
+                                    RelativeSizeAxes = Axes.Both,
+                                    Size = new Vector2(0.66f),
+                                    Anchor = Anchor.Centre,
+                                    Origin = Anchor.Centre,
+                                    FillMode = FillMode.Fit,
+                                },
+                                rankSpriteAdditive = new Sprite
+                                {
+                                    RelativeSizeAxes = Axes.Both,
+                                    Size = new Vector2(0.66f),
+                                    Anchor = Anchor.Centre,
+                                    Origin = Anchor.Centre,
+                                    FillMode = FillMode.Fit,
+                                    Alpha = 0,
+                                    Blending = BlendingParameters.Additive,
+                                },
+                            ]
                         },
-                        rankSpriteAdditive = new Sprite
-                        {
-                            RelativeSizeAxes = Axes.Both,
-                            Size = new Vector2(0.7f),
-                            Anchor = Anchor.Centre,
-                            Origin = Anchor.Centre,
-                            FillMode = FillMode.Fit,
-                            Alpha = 0,
-                            Blending = BlendingParameters.Additive,
-                        },
-                    ]
-                },
-                glowLayer = new Box
-                {
-                    Anchor = Anchor.CentreRight,
-                    Origin = Anchor.CentreRight,
-                    RelativeSizeAxes = Axes.Both,
-                    Width = 0.5f,
-                    Blending = BlendingParameters.Additive,
+                    }
                 },
                 sampleContainer = new Container<PoolableSkinnableSample>
                 {
@@ -147,6 +183,11 @@ namespace osu.Game.Screens.RankingV2.Argon
                         swooshUpSound = new PoolableSkinnableSample(new SampleInfo(@"Results/swoosh-up")),
                     ],
                 },
+                applauseDSound = new PausableSkinnableSound(new SampleInfo(@"Results/applause-d")),
+                applauseCSound = new PausableSkinnableSound(new SampleInfo(@"Results/applause-c")),
+                applauseBSound = new PausableSkinnableSound(new SampleInfo(@"Results/applause-b")),
+                applauseASound = new PausableSkinnableSound(new SampleInfo(@"Results/applause-a")),
+                applauseSSound = new PausableSkinnableSound(new SampleInfo(@"Results/applause-s")),
             ];
         }
 
@@ -168,8 +209,8 @@ namespace osu.Game.Screens.RankingV2.Argon
             };
 
             glowLayer.Colour = ColourInfo.GradientHorizontal(
-                OsuColour.ForRank(score.Value.Rank).Opacity(0.0f),
-                OsuColour.ForRank(score.Value.Rank).Opacity(0.3f)
+                OsuColour.ForRankClassic(score.Value.Rank).Opacity(0.0f),
+                OsuColour.ForRankClassic(score.Value.Rank).Opacity(0.4f)
             );
 
             rankSprite.Texture = rankSpriteAdditive.Texture = skinManager.DefaultClassicSkin.GetTexture(DrawableRank.GetLegacyRankTextureName(score.Value.Rank));
@@ -220,13 +261,15 @@ namespace osu.Game.Screens.RankingV2.Argon
 
         public double StartAnimating(double startTime)
         {
+            startTime -= TRANSITION_OVERLAP;
+
             FinishAnimating();
 
             var scoreProcessor = score.Value.Ruleset.CreateInstance().CreateScoreProcessor();
             double initialAccuracy = getTargetAccuracy(scoreProcessor, animated: true);
             double finalAccuracy = getTargetAccuracy(scoreProcessor, animated: false);
 
-            const Easing accuracy_transform_easing = Easing.OutQuint;
+            const Easing accuracy_transform_easing = ArgonTotalScorePanel.TotalScoreCounter.ROLLING_EASING;
             const double accuracy_transform_duration = ArgonTotalScorePanel.TotalScoreCounter.ROLLING_DURATION - ACCURACY_TRANSFORM_DELAY;
 
             const double score_tick_debounce_rate_start = 18f;
@@ -242,11 +285,20 @@ namespace osu.Game.Screens.RankingV2.Argon
             sampleContainer.TransformBindableTo(tickPlaybackRate, score_tick_debounce_rate_start);
             scoreTickSound.FrequencyTo(1);
 
+            const float horizontal_offset = 30;
+
+            content.MoveToOffset(new Vector2(horizontal_offset, 0));
+            content.Hide();
+
             using (BeginAbsoluteSequence(startTime))
             {
+                content.Delay(80)
+                       .FadeInFromZero(1000, Easing.OutPow10)
+                       .MoveToOffset(new Vector2(-horizontal_offset, 0), 1000, Easing.OutPow10);
+
                 const double swoosh_volume = 0.4f;
 
-                this.Delay(SWOOSH_PRE_DELAY).Schedule(() =>
+                content.Delay(SWOOSH_PRE_DELAY).Schedule(() =>
                 {
                     swooshUpSound.VolumeTo(swoosh_volume);
                     swooshUpSound.Play();
@@ -275,7 +327,9 @@ namespace osu.Game.Screens.RankingV2.Argon
                 foreach (var scoreRank in Enum.GetValues<ScoreRank>().Where(r => r <= score.Value.Rank && r != ScoreRank.F && r != ScoreRank.XH && r != ScoreRank.SH))
                 {
                     using (BeginAbsoluteSequence(
-                               startTime + ACCURACY_TRANSFORM_DELAY + inverseEasing(accuracy_transform_easing, Math.Min(1 - VIRTUAL_SS_PERCENTAGE, scoreProcessor.AccuracyCutoffFromRank(scoreRank)) / initialAccuracy) * accuracy_transform_duration))
+                               startTime + ACCURACY_TRANSFORM_DELAY
+                                         + inverseEasing(accuracy_transform_easing, Math.Min(1 - VIRTUAL_SS_PERCENTAGE, scoreProcessor.AccuracyCutoffFromRank(scoreRank)) / initialAccuracy)
+                                         * accuracy_transform_duration))
                     {
                         Schedule(() =>
                         {
@@ -288,64 +342,117 @@ namespace osu.Game.Screens.RankingV2.Argon
                 }
             }
 
-            using (BeginAbsoluteSequence(startTime + ArgonTotalScorePanel.TotalScoreCounter.ROLLING_DURATION))
+            using (BeginAbsoluteSequence(startTime + ArgonTotalScorePanel.TotalScoreCounter.ROLLING_DURATION - 500))
             {
-                if (score.Value.Rank > ScoreRank.C)
+                if (score.Value.Rank >= ScoreRank.S)
                 {
-                    glowLayer.FadeIn()
-                             .FlashColour(ColourInfo.GradientHorizontal(
-                                 OsuColour.ForRank(score.Value.Rank).Opacity(0.0f),
-                                 OsuColour.ForRank(score.Value.Rank).Opacity(0.7f)
-                             ), 1000, Easing.OutSine);
-                    rankSprite.FadeIn();
-                    rankSpriteAdditive.FadeOutFromOne(500, Easing.OutQuint)
-                                      .ScaleTo(new Vector2(1.2f), 500, Easing.OutQuint);
+                    rankSprite
+                        .ScaleTo(0.9f)
+                        .ScaleTo(1.1f, 1400, Easing.OutElasticHalf)
+                        .FadeIn(200);
+
+                    using (BeginDelayedSequence(50))
+                    {
+                        glowLayer
+                            .FadeIn()
+                            .FlashColour(ColourInfo.GradientHorizontal(
+                                OsuColour.ForRankClassic(score.Value.Rank).Opacity(0.0f),
+                                OsuColour.ForRankClassic(score.Value.Rank)
+                            ), 3000, Easing.OutSine);
+
+                        rankSpriteAdditive
+                            .FadeOutFromOne(2500, Easing.OutPow10)
+                            .ScaleTo(new Vector2(1.8f), 2500, Easing.OutQuint);
+
+                        playAccuracyAdjustAnimation();
+                    }
+                }
+                else if (score.Value.Rank > ScoreRank.C)
+                {
+                    rankSprite
+                        .ScaleTo(0.9f)
+                        .ScaleTo(1f, 800, Easing.OutElasticHalf)
+                        .FadeIn(200);
+
+                    using (BeginDelayedSequence(50))
+                    {
+                        glowLayer
+                            .FadeIn()
+                            .FlashColour(ColourInfo.GradientHorizontal(
+                                OsuColour.ForRankClassic(score.Value.Rank).Opacity(0.0f),
+                                OsuColour.ForRankClassic(score.Value.Rank).Opacity(0.7f)
+                            ), 1000, Easing.OutSine);
+
+                        rankSpriteAdditive
+                            .FadeOutFromOne(1500, Easing.OutQuint)
+                            .ScaleTo(new Vector2(1.2f), 1500, Easing.OutQuint);
+
+                        playAccuracyAdjustAnimation();
+                    }
                 }
                 else
                 {
                     rankSprite.FadeIn(300, Easing.OutQuint);
-                    glowLayer.FadeIn(300, Easing.OutQuint);
+                    glowLayer.FadeIn(500, Easing.OutQuint);
+
+                    playAccuracyAdjustAnimation();
                 }
 
-                PoolableSkinnableSample? rankImpactSound = null;
-
-                switch (score.Value.Rank)
+                // Sound effects
+                var (rankImpactSound, applauseSound) = score.Value.Rank switch
                 {
-                    case ScoreRank.D:
-                    case ScoreRank.C:
-                        rankImpactSound = rankImpactFailSound;
-                        break;
-
-                    case ScoreRank.B:
-                    case ScoreRank.A:
-                    case ScoreRank.S:
-                    case ScoreRank.SH:
-                        rankImpactSound = rankImpactPassSound;
-                        break;
-
-                    case ScoreRank.X:
-                    case ScoreRank.XH:
-                        rankImpactSound = rankImpactPassSSSound;
-                        break;
-                }
+                    ScoreRank.D => (rankImpactFailSound, applauseDSound),
+                    ScoreRank.C => (rankImpactFailSound, applauseCSound),
+                    ScoreRank.B => (rankImpactPassSound, applauseBSound),
+                    ScoreRank.A => (rankImpactPassSound, applauseASound),
+                    ScoreRank.S => (rankImpactPassSound, applauseSSound),
+                    ScoreRank.SH => (rankImpactPassSound, applauseSSound),
+                    ScoreRank.X => (rankImpactPassSSSound, applauseSSound),
+                    ScoreRank.XH => (rankImpactPassSSSound, applauseSSound),
+                    _ => (null, null),
+                };
 
                 Schedule(() =>
                 {
+                    switch (score.Value.Rank)
+                    {
+                        case ScoreRank.D:
+                        case ScoreRank.C:
+                            rankImpactSound = rankImpactFailSound;
+                            break;
+
+                        case ScoreRank.B:
+                        case ScoreRank.A:
+                        case ScoreRank.S:
+                        case ScoreRank.SH:
+                            rankImpactSound = rankImpactPassSound;
+                            break;
+
+                        case ScoreRank.X:
+                        case ScoreRank.XH:
+                            rankImpactSound = rankImpactPassSSSound;
+                            break;
+                    }
+
                     isTicking = false;
                     rankImpactSound?.Play();
                 });
-            }
 
-            if (initialAccuracy != finalAccuracy)
-            {
-                using (BeginAbsoluteSequence(startTime + ArgonTotalScorePanel.TotalScoreCounter.ROLLING_DURATION))
+                const double applause_pre_delay = 545f;
+                using (BeginDelayedSequence(applause_pre_delay))
+                    scheduledApplause = Schedule(() => applauseSound?.Play());
+
+                void playAccuracyAdjustAnimation()
                 {
-                    const double flash_duration = 2000;
-                    rankSprite.FlashColour(Colour4.Red, flash_duration, Easing.Out);
-                    rankSpriteAdditive.FlashColour(Colour4.Red, flash_duration, Easing.Out);
-                    glowLayer.FlashColour(ColourInfo.GradientHorizontal(Colour4.Red.Opacity(0), Colour4.Red), flash_duration, Easing.Out);
+                    if (initialAccuracy != finalAccuracy)
+                    {
+                        const double flash_duration = 2000;
+                        rankSprite.FlashColour(Colour4.Red, flash_duration, Easing.Out);
+                        rankSpriteAdditive.FlashColour(Colour4.Red, flash_duration, Easing.Out);
+                        glowLayer.FlashColour(ColourInfo.GradientHorizontal(Colour4.Red.Opacity(0), Colour4.Red), flash_duration, Easing.Out);
 
-                    gradedCircles.TransformTo(nameof(GradedCirclesV2.Progress), finalAccuracy, 500, Easing.OutQuint);
+                        gradedCircles.TransformTo(nameof(GradedCirclesV2.Progress), finalAccuracy, 500, Easing.OutQuint);
+                    }
                 }
             }
 
@@ -378,7 +485,10 @@ namespace osu.Game.Screens.RankingV2.Argon
             rankSprite.FinishTransforms();
             rankSpriteAdditive.FinishTransforms();
 
+            if (scheduledApplause?.State == ScheduledDelegate.RunState.Waiting)
+                scheduledApplause.RunTask();
             Scheduler.CancelDelayedTasks();
+
             isTicking = false;
             foreach (var sample in sampleContainer)
                 sample.Stop();

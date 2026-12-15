@@ -2,8 +2,6 @@
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
-using System.Threading;
-using System.Threading.Tasks;
 using NUnit.Framework;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
@@ -27,8 +25,8 @@ namespace osu.Game.Tests.Visual.RankingV2
         [Cached]
         private readonly OverlayColourProvider colourProvider = new OverlayColourProvider(OverlayColourScheme.Blue);
 
-        [Cached(typeof(BeatmapDifficultyCache))]
-        private readonly TestBeatmapDifficultyCache difficultyCache = new TestBeatmapDifficultyCache();
+        [Cached(typeof(IBindable<StarDifficulty>))]
+        private readonly Bindable<StarDifficulty> starDifficulty = new Bindable<StarDifficulty>(new StarDifficulty(5.55, 0));
 
         [Resolved]
         private RulesetStore rulesets { get; set; } = null!;
@@ -78,10 +76,7 @@ namespace osu.Game.Tests.Visual.RankingV2
             }));
             AddSliderStep("change star rating", 0f, 15f, 5.55f, stars =>
             {
-                if (difficultyCache.IsNull() || panel.IsNull()) return;
-
-                difficultyCache.ComputeDifficulty = _ => new StarDifficulty(stars, maxCombo: 1234);
-                setScore();
+                starDifficulty.Value = new StarDifficulty(stars, maxCombo: 1234);
             });
             AddSliderStep("change width", 50, 1000, ArgonBeatmapInfoPanel.WIDTH, width =>
             {
@@ -102,16 +97,6 @@ namespace osu.Game.Tests.Visual.RankingV2
             setUp?.Invoke(newScore);
 
             score.Value = newScore;
-        }
-
-        private partial class TestBeatmapDifficultyCache : BeatmapDifficultyCache
-        {
-            public Func<DifficultyCacheLookup, StarDifficulty>? ComputeDifficulty { get; set; }
-
-            protected override Task<StarDifficulty?> ComputeValueAsync(DifficultyCacheLookup lookup, CancellationToken token = default)
-            {
-                return Task.FromResult<StarDifficulty?>(ComputeDifficulty?.Invoke(lookup) ?? new StarDifficulty(5.55, 0));
-            }
         }
     }
 }
