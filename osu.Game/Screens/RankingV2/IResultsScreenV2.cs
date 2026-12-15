@@ -4,6 +4,7 @@
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
 using osu.Game.Screens.Footer;
+using osu.Game.Screens.Play;
 
 namespace osu.Game.Screens.RankingV2
 {
@@ -40,7 +41,10 @@ namespace osu.Game.Screens.RankingV2
         /// Starts another gameplay session using the current beatmap and mods.
         /// Will only have an effect if <see cref="CanRetry"/> is true.
         /// </summary>
-        void PerformRetry();
+        /// <param name="quick">
+        /// Whether the retry will be a "quick" retry (see <see cref="Player.Restart(bool)"/>).
+        /// </param>
+        void PerformRetry(bool quick);
 
         /// <summary>
         /// Whether the user can watch the replay of the current score from the results screen.

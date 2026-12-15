@@ -183,7 +183,7 @@ namespace osu.Game.Screens.RankingV2
             {
                 AddInternal(new HotkeyRetryOverlay
                 {
-                    Action = PerformRetry
+                    Action = () => PerformRetry(quick: true),
                 });
             }
         }
@@ -361,12 +361,12 @@ namespace osu.Game.Screens.RankingV2
 
         #region Operations
 
-        public void PerformRetry()
+        public void PerformRetry(bool quick)
         {
             if (!this.IsCurrentScreen())
                 return;
 
-            player?.Restart(true);
+            player?.Restart(quick);
         }
 
         public void WatchReplay()
@@ -425,7 +425,7 @@ namespace osu.Game.Screens.RankingV2
                     Width = 150,
                     Text = ResultsScreenStrings.PlayAgainFooterButtonText,
                     Icon = OsuIcon.ArrowCycle,
-                    Action = PerformRetry,
+                    Action = () => PerformRetry(quick: false),
                     DarkerColour = colours.Blue3,
                     LighterColour = colours.Blue4,
                 };

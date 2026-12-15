@@ -100,7 +100,7 @@ namespace osu.Game.Screens.RankingV2.Legacy
         private void load(IResultsScreenV2? results)
         {
             if (results?.CanRetry == true)
-                Action = results.PerformRetry;
+                Action = () => results.PerformRetry(quick: false);
             else
                 Alpha = 0;
         }
