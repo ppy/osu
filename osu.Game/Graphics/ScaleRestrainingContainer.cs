@@ -1,6 +1,8 @@
 // Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
+using System;
+using osu.Framework.Allocation;
 using osu.Game.Graphics.Containers;
 using osuTK;
 
@@ -8,8 +10,22 @@ namespace osu.Game.Graphics
 {
     public partial class ScaleRestrainingContainer : ScalingContainer.ScalingDrawSizePreservingFillContainer
     {
-        public float MinScale = 0.9f;
-        public float MaxScale = 1.1f;
+        /// <summary>
+        /// An optional minimum scale for content compared to 100% at 1024x768.
+        ///
+        /// Defaults to 1.0 (no scale changes are allowed).
+        /// </summary>
+        public float? MinScale { get; init; } = 1;
+
+        /// <summary>
+        /// An optional maximum scale for content compared to 100% at 1024x768.
+        ///
+        /// Defaults to 1.0 (no scale changes are allowed).
+        /// </summary>
+        public float? MaxScale { get; init; } = 1;
+
+        [Resolved]
+        private OsuGame? game { get; set; }
 
         public ScaleRestrainingContainer()
             : base(true)
@@ -18,16 +34,26 @@ namespace osu.Game.Graphics
 
         protected override void Update()
         {
-            // We may want this container to apply scale still, just at a multiplier
-            // of the original scale. Basically in a system like ranked play, we decide
-            // what the max UI scale to be supported is, then adjust the inverse
-            // container's ctor to stay within the appropriate range.
-            //
-            // Will become more important when we have mobile releases live and it is more
-            // of an immediate concern.
+            float drawSizeScale = 1;
 
-            Size = new Vector2(CurrentScale);
-            Scale = new Vector2(1 / CurrentScale);
+            if (game != null)
+            {
+                const float base_aspect_ratio = 1024f / 768f;
+
+                Vector2 targetSize = game.ScalingContainerTargetDrawSize;
+                float aspectRatio = targetSize.X / targetSize.Y;
+
+                drawSizeScale = 1 / Math.Min(1, base_aspect_ratio / aspectRatio);
+            }
+
+            // First undo both scales (DrawSize spec and user UI scale)
+            float scaleUndo = CurrentScale * drawSizeScale;
+            // Then reapply a limited scale bounds per container spec.
+            float scaleReapply = Math.Clamp(scaleUndo, MinScale ?? 0, MaxScale ?? float.MaxValue);
+
+            float clampRatio = scaleReapply / scaleUndo;
+            Size = new Vector2(1f / clampRatio);
+            Scale = new Vector2(clampRatio);
         }
     }
 }
