@@ -163,14 +163,7 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
                 PlaylistItem = { BindTarget = SelectedItem }
             };
 
-            // This is separate from a similar check in `updateGameplayState` because footer
-            // content needs to be set before screen load. If the content were to be set later,
-            // the footer would briefly disappear when moving between two screens which both
-            // have an argon footer.
-            if (room.RoomID == null)
-                FooterContent.Value = ScreenFooterContent.Argon();
-            else
-                FooterContent.Value = ScreenFooterContent.Argon(createLeftFooterButtons, createRightFooterButtons);
+            FooterContent.Value = ScreenFooterContent.Argon();
         }
 
         [BackgroundDependencyLoader]
@@ -463,9 +456,6 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
                 roomContent.Show();
                 settingsOverlay.Hide();
 
-                // Create footer content when moving from the settings overlay after creating
-                // the room (which created its own empty footer in the constructor) to the
-                // main match screen.
                 FooterContent.Value = ScreenFooterContent.Argon(createLeftFooterButtons, createRightFooterButtons);
 
                 // Scheduled because room properties are updated in arbitrary order.
