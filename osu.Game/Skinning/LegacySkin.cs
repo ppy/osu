@@ -500,10 +500,12 @@ namespace osu.Game.Skinning
                                 backgroundOverlay?.Origin = Anchor.Centre;
                                 backgroundOverlay?.Position = new Vector2(-180, useNewLayout ? 200 : 170) * STABLE_MAGIC_SCALE_FACTOR;
 
+                                // https://github.com/peppy/osu-stable-reference/blob/6b3838c41c4b8005cadf7db0b503ae967776d9f9/osu!/GameModes/Ranking/Ranking.cs#L681-L689
                                 headerBox?.Position = new Vector2(-5);
                                 headerBox?.Size = new Vector2(9999, 60) * STABLE_MAGIC_SCALE_FACTOR + new Vector2(5);
                                 headerBox?.CornerRadius.Value = 0;
                                 headerBox?.AccentColour.Value = Colour4.Black;
+                                headerBox?.Opacity.Value = 0.8f;
 
                                 // https://github.com/peppy/osu-stable-reference/blob/6b3838c41c4b8005cadf7db0b503ae967776d9f9/osu!/GameModes/Ranking/Ranking.cs#L807-L811
                                 artistTitleText?.Scale = new Vector2(22 * STABLE_MAGIC_SCALE_FACTOR / BeatmapAttributeText.DEFAULT_TEXT_SIZE);
