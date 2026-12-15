@@ -77,7 +77,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
             private CompactDivisionBadge divisionBadge = null!;
             private DrawableSample tierUnlockSample = null!;
 
-            public readonly Bindable<bool> SoundEnabled = new Bindable<bool>();
+            public readonly Bindable<bool> WithFlair = new Bindable<bool>();
 
             public DivisionSegment(APIRankedPlayDivision division)
                 : base(division.Width)
@@ -146,7 +146,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
                 }
                 else
                 {
-                    if (SoundEnabled.Value && divisionBadge.Alpha < 1)
+                    if (WithFlair.Value && divisionBadge.Alpha < 1)
                         tierUnlockSample.Play();
 
                     foregroundContainer.Width = (e.NewValue - Division.StartRating) / Division.Width;

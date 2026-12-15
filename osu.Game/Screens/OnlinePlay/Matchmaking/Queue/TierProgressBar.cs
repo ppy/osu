@@ -177,6 +177,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
 
             segmentFlow.AddRange(Divisions.Select(d => new DivisionSegment(d)
             {
+                WithFlair = { BindTarget = WithFlair },
                 CurrentRating = { BindTarget = currentRatingInstantaneous },
             }));
 
