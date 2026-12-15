@@ -564,6 +564,9 @@ namespace osu.Game.Skinning
                                 onlineRankingButton?.Anchor = Anchor.BottomCentre;
                                 onlineRankingButton?.Origin = Anchor.TopLeft;
                                 onlineRankingButton?.Position = new Vector2(-100, -26) * STABLE_MAGIC_SCALE_FACTOR;
+
+                                foreach (var d in container.OfType<ISerialisableDrawable>())
+                                    d.UsesFixedAnchor = true;
                             })
                             {
                                 new LegacyRankingBackgroundOverlay(),

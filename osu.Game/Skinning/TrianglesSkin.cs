@@ -212,6 +212,9 @@ namespace osu.Game.Skinning
                                 userInfoWedge?.Position = leftWedgeBasePosition + leftWedgeOffset(161);
                                 totalScoreWedge?.Position = leftWedgeBasePosition + leftWedgeOffset(233);
                                 statisticsGrid?.Position = new Vector2(20, 354);
+
+                                foreach (var d in container.OfType<ISerialisableDrawable>())
+                                    d.UsesFixedAnchor = true;
                             })
                             {
                                 new ArgonScoreRankDisplay(),
