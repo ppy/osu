@@ -13,7 +13,7 @@ namespace osu.Game.Seasonal
     public static class SeasonalUIConfig
     {
         // For now we only have christmas to worry about.
-        public static readonly bool ENABLED = DateTime.UtcNow.Month == 12;
+        public static readonly bool ENABLED = DateTime.UtcNow.Month == 12 && DateTime.UtcNow.Day < 27;
 
         public static readonly Color4 PRIMARY_COLOUR_1 = Color4Extensions.FromHex(@"D32F2F");
 
