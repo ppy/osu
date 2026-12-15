@@ -47,11 +47,17 @@ namespace osu.Game.Screens.RankingV2.Argon
         private OsuSpriteText usernameText = null!;
         private OsuSpriteText achievedOnText = null!;
 
+        public ArgonPlayerInfoPanel()
+        {
+            // default size specifications must reside in constructor specifically so that users can customise them
+            // putting them in BDL will lead to user values getting overridden by defaults
+            Width = ArgonBeatmapInfoPanel.WIDTH;
+            Height = height;
+        }
+
         [BackgroundDependencyLoader]
         private void load(OverlayColourProvider colourProvider)
         {
-            Width = ArgonBeatmapInfoPanel.WIDTH;
-            Height = height;
             InternalChild = content = new Container
             {
                 RelativeSizeAxes = Axes.Both,

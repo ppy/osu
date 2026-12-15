@@ -59,12 +59,18 @@ namespace osu.Game.Screens.RankingV2.Argon
         [Resolved]
         private OsuColour colours { get; set; } = null!;
 
+        public ArgonScoreStatisticsGrid()
+        {
+            AutoSizeAxes = Axes.Y;
+
+            // default size specifications must reside in constructor specifically so that users can customise them
+            // putting them in BDL will lead to user values getting overridden by defaults
+            Width = 600;
+        }
+
         [BackgroundDependencyLoader]
         private void load()
         {
-            AutoSizeAxes = Axes.Y;
-            Width = 600;
-
             InternalChild = new FillFlowContainer
             {
                 RelativeSizeAxes = Axes.X,
