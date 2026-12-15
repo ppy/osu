@@ -136,6 +136,8 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.RankedPlay
                 new ScrollAdjustsVolume(),
                 content = new ScaleRestrainingContainer
                 {
+                    MinScale = 0.9f,
+                    MaxScale = 1.1f,
                     Anchor = Anchor.Centre,
                     Origin = Anchor.Centre,
                     Children = new Drawable[]
