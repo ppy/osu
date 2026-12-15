@@ -517,6 +517,26 @@ namespace osu.Game.Tests.Visual.UserInterface
             });
         }
 
+        /// <summary>
+        /// This test is meant to catch a specific edge case where the footer content
+        /// is initially set in the constructor, and then set again sometime before
+        /// or during <see cref="Drawable.LoadComplete"/> (e.g. when the content depends
+        /// on something that gets initialized during load, but we still need to show
+        /// an empty footer before this happens).
+        /// There have been a bug where the second content would appear twice in the footer
+        /// for a brief amount of time.
+        /// </summary>
+        [Test]
+        public void TestScreenChangingContentTwoTimesDuringLoad()
+        {
+            TestScreenWithTwoContentChanges screen = null!;
+
+            AddStep("push screen", () => LoadScreen(screen = new TestScreenWithTwoContentChanges()));
+            AddUntilStep("wait until screen is loaded", () => screen.IsCurrentScreen(), () => Is.True);
+
+            AddAssert("only one button was seen in the footer", () => screen.MaxButtonsSeen, () => Is.EqualTo(1));
+        }
+
         private void contentHidden()
         {
             AddUntilStep("content hidden from footer", () => ScreenFooter.ChildrenOfType<TestShearedOverlayContainer.TestFooterContent>().SingleOrDefault()?.IsPresent != true);
@@ -565,6 +585,33 @@ namespace osu.Game.Tests.Visual.UserInterface
                 base.Dispose(isDisposing);
                 overlayRegistration?.Dispose();
                 secondOverlayRegistration?.Dispose();
+            }
+        }
+
+        /// <remarks>
+        /// Specific to <see cref="TestScreenChangingContentTwoTimesDuringLoad"/>.
+        /// </remarks>
+        private partial class TestScreenWithTwoContentChanges : TestScreen
+        {
+            public int MaxButtonsSeen { get; private set; }
+
+            [BackgroundDependencyLoader]
+            private void load()
+            {
+                FooterContent.Value = ScreenFooterContent.Argon(() =>
+                [
+                    new ScreenFooterButton { Text = "One", Action = () => { } }
+                ]);
+            }
+
+            protected override void Update()
+            {
+                base.Update();
+
+                // This is kinda ugly, but I would rather this be contained in the
+                // test screen rather than pulled out to the test scene, and thus
+                // running all the time.
+                MaxButtonsSeen = Math.Max(MaxButtonsSeen, Footer.ChildrenOfType<ScreenFooterButton>().Count());
             }
         }
 
