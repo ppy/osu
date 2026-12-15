@@ -14,6 +14,7 @@ using osu.Game.Extensions;
 using osu.Game.Graphics;
 using osu.Game.Graphics.UserInterface;
 using osu.Game.IO;
+using osu.Game.Screens.Footer;
 using osu.Game.Screens.Play.HUD;
 using osu.Game.Screens.Play.HUD.HitErrorMeters;
 using osu.Game.Screens.RankingV2.Argon;
@@ -204,6 +205,7 @@ namespace osu.Game.Skinning
                                 var userInfoWedge = container.OfType<ArgonPlayerInfoPanel>().FirstOrDefault();
                                 var totalScoreWedge = container.OfType<ArgonTotalScorePanel>().FirstOrDefault();
                                 var statisticsGrid = container.OfType<ArgonScoreStatisticsGrid>().FirstOrDefault();
+                                var scoreRankDisplay = container.OfType<ArgonScoreRankDisplay>().FirstOrDefault();
 
                                 var leftWedgeBasePosition = new Vector2(-ShearedButton.CORNER_RADIUS);
                                 static Vector2 leftWedgeOffset(float y) => new Vector2(-y * OsuGame.SHEAR.X, y);
@@ -212,6 +214,10 @@ namespace osu.Game.Skinning
                                 userInfoWedge?.Position = leftWedgeBasePosition + leftWedgeOffset(161);
                                 totalScoreWedge?.Position = leftWedgeBasePosition + leftWedgeOffset(233);
                                 statisticsGrid?.Position = new Vector2(20, 354);
+
+                                scoreRankDisplay?.Anchor = Anchor.CentreRight;
+                                scoreRankDisplay?.Origin = Anchor.CentreRight;
+                                scoreRankDisplay?.Position = new Vector2(0, -ScreenFooter.HEIGHT / 2f);
 
                                 foreach (var d in container.OfType<ISerialisableDrawable>())
                                     d.UsesFixedAnchor = true;
