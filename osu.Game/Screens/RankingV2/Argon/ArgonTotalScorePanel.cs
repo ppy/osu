@@ -506,7 +506,7 @@ namespace osu.Game.Screens.RankingV2.Argon
                 }
             }
 
-            protected override LocalisableString FormatCount(long count) => count.ToString(@"N0");
+            protected override LocalisableString FormatCount(long count) => count.ToLocalisableString(@"N0");
         }
     }
 }
