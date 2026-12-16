@@ -401,7 +401,7 @@ namespace osu.Game.Screens.RankingV2.Argon
                     // Arbitrary cutoff. Maybe should be grade based? But I think this is fine.
                     // It's nice to have different flair be specific to the stat it's attached to.
                     jumpingText.Jumping = c.NewValue > 800_000;
-                });
+                }, true);
             }
 
             public partial class JumpingSpriteText : CompositeDrawable, IHasText
