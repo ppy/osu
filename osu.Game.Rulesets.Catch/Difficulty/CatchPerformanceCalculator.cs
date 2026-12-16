@@ -42,7 +42,7 @@ namespace osu.Game.Rulesets.Catch.Difficulty
             double scoreMaxCombo = Math.Clamp(score.MaxCombo, 0, catchAttributes.MaxCombo);
 
             // We are heavily relying on aim in catch the beat
-            double value = DiffUtils.Pow(5 * Math.Max(1, catchAttributes.StarRating / 0.0049) - 4, 2) / 100000;
+            double value = DiffUtils.Pow(5 * Math.Max(1, catchAttributes.StarRating / 0.0049) - 4, 2.1) / 210000;
 
             value *= DiffUtils.Pow(0.97, numMiss);
 
@@ -68,12 +68,13 @@ namespace osu.Game.Rulesets.Catch.Difficulty
                 approachRateFactor += 0.025 * (7 - approachRate); // 5% for AR5
             if (approachRate < 5) // Pace of time->AR function is slower below AR5
                 approachRateFactor += 0.025 * (2 + 1.25 * (5 - approachRate)); // 20.875% for AR0
-            
+
             if (!mods.Any(m => m is ModFlashlight))
                 value *= approachRateFactor;
 
             // HD bonus: hidden gives almost nothing on max approach rate, and more the lower it is.
             double hiddenFactor = 1.01;
+
             if (mods.Any(m => m is ModHidden))
             {
                 if (approachRate < 11 && approachRate >= 8)
@@ -82,7 +83,7 @@ namespace osu.Game.Rulesets.Catch.Difficulty
                     hiddenFactor += 0.25 * (1.0 + 1.65 * (8 - approachRate) / 3); // tangent line to the function above at AR8
                 if (approachRate < 5) // Pace of time->AR function is slower below AR5
                     hiddenFactor += 0.25 * (1 + 1.65 * (3 + 1.25 * (5 - approachRate)) / 3); // around 153% for AR0
-                
+
                 if (!mods.Any(m => m is ModFlashlight))
                     value *= hiddenFactor;
             }

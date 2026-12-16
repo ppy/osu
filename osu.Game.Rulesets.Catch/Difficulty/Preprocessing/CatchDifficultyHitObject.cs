@@ -52,11 +52,6 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Preprocessing
         public float Distance { get; private set; }
 
         /// <summary>
-        /// Normalised width of the catcher based on NORMALIZED_HALF_CATCHER_WIDTH
-        /// </summary>
-        public float NormalizedCatcherWidth { get; private set; }
-
-        /// <summary>
         /// Milliseconds elapsed since the start time of the previous <see cref="CatchDifficultyHitObject"/>, with a minimum of 40ms.
         /// </summary>
         public readonly double StrainTime;
@@ -84,8 +79,6 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Preprocessing
 
             // Every strain interval is hard capped at the equivalent of 375 BPM streaming speed as a safety measure
             StrainTime = Math.Max(40, DeltaTime);
-
-            NormalizedCatcherWidth = NORMALIZED_HALF_CATCHER_WIDTH * 2;
 
             setMovementState();
 
