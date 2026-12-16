@@ -57,7 +57,7 @@ namespace osu.Game.Tests.Visual.UserInterface
         [TestCase(ScoreAttribute.Username, "Played by: peppy")]
         [TestCase(ScoreAttribute.MaxCombo, "Max Combo: 999x")]
         [TestCase(ScoreAttribute.Accuracy, "Accuracy: 95.00%")]
-        [TestCase(ScoreAttribute.Date, "Date: 10/16/2026 09:30:00")]
+        [TestCase(ScoreAttribute.Date, "Date: 16 October 2026 7:30:00 AM")]
         [TestCase(ScoreAttribute.PP, "Performance: 134pp")]
         [TestCase(ScoreAttribute.Rank, "Rank: S")]
         [TestCase(ScoreAttribute.Mods, "Mods: HD, DT (Speed change: 1.30x)")]
