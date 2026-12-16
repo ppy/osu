@@ -381,15 +381,100 @@ namespace osu.Game.Screens.RankingV2.Argon
 
             protected override IHasText CreateText()
             {
-                return new OsuSpriteText
+                return new JumpingSpriteText
                 {
                     Anchor = Anchor.CentreRight,
                     Origin = Anchor.CentreRight,
-                    Font = OsuFont.TorusAlternate.With(size: 120, weight: FontWeight.Light, fixedWidth: true),
-                    Spacing = new Vector2(-5),
                     Colour = TEXT_GRADIENT,
                     Margin = new MarginPadding { Bottom = 15, },
                 };
+            }
+
+            public partial class JumpingSpriteText : CompositeDrawable, IHasText
+            {
+                private readonly Container<OsuSpriteText> flow;
+
+                private string text = null!;
+
+                private double? lastTextUpdate;
+
+                public LocalisableString Text
+                {
+                    get => text;
+                    set
+                    {
+                        text = value.ToString();
+
+                        if (text.Length == flow.Count)
+                        {
+                            // Optimised replace (avoid sprite text reconstruction).
+                            for (int i = 0; i < text.Length; i++)
+                                flow[i].Text = text[i].ToString();
+                        }
+                        else
+                        {
+                            flow.Clear();
+
+                            float xPos = 0;
+
+                            foreach (char s in text)
+                            {
+                                flow.Add(new OsuSpriteText
+                                {
+                                    Text = s.ToString(),
+                                    X = xPos,
+                                    Font = OsuFont.TorusAlternate.With(size: 120, weight: FontWeight.Light, fixedWidth: true),
+                                });
+
+                                // ballpark visually
+                                xPos += s >= '0' && s <= '9' ? 60 : 16;
+                            }
+                        }
+
+                        if (IsLoaded)
+                            lastTextUpdate = Time.Current;
+                    }
+                }
+
+                public JumpingSpriteText()
+                {
+                    AutoSizeAxes = Axes.Both;
+
+                    InternalChild = flow = new Container<OsuSpriteText>
+                    {
+                        AutoSizeAxes = Axes.X,
+                        Height = 120,
+                    };
+                }
+
+                protected override void LoadComplete()
+                {
+                    base.LoadComplete();
+                    lastTextUpdate = Time.Current;
+                }
+
+                protected override void Update()
+                {
+                    base.Update();
+
+                    if (lastTextUpdate != null && Time.Current - lastTextUpdate > 1200)
+                    {
+                        bounce();
+                        lastTextUpdate = Time.Current;
+                    }
+                }
+
+                private void bounce()
+                {
+                    for (int i = 0; i < flow.Count; i++)
+                    {
+                        flow[i]
+                            .Delay(i * 40)
+                            .MoveToY(-20, 200, Easing.OutSine)
+                            .Then()
+                            .MoveToY(0, 200, Easing.InSine);
+                    }
+                }
             }
 
             protected override LocalisableString FormatCount(long count) => count.ToString(@"N0");
