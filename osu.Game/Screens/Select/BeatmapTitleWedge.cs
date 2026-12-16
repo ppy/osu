@@ -283,7 +283,7 @@ namespace osu.Game.Screens.Select
                         ? $"{bpmMin}"
                         : LocalisableString.Interpolate($"{bpmMin}-{bpmMax} ({SongSelectStrings.MostlyBPM(mostCommonBPM)})");
 
-                    double onlineOffset = beatmap.BeatmapInfo.BeatmapSet!.OnlineOffset;
+                    double onlineOffset = beatmap.BeatmapInfo.BeatmapSet?.OnlineOffset ?? 0;
 
                     bpmStatistic.TooltipText = onlineOffset != 0
                         ? LocalisableString.Interpolate($@"{BeatmapsetsStrings.ShowStatsBpm} ({BeatmapsetsStrings.ShowStatsOffset(onlineOffset.ToString(@"N0", CultureInfo.CurrentCulture))})")
