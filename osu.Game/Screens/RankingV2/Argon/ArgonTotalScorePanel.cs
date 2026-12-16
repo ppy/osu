@@ -408,45 +408,21 @@ namespace osu.Game.Screens.RankingV2.Argon
             {
                 private readonly Container<OsuSpriteText> flow;
 
-                private string text = null!;
+                private LocalisableString text;
+                private ILocalisedBindableString? bindableText;
 
                 private double? lastTextUpdate;
+
+                [Resolved]
+                private LocalisationManager localisationManager { get; set; } = null!;
 
                 public LocalisableString Text
                 {
                     get => text;
                     set
                     {
-                        text = value.ToString();
-
-                        if (text.Length == flow.Count)
-                        {
-                            // Optimised replace (avoid sprite text reconstruction).
-                            for (int i = 0; i < text.Length; i++)
-                                flow[i].Text = text[i].ToString();
-                        }
-                        else
-                        {
-                            flow.Clear();
-
-                            float xPos = 0;
-
-                            foreach (char s in text)
-                            {
-                                flow.Add(new OsuSpriteText
-                                {
-                                    Text = s.ToString(),
-                                    X = xPos,
-                                    Font = OsuFont.TorusAlternate.With(size: 120, weight: FontWeight.Light, fixedWidth: true),
-                                });
-
-                                // ballpark visually
-                                xPos += s >= '0' && s <= '9' ? 60 : 16;
-                            }
-                        }
-
-                        if (IsLoaded)
-                            lastTextUpdate = Time.Current;
+                        text = value;
+                        Scheduler.AddOnce(updateText);
                     }
                 }
 
@@ -463,10 +439,39 @@ namespace osu.Game.Screens.RankingV2.Argon
                     };
                 }
 
-                protected override void LoadComplete()
+                private void updateText()
                 {
-                    base.LoadComplete();
-                    lastTextUpdate = Time.Current;
+                    bindableText = localisationManager.GetLocalisedBindableString(text);
+                    bindableText.BindValueChanged(t =>
+                    {
+                        if (t.NewValue.Length == flow.Count)
+                        {
+                            // Optimised replace (avoid sprite text reconstruction).
+                            for (int i = 0; i < t.NewValue.Length; i++)
+                                flow[i].Text = t.NewValue[i].ToString();
+                        }
+                        else
+                        {
+                            flow.Clear();
+
+                            float xPos = 0;
+
+                            foreach (char s in t.NewValue)
+                            {
+                                flow.Add(new OsuSpriteText
+                                {
+                                    Text = s.ToString(),
+                                    X = xPos,
+                                    Font = OsuFont.TorusAlternate.With(size: 120, weight: FontWeight.Light, fixedWidth: true),
+                                });
+
+                                // ballpark visually
+                                xPos += s >= '0' && s <= '9' ? 60 : 16;
+                            }
+                        }
+
+                        lastTextUpdate = Time.Current;
+                    }, true);
                 }
 
                 protected override void Update()
