@@ -517,6 +517,56 @@ namespace osu.Game.Tests.Visual.UserInterface
             });
         }
 
+        [Test]
+        public void TestSceneButtonDisabledWhenChangingScreens()
+        {
+            bool leftClicked = false;
+            bool rightClicked = false;
+
+            AddStep("push screen", () => LoadScreen(new TestScreen
+            {
+                FooterContent =
+                {
+                    Value = ScreenFooterContent.Argon(
+                        () => new[]
+                        {
+                            new UpdatingScreenFooterButton
+                            {
+                                AccentColour = Dependencies.Get<OsuColour>().Orange1,
+                                Icon = FontAwesome.Solid.Toolbox,
+                                Text = "One",
+                                Action = () => leftClicked = true,
+                            },
+                        },
+                        () => new[]
+                        {
+                            new UpdatingShearedButton
+                            {
+                                Text = "Main action 1",
+                                Width = 150,
+                                LighterColour = colours.Green1,
+                                DarkerColour = colours.Green3,
+                                Action = () => rightClicked = true,
+                            },
+                        })
+                },
+            }));
+            AddStep("push new screen and attempt to click button", () =>
+            {
+                leftClicked = false;
+                rightClicked = false;
+                LoadScreen(new TestScreen());
+                Scheduler.AddDelayed(() =>
+                {
+                    ScreenFooter.ChildrenOfType<UpdatingScreenFooterButton>().Single().TriggerClick();
+                    ScreenFooter.ChildrenOfType<UpdatingShearedButton>().Single().TriggerClick();
+                }, 1);
+            });
+
+            AddAssert("left button action did not fire", () => leftClicked, () => Is.False);
+            AddAssert("right button action did not fire", () => rightClicked, () => Is.False);
+        }
+
         private void contentHidden()
         {
             AddUntilStep("content hidden from footer", () => ScreenFooter.ChildrenOfType<TestShearedOverlayContainer.TestFooterContent>().SingleOrDefault()?.IsPresent != true);
@@ -637,6 +687,29 @@ namespace osu.Game.Tests.Visual.UserInterface
                     Width = 150;
                     Text = "Right content";
                 }
+            }
+        }
+
+        public partial class UpdatingShearedButton : ShearedButton
+        {
+            protected override void Update()
+            {
+                base.Update();
+
+                // Edge case where the button constantly overwrites enabled state,
+                // making it impossible for the footer to disable it when it gets
+                // hidden.
+                Enabled.Value = true;
+            }
+        }
+
+        public partial class UpdatingScreenFooterButton : ScreenFooterButton
+        {
+            protected override void Update()
+            {
+                base.Update();
+
+                Enabled.Value = true;
             }
         }
     }
