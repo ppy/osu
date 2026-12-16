@@ -489,10 +489,16 @@ namespace osu.Game.Screens.RankingV2.Legacy
 
                 if (!string.IsNullOrEmpty(ElementName))
                 {
+                    // https://github.com/peppy/osu-stable-reference/blob/6b3838c41c4b8005cadf7db0b503ae967776d9f9/osu!/GameModes/Ranking/RankingElement.cs#L32
+                    // the specific method of choosing whether to use the suffix-less sprite or the first frame of animation is pretty convoluted, see
+                    // https://github.com/peppy/osu-stable-reference/blob/fa1197b286f491fbb80653332234675acd705b67/osu!/Graphics/Textures/TextureManager.cs#L285-L295
+                    // this is *probably* close enough until someone reports a skin where that is not the case
+                    var texture = skin.GetTexture(ElementName)
+                                  ?? skin.GetTextures(ElementName, default, default, true, "-", null, out _).FirstOrDefault();
+
                     AddInternal(element = new Sprite
                     {
-                        // https://github.com/peppy/osu-stable-reference/blob/6b3838c41c4b8005cadf7db0b503ae967776d9f9/osu!/GameModes/Ranking/RankingElement.cs#L32
-                        Texture = skin.GetTextures(ElementName, default, default, true, "-", null, out _).FirstOrDefault(),
+                        Texture = texture,
                         Anchor = Anchor.TopLeft,
                         Origin = Origin,
                         Scale = FinalElementScale,

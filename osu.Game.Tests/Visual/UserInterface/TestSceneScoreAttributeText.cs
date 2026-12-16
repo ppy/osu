@@ -2,6 +2,7 @@
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
+using System.Globalization;
 using System.Linq;
 using NUnit.Framework;
 using osu.Framework.Allocation;
@@ -57,7 +58,6 @@ namespace osu.Game.Tests.Visual.UserInterface
         [TestCase(ScoreAttribute.Username, "Played by: peppy")]
         [TestCase(ScoreAttribute.MaxCombo, "Max Combo: 999x")]
         [TestCase(ScoreAttribute.Accuracy, "Accuracy: 95.00%")]
-        [TestCase(ScoreAttribute.Date, "Date: 10/16/2026 09:30:00")]
         [TestCase(ScoreAttribute.PP, "Performance: 134pp")]
         [TestCase(ScoreAttribute.Rank, "Rank: S")]
         [TestCase(ScoreAttribute.Mods, "Mods: HD, DT (Speed change: 1.30x)")]
@@ -65,6 +65,19 @@ namespace osu.Game.Tests.Visual.UserInterface
         {
             AddStep($"set attribute: {attribute}", () => text.Attribute.Value = attribute);
             AddAssert("check correct text", getText, () => Is.EqualTo(expectedText));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TestDateAttributeDisplay(bool use24HourTime)
+        {
+            AddStep("set 24 hour mode", () => configManager.SetValue(OsuSetting.Prefer24HourTime, use24HourTime));
+            AddStep($"set attribute: {ScoreAttribute.Date}", () => text.Attribute.Value = ScoreAttribute.Date);
+            AddAssert("check correct text", getText, () =>
+            {
+                string expectedDate = score.Value.Date.ToLocalTime().ToString(use24HourTime ? "d MMMM yyyy HH:mm:ss" : "d MMMM yyyy h:mm:ss tt", CultureInfo.InvariantCulture);
+                return Is.EqualTo($"Date: {expectedDate}");
+            });
         }
 
         [Test]
