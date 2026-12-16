@@ -379,15 +379,29 @@ namespace osu.Game.Screens.RankingV2.Argon
 
             protected override Easing RollingEasing => ROLLING_EASING;
 
+            private JumpingSpriteText jumpingText = null!;
+
             protected override IHasText CreateText()
             {
-                return new JumpingSpriteText
+                return jumpingText = new JumpingSpriteText
                 {
                     Anchor = Anchor.CentreRight,
                     Origin = Anchor.CentreRight,
                     Colour = TEXT_GRADIENT,
                     Margin = new MarginPadding { Bottom = 15, },
                 };
+            }
+
+            protected override void LoadComplete()
+            {
+                base.LoadComplete();
+
+                Current.BindValueChanged(c =>
+                {
+                    // Arbitrary cutoff. Maybe should be grade based? But I think this is fine.
+                    // It's nice to have different flair be specific to the stat it's attached to.
+                    jumpingText.Jumping = c.NewValue > 800_000;
+                });
             }
 
             public partial class JumpingSpriteText : CompositeDrawable, IHasText
@@ -436,6 +450,8 @@ namespace osu.Game.Screens.RankingV2.Argon
                     }
                 }
 
+                public bool Jumping { get; set; }
+
                 public JumpingSpriteText()
                 {
                     AutoSizeAxes = Axes.Both;
@@ -457,7 +473,7 @@ namespace osu.Game.Screens.RankingV2.Argon
                 {
                     base.Update();
 
-                    if (lastTextUpdate != null && Time.Current - lastTextUpdate > 1200)
+                    if (lastTextUpdate != null && Time.Current - lastTextUpdate > 1200 && Jumping)
                     {
                         bounce();
                         lastTextUpdate = Time.Current;
