@@ -19,6 +19,7 @@ using osu.Game.Configuration;
 using osu.Game.Database;
 using osu.Game.Extensions;
 using osu.Game.Graphics;
+using osu.Game.Graphics.Containers;
 using osu.Game.Graphics.Sprites;
 using osu.Game.Graphics.UserInterface;
 using osu.Game.Localisation;
@@ -379,20 +380,133 @@ namespace osu.Game.Screens.RankingV2.Argon
 
             protected override Easing RollingEasing => ROLLING_EASING;
 
+            private JumpingSpriteText jumpingText = null!;
+
             protected override IHasText CreateText()
             {
-                return new OsuSpriteText
+                return jumpingText = new JumpingSpriteText
                 {
                     Anchor = Anchor.CentreRight,
                     Origin = Anchor.CentreRight,
-                    Font = OsuFont.TorusAlternate.With(size: 120, weight: FontWeight.Light, fixedWidth: true),
-                    Spacing = new Vector2(-5),
                     Colour = TEXT_GRADIENT,
                     Margin = new MarginPadding { Bottom = 15, },
                 };
             }
 
-            protected override LocalisableString FormatCount(long count) => count.ToString(@"N0");
+            protected override void Update()
+            {
+                base.Update();
+
+                // Arbitrary cutoff. Maybe should be grade based? But I think this is fine.
+                // It's nice to have different flair be specific to the stat it's attached to.
+                jumpingText.Jumping = Current.Value == DisplayedCount && Current.Value > 800_000;
+            }
+
+            public partial class JumpingSpriteText : CompositeDrawable, IHasText
+            {
+                private readonly Container<OsuSpriteText> flow;
+
+                private LocalisableString text;
+                private ILocalisedBindableString? bindableText;
+
+                private readonly BeatSyncedContainer beatSync;
+
+                [Resolved]
+                private LocalisationManager localisationManager { get; set; } = null!;
+
+                public LocalisableString Text
+                {
+                    get => text;
+                    set
+                    {
+                        text = value;
+                        Scheduler.AddOnce(updateText);
+                    }
+                }
+
+                public bool Jumping { get; set; }
+
+                public JumpingSpriteText()
+                {
+                    AutoSizeAxes = Axes.Both;
+
+                    InternalChildren = new Drawable[]
+                    {
+                        flow = new Container<OsuSpriteText>
+                        {
+                            AutoSizeAxes = Axes.X,
+                            Height = 120,
+                        },
+                        beatSync = new BeatSyncedContainer
+                        {
+                            AllowMistimedEventFiring = false,
+                            EarlyActivationMilliseconds = 50,
+                            MinimumBeatLength = 650,
+                        }
+                    };
+                }
+
+                protected override void LoadComplete()
+                {
+                    base.LoadComplete();
+
+                    beatSync.NewBeat += onNewBeat;
+                }
+
+                private void updateText()
+                {
+                    bindableText?.UnbindAll();
+                    bindableText = localisationManager.GetLocalisedBindableString(text);
+                    bindableText.BindValueChanged(t =>
+                    {
+                        if (t.NewValue.Length == flow.Count)
+                        {
+                            // Optimised replace (avoid sprite text reconstruction).
+                            for (int i = 0; i < t.NewValue.Length; i++)
+                                flow[i].Text = t.NewValue[i].ToString();
+                        }
+                        else
+                        {
+                            flow.Clear();
+
+                            float xPos = 0;
+
+                            foreach (char s in t.NewValue)
+                            {
+                                flow.Add(new OsuSpriteText
+                                {
+                                    Text = s.ToString(),
+                                    X = xPos,
+                                    Font = OsuFont.TorusAlternate.With(size: 120, weight: FontWeight.Light, fixedWidth: true),
+                                });
+
+                                // ballpark visually
+                                xPos += s >= '0' && s <= '9' ? 60 : 16;
+                            }
+                        }
+                    }, true);
+                }
+
+                private void onNewBeat()
+                {
+                    if (Jumping)
+                        jump();
+                }
+
+                private void jump()
+                {
+                    for (int i = 0; i < flow.Count; i++)
+                    {
+                        flow[i]
+                            .Delay(i * 40)
+                            .MoveToY(-20, 200, Easing.OutSine)
+                            .Then()
+                            .MoveToY(0, 200, Easing.InSine);
+                    }
+                }
+            }
+
+            protected override LocalisableString FormatCount(long count) => count.ToLocalisableString(@"N0");
         }
     }
 }
