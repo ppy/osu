@@ -9,6 +9,16 @@ using osuTK;
 
 namespace osu.Game.Graphics
 {
+    /// <summary>
+    /// The game window scales via two main scale components:
+    /// - UI Scale, adjusted by user via settings
+    /// - <see cref="IScalingContainerDrawSizeSource"/>, adjusted per platform to make objects bigger on screen on smaller devices.
+    ///   This one is a bit confusing to understand, but basically, adjusting the height downwards from the default 768 px will result in
+    ///   larger UI elements as the game adjusts to the new frame of reference.
+    ///
+    /// This container allows undoing any non-standard scale to ensure content is rendered the same relative size
+    /// (relative to the game window) across all platforms.
+    /// </summary>
     public partial class ScaleRestrainingContainer : ScalingContainer.ScalingDrawSizePreservingFillContainer
     {
         /// <summary>
