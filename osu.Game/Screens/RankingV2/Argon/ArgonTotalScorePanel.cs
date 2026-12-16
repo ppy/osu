@@ -19,6 +19,7 @@ using osu.Game.Configuration;
 using osu.Game.Database;
 using osu.Game.Extensions;
 using osu.Game.Graphics;
+using osu.Game.Graphics.Containers;
 using osu.Game.Graphics.Sprites;
 using osu.Game.Graphics.UserInterface;
 using osu.Game.Localisation;
@@ -392,16 +393,13 @@ namespace osu.Game.Screens.RankingV2.Argon
                 };
             }
 
-            protected override void LoadComplete()
+            protected override void Update()
             {
-                base.LoadComplete();
+                base.Update();
 
-                Current.BindValueChanged(c =>
-                {
-                    // Arbitrary cutoff. Maybe should be grade based? But I think this is fine.
-                    // It's nice to have different flair be specific to the stat it's attached to.
-                    jumpingText.Jumping = c.NewValue > 800_000;
-                }, true);
+                // Arbitrary cutoff. Maybe should be grade based? But I think this is fine.
+                // It's nice to have different flair be specific to the stat it's attached to.
+                jumpingText.Jumping = Current.Value == DisplayedCount && Current.Value > 800_000;
             }
 
             public partial class JumpingSpriteText : CompositeDrawable, IHasText
@@ -411,7 +409,7 @@ namespace osu.Game.Screens.RankingV2.Argon
                 private LocalisableString text;
                 private ILocalisedBindableString? bindableText;
 
-                private double? lastTextUpdate;
+                private readonly BeatSyncedContainer beatSync;
 
                 [Resolved]
                 private LocalisationManager localisationManager { get; set; } = null!;
@@ -432,11 +430,27 @@ namespace osu.Game.Screens.RankingV2.Argon
                 {
                     AutoSizeAxes = Axes.Both;
 
-                    InternalChild = flow = new Container<OsuSpriteText>
+                    InternalChildren = new Drawable[]
                     {
-                        AutoSizeAxes = Axes.X,
-                        Height = 120,
+                        flow = new Container<OsuSpriteText>
+                        {
+                            AutoSizeAxes = Axes.X,
+                            Height = 120,
+                        },
+                        beatSync = new BeatSyncedContainer
+                        {
+                            AllowMistimedEventFiring = false,
+                            EarlyActivationMilliseconds = 50,
+                            MinimumBeatLength = 650,
+                        }
                     };
+                }
+
+                protected override void LoadComplete()
+                {
+                    base.LoadComplete();
+
+                    beatSync.NewBeat += onNewBeat;
                 }
 
                 private void updateText()
@@ -469,23 +483,16 @@ namespace osu.Game.Screens.RankingV2.Argon
                                 xPos += s >= '0' && s <= '9' ? 60 : 16;
                             }
                         }
-
-                        lastTextUpdate = Time.Current;
                     }, true);
                 }
 
-                protected override void Update()
+                private void onNewBeat()
                 {
-                    base.Update();
-
-                    if (lastTextUpdate != null && Time.Current - lastTextUpdate > 1200 && Jumping)
-                    {
-                        bounce();
-                        lastTextUpdate = Time.Current;
-                    }
+                    if (Jumping)
+                        jump();
                 }
 
-                private void bounce()
+                private void jump()
                 {
                     for (int i = 0; i < flow.Count; i++)
                     {
