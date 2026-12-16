@@ -571,20 +571,34 @@ namespace osu.Game.Skinning
                                     d.UsesFixedAnchor = true;
                             })
                             {
-                                new LegacyRankingBackgroundOverlay(), // depth = 0.05
-                                new LegacyRankingPanel(), // depth = 0.2 (bg) - 0.8 (elements)
-                                new LegacyRankingHealthGraph(), // depth = 0.85
-                                new LegacyRankingGrade(), // depth = 0.9
-                                new SkinnableModDisplay(), // depth = 0.92
-                                new LegacyRankingRetryButton(), // depth = 0.94
-                                new LegacyRankingWatchReplayButton(), // depth = 0.94
-                                new LegacyOnlineRankingButton(), // depth = 0.95
-                                new BoxElement(), // depth = 0.99
-                                new LegacyRankingPerfectIndicator(), // depth = 0.99
-                                new BeatmapAttributeText(), // depth = 0.991
-                                new BeatmapAttributeText(), // depth = 0.991
-                                new ScoreAttributeText(), // depth = 0.991
-                                new SkinnableSprite(), // depth = 0.991
+                                // depth = 0.05
+                                new LegacyRankingBackgroundOverlay(),
+                                // depth = 0.2 (bg) - 0.8 (elements)
+                                new LegacyRankingPanel(),
+                                // depth = 0.85
+                                new LegacyRankingHealthGraph(),
+                                // depth = 0.9
+                                new LegacyRankingGrade(),
+                                // depth = 0.92
+                                new SkinnableModDisplay(),
+                                // depth = 0.94
+                                new LegacyRankingRetryButton(),
+                                // depth = 0.94
+                                new LegacyRankingWatchReplayButton(),
+                                // depth = 0.95
+                                new LegacyOnlineRankingButton(),
+                                // depth = 0.99
+                                new BoxElement(),
+                                // depth = 0.99
+                                new LegacyRankingPerfectIndicator(),
+                                // depth = 0.991
+                                new BeatmapAttributeText(),
+                                // depth = 0.991
+                                new BeatmapAttributeText(),
+                                // depth = 0.991
+                                new ScoreAttributeText(),
+                                // depth = 0.991
+                                new SkinnableSprite(),
                             };
                     }
 
