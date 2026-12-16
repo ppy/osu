@@ -110,14 +110,17 @@ namespace osu.Game.Tests.Visual
         {
             base.Update();
 
-            float actualAspect = InputManager.DrawWidth / InputManager.DrawHeight;
-
-            if (aimAspectRatio < actualAspect)
+            if (!DebugUtils.IsNUnitRunning)
             {
-                ScalingContainer.Size = new Vector2(aimAspectRatio / actualAspect, 1);
+                float actualAspect = InputManager.DrawWidth / InputManager.DrawHeight;
+
+                if (aimAspectRatio < actualAspect)
+                {
+                    ScalingContainer.Size = new Vector2(aimAspectRatio / actualAspect, 1);
+                }
+                else
+                    ScalingContainer.Size = new Vector2(1, actualAspect / aimAspectRatio);
             }
-            else
-                ScalingContainer.Size = new Vector2(1, actualAspect / aimAspectRatio);
         }
 
         protected virtual void BackButtonPressed() => Stack.Exit();
