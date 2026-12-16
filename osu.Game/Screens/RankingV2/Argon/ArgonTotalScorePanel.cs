@@ -455,6 +455,7 @@ namespace osu.Game.Screens.RankingV2.Argon
 
                 private void updateText()
                 {
+                    bindableText?.UnbindAll();
                     bindableText = localisationManager.GetLocalisedBindableString(text);
                     bindableText.BindValueChanged(t =>
                     {
