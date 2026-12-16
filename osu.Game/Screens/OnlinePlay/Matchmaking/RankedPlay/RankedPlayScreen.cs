@@ -137,7 +137,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.RankedPlay
                 content = new ScaleRestrainingContainer
                 {
                     MinScale = 0.9f,
-                    MaxScale = 1.1f,
+                    MaxScale = 1.0f, // Would like to go higher than this. Lobby can support 1.1x but results screen cannot.
                     Anchor = Anchor.Centre,
                     Origin = Anchor.Centre,
                     Children = new Drawable[]
