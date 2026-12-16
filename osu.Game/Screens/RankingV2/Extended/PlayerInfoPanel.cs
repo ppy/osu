@@ -182,7 +182,7 @@ namespace osu.Game.Screens.RankingV2.Extended
 
         private void updateDate()
         {
-            dateSpriteText.Text = score.Value.Date.ToLocalisableString(prefer24HourTime.Value ? @"d MMMM yyyy HH:mm" : @"d MMMM yyyy h:mm tt");
+            dateSpriteText.Text = score.Value.Date.ToLocalTime().ToLocalisableString(prefer24HourTime.Value ? @"d MMMM yyyy HH:mm" : @"d MMMM yyyy h:mm tt");
         }
 
         private bool userHasUsableAssets(IUser user, [NotNullWhen(true)] out APIUser? result)

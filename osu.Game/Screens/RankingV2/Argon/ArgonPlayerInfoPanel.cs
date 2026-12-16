@@ -216,7 +216,7 @@ namespace osu.Game.Screens.RankingV2.Argon
 
         private void updateDate()
         {
-            var timeText = score.Value.Date.ToLocalisableString(prefer24HourTime.Value ? @"d MMMM yyyy HH:mm" : @"d MMMM yyyy h:mm tt");
+            var timeText = score.Value.Date.ToLocalTime().ToLocalisableString(prefer24HourTime.Value ? @"d MMMM yyyy HH:mm" : @"d MMMM yyyy h:mm tt");
             achievedOnText.Text = ResultsScreenStrings.AchievedOnDate(timeText);
         }
 

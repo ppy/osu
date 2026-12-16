@@ -190,7 +190,7 @@ namespace osu.Game.Skinning.Components
                     return score.Value.Accuracy.FormatAccuracy();
 
                 case ScoreAttribute.Date:
-                    return score.Value.Date.ToLocalisableString(prefer24HourTime.Value ? @"d MMMM yyyy HH:mm:ss" : @"d MMMM yyyy h:mm:ss tt");
+                    return score.Value.Date.ToLocalTime().ToLocalisableString(prefer24HourTime.Value ? @"d MMMM yyyy HH:mm:ss" : @"d MMMM yyyy h:mm:ss tt");
 
                 case ScoreAttribute.PP:
                     double? pp = performanceBreakdown?.Value?.Performance.Total ?? score.Value.PP;
