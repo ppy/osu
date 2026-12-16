@@ -218,16 +218,14 @@ namespace osu.Game.Screens.Select
                 {
                     settingChangeTracker?.Dispose();
 
-                    updateDisplay();
+                    Scheduler.AddOnce(updateDisplay);
 
                     if (m.NewValue.Any())
                     {
                         settingChangeTracker = new ModSettingChangeTracker(m.NewValue);
-                        settingChangeTracker.SettingChanged += _ => updateDisplay();
+                        settingChangeTracker.SettingChanged += _ => Scheduler.AddOnce(updateDisplay);
                     }
                 }, true);
-
-                updateDisplay();
             }
 
             [Resolved]
@@ -251,7 +249,8 @@ namespace osu.Game.Screens.Select
                     mapperText.Text = beatmap.Value.Metadata.Author.Username;
                 }
 
-                starRatingDisplay.Current = (Bindable<StarDifficulty>)difficultyCache.GetBindableDifficulty(beatmap.Value.BeatmapInfo, cancellationSource.Token, SongSelect.DIFFICULTY_CALCULATION_DEBOUNCE);
+                starRatingDisplay.Current =
+                    (Bindable<StarDifficulty>)difficultyCache.GetBindableDifficulty(beatmap.Value.BeatmapInfo, cancellationSource.Token, SongSelect.DIFFICULTY_CALCULATION_DEBOUNCE);
 
                 updateCountStatistics(cancellationSource.Token);
                 updateDifficultyStatistics();
@@ -285,7 +284,7 @@ namespace osu.Game.Screens.Select
                 }, cancellationToken);
             }
 
-            private void updateDifficultyStatistics() => Scheduler.AddOnce(() =>
+            private void updateDifficultyStatistics()
             {
                 if (beatmap.IsDefault || ruleset.Value == null)
                 {
@@ -297,7 +296,7 @@ namespace osu.Game.Screens.Select
 
                 var displayAttributes = rulesetInstance.GetBeatmapAttributesForDisplay(beatmap.Value.BeatmapInfo, mods.Value).ToList();
                 difficultyStatisticsDisplay.Statistics = displayAttributes.Select(a => new StatisticDifficulty.Data(a)).ToList();
-            });
+            }
 
             protected override void Update()
             {
