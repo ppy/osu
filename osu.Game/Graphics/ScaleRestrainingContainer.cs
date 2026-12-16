@@ -4,6 +4,7 @@
 using System;
 using osu.Framework.Allocation;
 using osu.Game.Graphics.Containers;
+using osu.Game.Screens;
 using osuTK;
 
 namespace osu.Game.Graphics
@@ -24,8 +25,8 @@ namespace osu.Game.Graphics
         /// </summary>
         public float? MaxScale { get; init; } = 1;
 
-        [Resolved]
-        private OsuGame? game { get; set; }
+        [Resolved(canBeNull: true)]
+        private IScalingContainerDrawSizeSource? drawSizeSource { get; set; }
 
         public ScaleRestrainingContainer()
             : base(true)
@@ -36,11 +37,11 @@ namespace osu.Game.Graphics
         {
             float drawSizeScale = 1;
 
-            if (game != null)
+            if (drawSizeSource != null)
             {
                 const float base_aspect_ratio = 1024f / 768f;
 
-                Vector2 targetSize = game.ScalingContainerTargetDrawSize;
+                Vector2 targetSize = drawSizeSource.ScalingContainerTargetDrawSize;
                 float aspectRatio = targetSize.X / targetSize.Y;
 
                 drawSizeScale = 1 / Math.Min(1, base_aspect_ratio / aspectRatio);

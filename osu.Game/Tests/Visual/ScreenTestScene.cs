@@ -5,9 +5,11 @@ using System;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
 using osu.Framework.Development;
+using osu.Framework.Extensions.Color4Extensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Cursor;
+using osu.Framework.Graphics.Shapes;
 using osu.Framework.Logging;
 using osu.Framework.Testing;
 using osu.Game.Configuration;
@@ -16,6 +18,8 @@ using osu.Game.Graphics.Containers;
 using osu.Game.Overlays;
 using osu.Game.Screens;
 using osu.Game.Screens.Footer;
+using osuTK;
+using osuTK.Graphics;
 
 namespace osu.Game.Tests.Visual
 {
@@ -29,6 +33,11 @@ namespace osu.Game.Tests.Visual
         private readonly Container content;
         private readonly Container overlayContent;
 
+        [Cached(typeof(IScalingContainerDrawSizeSource))]
+        private DrawSizeProvider drawSizeProvider = new DrawSizeProvider();
+
+        private float aimAspectRatio = 1.6f;
+
         protected override Container<Drawable> Content => content;
 
         [Cached(typeof(IDialogOverlay))]
@@ -37,7 +46,7 @@ namespace osu.Game.Tests.Visual
         [Cached]
         protected ScreenFooter ScreenFooter { get; private set; }
 
-        protected ScalingContainer ScalingContainer { get; private set; }
+        protected ScalingContainer ScalingContainer { get; }
 
         protected ScreenTestScene()
         {
@@ -46,6 +55,11 @@ namespace osu.Game.Tests.Visual
 
             base.Content.Add(ScalingContainer = new ScalingContainer(ScalingMode.Everything)
             {
+                Anchor = Anchor.Centre,
+                Origin = Anchor.Centre,
+                BorderColour = Color4.Orange,
+                BorderThickness = 1,
+                Masking = true,
                 Children = new Drawable[]
                 {
                     inputReceptor = new ScreenFooter.InputReceptor(),
@@ -88,6 +102,24 @@ namespace osu.Game.Tests.Visual
             base.LoadComplete();
 
             AddSliderStep("ui scale", 0.8f, 1.6f, 1f, scale => config.SetValue(OsuSetting.UIScale, scale));
+
+            // minimum values for these match an iphone
+            AddSliderStep("draw size height", 1024f * (1320f / 2868), 1280f, 768f, scale => drawSizeProvider.ScalingContainerTargetDrawSize = new Vector2(1024, scale));
+            AddSliderStep("aspect adjust", 1, 2868 / 1320f, 1.6f, scale => aimAspectRatio = scale);
+        }
+
+        protected override void Update()
+        {
+            base.Update();
+
+            float actualAspect = InputManager.DrawWidth / InputManager.DrawHeight;
+
+            if (aimAspectRatio < actualAspect)
+            {
+                ScalingContainer.Size = new Vector2(aimAspectRatio / actualAspect, 1);
+            }
+            else
+                ScalingContainer.Size = new Vector2(1, actualAspect / aimAspectRatio);
         }
 
         protected virtual void BackButtonPressed() => Stack.Exit();
@@ -113,6 +145,11 @@ namespace osu.Game.Tests.Visual
                 Stack.Exit();
                 return false;
             });
+        }
+
+        private class DrawSizeProvider : IScalingContainerDrawSizeSource
+        {
+            public Vector2 ScalingContainerTargetDrawSize { get; set; } = new Vector2(1024, 768);
         }
 
         #region IOverlayManager
