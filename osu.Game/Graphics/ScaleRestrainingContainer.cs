@@ -54,7 +54,7 @@ namespace osu.Game.Graphics
                 Vector2 targetSize = drawSizeSource.ScalingContainerTargetDrawSize;
                 float aspectRatio = targetSize.X / targetSize.Y;
 
-                drawSizeScale = 1 / Math.Min(1, base_aspect_ratio / aspectRatio);
+                drawSizeScale = aspectRatio / base_aspect_ratio;
             }
 
             // First undo both scales (DrawSize spec and user UI scale)
