@@ -93,7 +93,6 @@ namespace osu.Game.Screens.Select
                     Font = OsuFont.Style.Heading2,
                     UseFullGlyphHeight = false,
                     Padding = new MarginPadding { Horizontal = 10f },
-                    RelativeSizeAxes = Axes.X,
                 },
                 countPill = new CircularContainer
                 {
@@ -162,7 +161,7 @@ namespace osu.Game.Screens.Select
             // Move the count pill in the opposite direction to keep it pinned to the screen regardless of the X position of TopLevelContent.
             countPill.X = -TopLevelContent.X;
 
-            titleText.Width = (Content.DrawWidth - TopLevelContent.X - countPill.DrawWidth - right_margin) / Content.DrawWidth;
+            titleText.Width = Content.DrawWidth - TopLevelContent.X - countPill.DrawWidth - right_margin;
         }
 
         public override MenuItem[] ContextMenuItems
