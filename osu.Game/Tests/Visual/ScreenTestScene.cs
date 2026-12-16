@@ -46,6 +46,8 @@ namespace osu.Game.Tests.Visual
 
         protected ScalingContainer ScalingContainer { get; }
 
+        private float footerOffset => ScreenFooter.DrawHeight * (1 - (ScreenFooter.Y / ScreenFooterButton.HEIGHT));
+
         protected ScreenTestScene()
         {
             ScreenStackFooter screenStackFooter;
@@ -121,6 +123,12 @@ namespace osu.Game.Tests.Visual
                 else
                     ScalingContainer.Size = new Vector2(1, actualAspect / aimAspectRatio);
             }
+
+            // Matches OsuGame implementation.
+            Stack.Padding = new MarginPadding
+            {
+                Bottom = footerOffset,
+            };
         }
 
         protected virtual void BackButtonPressed() => Stack.Exit();

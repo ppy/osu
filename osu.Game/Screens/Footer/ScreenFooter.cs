@@ -47,7 +47,7 @@ namespace osu.Game.Screens.Footer
         private const double transition_duration = 500;
 
         // Disable masking because it breaks due to the height of this container being less than the displayed content.
-        // The height being set as it is is required for transition purposes.
+        // The height being set as it is required for transition purposes.
         public override bool UpdateSubTreeMasking() => false;
 
         private readonly List<OverlayContainer> overlays = new List<OverlayContainer>();
