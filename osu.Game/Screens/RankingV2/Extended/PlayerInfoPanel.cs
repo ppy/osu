@@ -6,10 +6,12 @@ using System.Threading;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
 using osu.Framework.Extensions;
+using osu.Framework.Extensions.LocalisationExtensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
 using osu.Framework.Localisation;
+using osu.Game.Configuration;
 using osu.Game.Database;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Sprites;
@@ -40,8 +42,10 @@ namespace osu.Game.Screens.RankingV2.Extended
         [Resolved]
         private UserLookupCache userLookupCache { get; set; } = null!;
 
+        private readonly Bindable<bool> prefer24HourTime = new BindableBool();
+
         [BackgroundDependencyLoader]
-        private void load(OverlayColourProvider colourProvider)
+        private void load(OverlayColourProvider colourProvider, OsuConfigManager config)
         {
             RelativeSizeAxes = Axes.X;
             AutoSizeAxes = Axes.Y;
@@ -140,12 +144,15 @@ namespace osu.Game.Screens.RankingV2.Extended
                     },
                 },
             ];
+
+            config.BindWith(OsuSetting.Prefer24HourTime, prefer24HourTime);
         }
 
         protected override void LoadComplete()
         {
             base.LoadComplete();
 
+            prefer24HourTime.BindValueChanged(_ => updateDate());
             score.BindValueChanged(_ => updateState(), true);
         }
 
@@ -157,7 +164,7 @@ namespace osu.Game.Screens.RankingV2.Extended
             positionText.Text = position != null ? LocalisableString.Interpolate($"#{position:N0}") : default;
             usernameSpriteText.Text = user.Username;
             userFlag.CountryCode = user.CountryCode;
-            dateSpriteText.Text = score.Value.Date.ToString(@"g");
+            updateDate();
 
             userLookupCancellation?.Cancel();
 
@@ -171,6 +178,11 @@ namespace osu.Game.Screens.RankingV2.Extended
                 userLookupCache.GetUserAsync(score.Value.User.OnlineID, userLookupCancellation.Token)
                                .ContinueWith(t => Schedule(() => setAPIUser(t.IsCompletedSuccessfully ? t.GetResultSafely() : null)));
             }
+        }
+
+        private void updateDate()
+        {
+            dateSpriteText.Text = score.Value.Date.ToLocalisableString(prefer24HourTime.Value ? @"d MMMM yyyy HH:mm" : @"d MMMM yyyy h:mm tt");
         }
 
         private bool userHasUsableAssets(IUser user, [NotNullWhen(true)] out APIUser? result)
