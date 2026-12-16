@@ -47,8 +47,6 @@ namespace osu.Game.Screens.RankingV2
 
         public override bool? AllowGlobalTrackControl => true;
 
-        public override bool HideOverlaysOnEnter => true;
-
         public IBindable<bool> SamplePlaybackDisabled => samplePlaybackDisabled;
         private readonly Bindable<bool> samplePlaybackDisabled = new BindableBool();
 
