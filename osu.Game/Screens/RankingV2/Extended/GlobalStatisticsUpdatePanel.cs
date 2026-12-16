@@ -64,7 +64,7 @@ namespace osu.Game.Screens.RankingV2.Extended
                     ],
                     Content = new[]
                     {
-                        new Drawable[]
+                        new[]
                         {
                             globalRank = new StatisticValue
                             {
@@ -80,7 +80,7 @@ namespace osu.Game.Screens.RankingV2.Extended
                                 RelativeSizeAxes = Axes.Both,
                             },
                         },
-                        new Drawable[]
+                        new[]
                         {
                             maxCombo = new StatisticValue
                             {
@@ -96,7 +96,7 @@ namespace osu.Game.Screens.RankingV2.Extended
                                 RelativeSizeAxes = Axes.Both,
                             },
                         },
-                        new Drawable[]
+                        new[]
                         {
                             accuracy = new StatisticValue
                             {
