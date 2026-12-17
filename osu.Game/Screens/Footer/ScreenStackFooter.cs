@@ -98,7 +98,7 @@ namespace osu.Game.Screens.Footer
         {
             // Make a copy of the content so that the later `OnLoadComplete` at the end
             // of this method doesn't potentially receive incorrect content because the
-            // one inside the bindable have changed.
+            // one inside the bindable has changed.
             // This can happen if the content is set first in the constructor, and then
             // a second time sometime before or during `LoadComplete`.
             ScreenFooterContent content = footerContent.Value;
@@ -154,6 +154,13 @@ namespace osu.Game.Screens.Footer
 
             void updateFooterButtons(OsuScreen osuScreen, Direction direction)
             {
+                // Bail if bindable value changed since the parent function was called,
+                // so that no unnecessary button animations are played.
+                // The newly updated bindable will fire the change handle again, which
+                // will handle them.
+                if (content != footerContent.Value)
+                    return;
+
                 var leftButtons = content.LeftButtons?.Invoke().ToArray() ?? [];
                 var rightButtons = content.RightButtons?.Invoke().ToArray() ?? [];
 

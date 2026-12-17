@@ -595,12 +595,20 @@ namespace osu.Game.Tests.Visual.UserInterface
         {
             public int MaxButtonsSeen { get; private set; }
 
+            public TestScreenWithTwoContentChanges()
+            {
+                FooterContent.Value = ScreenFooterContent.Argon(() =>
+                [
+                    new ScreenFooterButton { Text = "First", Action = () => { } }
+                ]);
+            }
+
             [BackgroundDependencyLoader]
             private void load()
             {
                 FooterContent.Value = ScreenFooterContent.Argon(() =>
                 [
-                    new ScreenFooterButton { Text = "One", Action = () => { } }
+                    new ScreenFooterButton { Text = "Second", Action = () => { } }
                 ]);
             }
 
