@@ -285,15 +285,6 @@ namespace osu.Game.Screens.Footer
             {
                 var oldButton = oldRightButtons[i];
 
-                // Null action on about to be removed buttons to ensure they are disabled.
-                // This should generally be handled by the `DisappearTo...` methods of the
-                // buttons setting the enabled bindable to false. However, some buttons
-                // update said bindable internally to disable the button for various reasons,
-                // causing these two to overwrite each other.
-                //
-                // TODO: refactor the buttons so this is not necessary.
-                oldButton.Action = null;
-
                 rightButtonsFlow.Remove(oldButton, false);
                 hiddenRightButtonsContainer.Add(oldButton);
 
