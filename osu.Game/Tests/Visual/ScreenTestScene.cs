@@ -158,7 +158,7 @@ namespace osu.Game.Tests.Visual
 
         private class DrawSizeProvider : IScalingContainerDrawSizeSource
         {
-            public Vector2 ScalingContainerTargetDrawSize { get; set; } = new Vector2(1024, 768);
+            public Vector2 ScalingContainerTargetDrawSize { get; set; } = OsuGame.DEFAULT_TARGET_DRAW_SIZE;
         }
 
         #region IOverlayManager

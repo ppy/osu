@@ -107,6 +107,12 @@ namespace osu.Game
 #endif
 
         /// <summary>
+        /// The basis for sizing of the game. If the window is at this resolution, sprites and sizes will match 1:1.
+        /// Used as default for <see cref="ScalingContainerTargetDrawSize"/>.
+        /// </summary>
+        public static readonly Vector2 DEFAULT_TARGET_DRAW_SIZE = new Vector2(1024, 768);
+
+        /// <summary>
         /// The amount of global offset to apply when a left/right anchored overlay is displayed (ie. settings or notifications).
         /// </summary>
         protected const float SIDE_OVERLAY_OFFSET_RATIO = 0.05f;
@@ -949,7 +955,7 @@ namespace osu.Game
         /// Adjust the globally applied <see cref="DrawSizePreservingFillContainer.TargetDrawSize"/> in every <see cref="ScalingContainer"/>.
         /// Useful for changing how the game handles different aspect ratios.
         /// </summary>
-        public virtual Vector2 ScalingContainerTargetDrawSize { get; } = new Vector2(1024, 768);
+        public virtual Vector2 ScalingContainerTargetDrawSize { get; } = DEFAULT_TARGET_DRAW_SIZE;
 
         protected override Container CreateScalingContainer() => new ScalingContainer(ScalingMode.Everything);
 

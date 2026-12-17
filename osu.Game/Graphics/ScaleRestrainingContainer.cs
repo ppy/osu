@@ -49,12 +49,15 @@ namespace osu.Game.Graphics
 
             if (drawSizeSource != null)
             {
-                const float base_aspect_ratio = 1024f / 768f;
+                float baseAspectRatio = OsuGame.DEFAULT_TARGET_DRAW_SIZE.X / OsuGame.DEFAULT_TARGET_DRAW_SIZE.Y;
 
+                // See remarks in xmldoc for explanation when this quantity is different than `base_aspect_ratio`.
                 Vector2 targetSize = drawSizeSource.ScalingContainerTargetDrawSize;
                 float aspectRatio = targetSize.X / targetSize.Y;
 
-                drawSizeScale = aspectRatio / base_aspect_ratio;
+                // Calculate the net scaling of the game contents from per-platform adjustments of `targetDrawSize`
+                // from the baseline aspect ratio.
+                drawSizeScale = aspectRatio / baseAspectRatio;
             }
 
             // First undo both scales (DrawSize spec and user UI scale)
