@@ -416,7 +416,7 @@ namespace osu.Game.Screens.RankingV2.Argon
 
                 const double applause_pre_delay = 545f;
                 using (BeginDelayedSequence(applause_pre_delay))
-                    scheduledApplause = Schedule(() => applauseSample?.Play(score.Value.Rank));
+                    scheduledApplause = Schedule(() => applauseSample.Play(score.Value.Rank));
 
                 void playAccuracyAdjustAnimation()
                 {
