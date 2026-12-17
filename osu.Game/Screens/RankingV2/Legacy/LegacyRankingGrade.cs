@@ -9,7 +9,6 @@ using osu.Framework.Bindables;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Sprites;
-using osu.Game.Audio;
 using osu.Game.Configuration;
 using osu.Game.Localisation.SkinComponents;
 using osu.Game.Scoring;
@@ -30,7 +29,7 @@ namespace osu.Game.Screens.RankingV2.Legacy
 
         private Sprite gradeSprite = null!;
         private Sprite gradeAdditiveSprite = null!;
-        private PausableSkinnableSound applause = null!;
+        private SkinnableApplauseSample applause = null!;
 
         [Resolved]
         private IBindable<IScoreInfo> score { get; set; } = null!;
@@ -57,10 +56,7 @@ namespace osu.Game.Screens.RankingV2.Legacy
                     Blending = BlendingParameters.Additive,
                     Alpha = 0,
                 },
-                applause = new PausableSkinnableSound(new SampleInfo(@"applause"))
-                {
-                    Volume = { Value = 0.8f },
-                }
+                applause = new SkinnableApplauseSample(),
             ];
         }
 
@@ -115,8 +111,7 @@ namespace osu.Game.Screens.RankingV2.Legacy
             const double basic_transition_duration = 1000;
             const double flash_duration = 3400 - 1000;
 
-            if (score.Value.Rank >= ScoreRank.B)
-                applause.Play();
+            applause.Play(score.Value.Rank);
 
             using (BeginAbsoluteSequence(startTime))
             {
