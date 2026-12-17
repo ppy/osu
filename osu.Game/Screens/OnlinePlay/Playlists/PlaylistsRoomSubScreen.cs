@@ -604,7 +604,10 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
         /// </summary>
         private void startPlay()
         {
-            if (!this.IsCurrentScreen() || SelectedItem.Value == null)
+            // fallback is to allow this class to operate when there is no parent OnlineScreen (testing purposes).
+            var targetScreen = (Screen?)parentScreen ?? this;
+
+            if (!targetScreen.IsCurrentScreen() || SelectedItem.Value == null)
                 return;
 
             PlaylistItem item = SelectedItem.Value;
@@ -616,8 +619,6 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
 
             sampleStart?.Play();
 
-            // fallback is to allow this class to operate when there is no parent OnlineScreen (testing purposes).
-            var targetScreen = (Screen?)parentScreen ?? this;
             targetScreen.Push(new PlayerLoader(() => new PlaylistsPlayer(room, gameplayItem)
             {
                 Exited = () => leaderboard.RefetchScores()
