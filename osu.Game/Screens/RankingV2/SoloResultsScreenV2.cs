@@ -64,6 +64,9 @@ namespace osu.Game.Screens.RankingV2
         [Cached(typeof(IBindable<IScoreInfo>))]
         private readonly Bindable<IScoreInfo> score = new Bindable<IScoreInfo>();
 
+        [Cached]
+        private readonly Bindable<IReadOnlyList<Mod>> localMods = new Bindable<IReadOnlyList<Mod>>([]);
+
         private readonly IBindable<ScoreBasedUserStatisticsUpdate?> latestStatisticsUpdate = new Bindable<ScoreBasedUserStatisticsUpdate?>();
 
         [Cached(typeof(IBindable<ScoreBasedUserStatisticsUpdate?>))]
@@ -273,11 +276,9 @@ namespace osu.Game.Screens.RankingV2
         {
             var currentScore = score.Value;
 
-            // `SkinnableModDisplay` binds to the global mods bindable to read mods to display
-            // setting it here seems less bad than adjusting that component to receive an `IScoreInfo` and magically decide what to show.
             var ruleset = currentScore.Ruleset.CreateInstance();
             var mods = currentScore.Mods.Select(m => m.ToMod(ruleset)).ToArray();
-            Mods.Value = mods;
+            Mods.Value = localMods.Value = mods;
 
             difficultyCancellation?.Cancel();
             difficultyCancellation = new CancellationTokenSource();
