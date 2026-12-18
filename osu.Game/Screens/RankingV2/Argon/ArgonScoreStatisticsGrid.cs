@@ -175,7 +175,7 @@ namespace osu.Game.Screens.RankingV2.Argon
                     Value = s.Count.ToLocalisableString(@"N0"),
                     ValueFontSize = 32,
                     MaxValueFontSize = 20,
-                    AccentColour = colours.ForHitResult(s.Result),
+                    AccentColour = s.Result == HitResult.Miss ? colours.Red1 : colours.ForHitResult(s.Result),
                 }).ToArray<Drawable>(),
             };
             basicStatsSecondRow.Content = new[]
@@ -415,6 +415,7 @@ namespace osu.Game.Screens.RankingV2.Argon
                                 captionText = new OsuSpriteText
                                 {
                                     Text = Caption.ToUpper(),
+                                    Blending = BlendingParameters.Additive,
                                     Font = OsuFont.Default.With(size: ValueFontSize - 12, weight: FontWeight.Bold),
                                 },
                                 new FillFlowContainer
@@ -429,6 +430,7 @@ namespace osu.Game.Screens.RankingV2.Argon
                                         {
                                             Anchor = Anchor.BottomLeft,
                                             Origin = Anchor.BottomLeft,
+                                            Blending = BlendingParameters.Additive,
                                             Font = OsuFont.Default.With(size: ValueFontSize),
                                         },
                                         maxValueText = new OsuSpriteText
@@ -436,6 +438,7 @@ namespace osu.Game.Screens.RankingV2.Argon
                                             Anchor = Anchor.BottomLeft,
                                             Origin = Anchor.BottomLeft,
                                             Font = OsuFont.Default.With(size: MaxValueFontSize),
+                                            Blending = BlendingParameters.Additive,
                                             Margin = new MarginPadding { Bottom = 2 },
                                         },
                                     ],
@@ -463,7 +466,7 @@ namespace osu.Game.Screens.RankingV2.Argon
                 {
                     hoverLayer.Colour = AccentColour.Value.MultiplyAlpha(0.2f);
 
-                    backgroundBox.Colour = Interpolation.ValueAt(0.05, (ColourInfo)colourProvider.Background5, AccentColour.Value, 0, 1);
+                    backgroundBox.Colour = Interpolation.ValueAt(0.01, (ColourInfo)colourProvider.Background5, AccentColour.Value, 0, 1);
                     border.BorderThickness = 2;
                     border.BorderColour = AccentColour.Value;
                     captionText.Colour = valueText.Colour = maxValueText.Colour = ColourInfo.GradientVertical(AccentColour.Value.TopLeft, AccentColour.Value.BottomRight);
