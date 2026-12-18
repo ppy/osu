@@ -482,6 +482,29 @@ namespace osu.Game.Screens.Footer
             BackButtonPressed?.Invoke();
         }
 
+        protected override bool OnClick(ClickEvent e)
+        {
+            var lastRightButton = rightButtonsFlow.LastOrDefault();
+
+            // if the user clicks the gap below and to the right of the last button on the right,
+            // they may have made a sweeping movement vaguely towards that corner
+            // with the expectation of hitting the button.
+            // even if they did not, correct this for them by forcibly hitting button.
+            if (lastRightButton != null)
+            {
+                var mousePosition = e.ScreenSpaceMousePosition;
+                var topLeftCornerPosition = lastRightButton.ScreenSpaceDrawQuad.TopLeft;
+
+                if (mousePosition.X >= topLeftCornerPosition.X && mousePosition.Y >= topLeftCornerPosition.Y)
+                {
+                    lastRightButton.TriggerClickWithSound();
+                    return true;
+                }
+            }
+
+            return base.OnClick(e);
+        }
+
         public partial class InputReceptor : Drawable, IKeyBindingHandler<GlobalAction>
         {
             public Action? OnBackPressed;

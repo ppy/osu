@@ -477,7 +477,7 @@ namespace osu.Game.Screens.RankingV2.Argon
                                 {
                                     Text = s.ToString(),
                                     X = xPos,
-                                    Font = OsuFont.TorusAlternate.With(size: 120, weight: FontWeight.Light, fixedWidth: true),
+                                    Font = new FontUsage(@"Torus-Light-Numeric", size: 120, fixedWidth: true),
                                 });
 
                                 // ballpark visually

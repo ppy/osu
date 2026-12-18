@@ -64,6 +64,9 @@ namespace osu.Game.Screens.RankingV2
         [Cached(typeof(IBindable<IScoreInfo>))]
         private readonly Bindable<IScoreInfo> score = new Bindable<IScoreInfo>();
 
+        [Cached]
+        private readonly Bindable<IReadOnlyList<Mod>> localMods = new Bindable<IReadOnlyList<Mod>>([]);
+
         private readonly IBindable<ScoreBasedUserStatisticsUpdate?> latestStatisticsUpdate = new Bindable<ScoreBasedUserStatisticsUpdate?>();
 
         [Cached(typeof(IBindable<ScoreBasedUserStatisticsUpdate?>))]
@@ -273,11 +276,9 @@ namespace osu.Game.Screens.RankingV2
         {
             var currentScore = score.Value;
 
-            // `SkinnableModDisplay` binds to the global mods bindable to read mods to display
-            // setting it here seems less bad than adjusting that component to receive an `IScoreInfo` and magically decide what to show.
             var ruleset = currentScore.Ruleset.CreateInstance();
             var mods = currentScore.Mods.Select(m => m.ToMod(ruleset)).ToArray();
-            Mods.Value = mods;
+            Mods.Value = localMods.Value = mods;
 
             difficultyCancellation?.Cancel();
             difficultyCancellation = new CancellationTokenSource();
@@ -417,8 +418,8 @@ namespace osu.Game.Screens.RankingV2
                     Text = ResultsScreenStrings.PlayAgainFooterButtonText,
                     Icon = OsuIcon.ArrowCycle,
                     Action = () => PerformRetry(quick: false),
-                    DarkerColour = colours.Blue3,
-                    LighterColour = colours.Blue4,
+                    DarkerColour = colours.BlueDarker,
+                    LighterColour = colours.Blue,
                 };
             }
         }
@@ -440,8 +441,8 @@ namespace osu.Game.Screens.RankingV2
             [BackgroundDependencyLoader]
             private void load(OsuColour colours)
             {
-                DarkerColour = colours.Lime3;
-                LighterColour = colours.Lime4;
+                DarkerColour = colours.Green;
+                LighterColour = colours.GreenLight;
             }
 
             protected override void LoadComplete()
