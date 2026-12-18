@@ -128,6 +128,8 @@ namespace osu.Game.Screens.RankingV2.Legacy
 
         protected override void LoadComplete()
         {
+            base.LoadComplete();
+
             canWatchReplay.BindValueChanged(val => Alpha = val.NewValue ? 1 : 0, true);
         }
     }
