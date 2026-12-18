@@ -417,8 +417,8 @@ namespace osu.Game.Screens.RankingV2
                     Text = ResultsScreenStrings.PlayAgainFooterButtonText,
                     Icon = OsuIcon.ArrowCycle,
                     Action = () => PerformRetry(quick: false),
-                    DarkerColour = colours.Blue3,
-                    LighterColour = colours.Blue4,
+                    DarkerColour = colours.BlueDarker,
+                    LighterColour = colours.Blue,
                 };
             }
         }
@@ -440,8 +440,8 @@ namespace osu.Game.Screens.RankingV2
             [BackgroundDependencyLoader]
             private void load(OsuColour colours)
             {
-                DarkerColour = colours.Lime3;
-                LighterColour = colours.Lime4;
+                DarkerColour = colours.Green;
+                LighterColour = colours.GreenLight;
             }
 
             protected override void LoadComplete()
