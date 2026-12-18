@@ -6,6 +6,7 @@ using NUnit.Framework;
 using osu.Framework.Allocation;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
+using osu.Framework.Input.Events;
 using osu.Framework.Utils;
 using osu.Game.Screens.Play;
 using osu.Game.Screens.Play.HUD;
@@ -145,6 +146,81 @@ namespace osu.Game.Tests.Visual.Gameplay
                 for (int i = 0; i < repeat; i++)
                     InputManager.Key(testKey);
             });
+        }
+
+        public partial class KeyCounterMouseTrigger : InputTrigger
+        {
+            public MouseButton Button { get; }
+
+            public KeyCounterMouseTrigger(MouseButton button)
+                : base(getStringRepresentation(button))
+            {
+                Button = button;
+            }
+
+            public override bool ReceivePositionalInputAt(Vector2 screenSpacePos) => true;
+
+            private static string getStringRepresentation(MouseButton button)
+            {
+                switch (button)
+                {
+                    default:
+                        return button.ToString();
+
+                    case MouseButton.Left:
+                        return @"M1";
+
+                    case MouseButton.Right:
+                        return @"M2";
+                }
+            }
+
+            protected override bool OnMouseDown(MouseDownEvent e)
+            {
+                if (e.Button == Button)
+                    Activate();
+
+                return base.OnMouseDown(e);
+            }
+
+            protected override void OnMouseUp(MouseUpEvent e)
+            {
+                if (e.Button == Button)
+                    Deactivate();
+
+                base.OnMouseUp(e);
+            }
+        }
+
+        public partial class KeyCounterKeyboardTrigger : InputTrigger
+        {
+            public Key Key { get; }
+
+            public bool HandleRepeats { get; init; } = true;
+
+            public KeyCounterKeyboardTrigger(Key key)
+                : base(key.ToString())
+            {
+                Key = key;
+            }
+
+            protected override bool OnKeyDown(KeyDownEvent e)
+            {
+                if (e.Key == Key && (!e.Repeat || HandleRepeats))
+                {
+                    Activate();
+                }
+
+                return base.OnKeyDown(e);
+            }
+
+            protected override void OnKeyUp(KeyUpEvent e)
+            {
+                if (e.Key == Key)
+                    Deactivate();
+
+                base.OnKeyUp(e);
+            }
         }
     }
 }
