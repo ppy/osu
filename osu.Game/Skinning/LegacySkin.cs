@@ -500,10 +500,12 @@ namespace osu.Game.Skinning
                                 backgroundOverlay?.Origin = Anchor.Centre;
                                 backgroundOverlay?.Position = new Vector2(-180, useNewLayout ? 200 : 170) * STABLE_MAGIC_SCALE_FACTOR;
 
+                                // https://github.com/peppy/osu-stable-reference/blob/6b3838c41c4b8005cadf7db0b503ae967776d9f9/osu!/GameModes/Ranking/Ranking.cs#L681-L689
                                 headerBox?.Position = new Vector2(-5);
                                 headerBox?.Size = new Vector2(9999, 60) * STABLE_MAGIC_SCALE_FACTOR + new Vector2(5);
                                 headerBox?.CornerRadius.Value = 0;
                                 headerBox?.AccentColour.Value = Colour4.Black;
+                                headerBox?.Opacity.Value = 0.8f;
 
                                 // https://github.com/peppy/osu-stable-reference/blob/6b3838c41c4b8005cadf7db0b503ae967776d9f9/osu!/GameModes/Ranking/Ranking.cs#L807-L811
                                 artistTitleText?.Scale = new Vector2(22 * STABLE_MAGIC_SCALE_FACTOR / BeatmapAttributeText.DEFAULT_TEXT_SIZE);
@@ -564,22 +566,39 @@ namespace osu.Game.Skinning
                                 onlineRankingButton?.Anchor = Anchor.BottomCentre;
                                 onlineRankingButton?.Origin = Anchor.TopLeft;
                                 onlineRankingButton?.Position = new Vector2(-100, -26) * STABLE_MAGIC_SCALE_FACTOR;
+
+                                foreach (var d in container.OfType<ISerialisableDrawable>())
+                                    d.UsesFixedAnchor = true;
                             })
                             {
+                                // depth = 0.05
                                 new LegacyRankingBackgroundOverlay(),
-                                new BoxElement(),
-                                new BeatmapAttributeText(),
-                                new BeatmapAttributeText(),
-                                new ScoreAttributeText(),
-                                new SkinnableSprite(),
+                                // depth = 0.2 (bg) - 0.8 (elements)
                                 new LegacyRankingPanel(),
+                                // depth = 0.85
                                 new LegacyRankingHealthGraph(),
-                                new LegacyRankingPerfectIndicator(),
+                                // depth = 0.9
                                 new LegacyRankingGrade(),
+                                // depth = 0.92
                                 new SkinnableModDisplay(),
+                                // depth = 0.94
                                 new LegacyRankingRetryButton(),
+                                // depth = 0.94
                                 new LegacyRankingWatchReplayButton(),
+                                // depth = 0.95
                                 new LegacyOnlineRankingButton(),
+                                // depth = 0.99
+                                new BoxElement(),
+                                // depth = 0.99
+                                new LegacyRankingPerfectIndicator(),
+                                // depth = 0.991
+                                new BeatmapAttributeText(),
+                                // depth = 0.991
+                                new BeatmapAttributeText(),
+                                // depth = 0.991
+                                new ScoreAttributeText(),
+                                // depth = 0.991
+                                new SkinnableSprite(),
                             };
                     }
 

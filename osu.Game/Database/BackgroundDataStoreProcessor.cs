@@ -15,7 +15,6 @@ using osu.Framework.Development;
 using osu.Framework.Extensions;
 using osu.Framework.Graphics;
 using osu.Framework.Logging;
-using osu.Framework.Platform;
 using osu.Game.Beatmaps;
 using osu.Game.Configuration;
 using osu.Game.Extensions;
@@ -67,9 +66,6 @@ namespace osu.Game.Database
 
         [Resolved]
         private IAPIProvider api { get; set; } = null!;
-
-        [Resolved]
-        private Storage storage { get; set; } = null!;
 
         [Resolved]
         private OsuConfigManager config { get; set; } = null!;

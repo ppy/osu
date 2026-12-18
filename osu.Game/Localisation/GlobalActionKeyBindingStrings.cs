@@ -10,14 +10,14 @@ namespace osu.Game.Localisation
         private const string prefix = @"osu.Game.Resources.Localisation.GlobalActionKeyBinding";
 
         /// <summary>
-        /// "Toggle chat overlay"
+        /// "Toggle chat"
         /// </summary>
-        public static LocalisableString ToggleChat => new TranslatableString(getKey(@"toggle_chat"), @"Toggle chat overlay");
+        public static LocalisableString ToggleChat => new TranslatableString(getKey(@"toggle_chat"), @"Toggle chat");
 
         /// <summary>
-        /// "Toggle social overlay"
+        /// "Toggle dashboard"
         /// </summary>
-        public static LocalisableString ToggleSocial => new TranslatableString(getKey(@"toggle_social"), @"Toggle social overlay");
+        public static LocalisableString ToggleDashboard => new TranslatableString(getKey(@"toggle_dashboard"), @"Toggle dashboard");
 
         /// <summary>
         /// "Reset input settings"
@@ -120,9 +120,9 @@ namespace osu.Game.Localisation
         public static LocalisableString MusicPlay => new TranslatableString(getKey(@"music_play"), @"Play / pause");
 
         /// <summary>
-        /// "Toggle now playing overlay"
+        /// "Toggle now playing"
         /// </summary>
-        public static LocalisableString ToggleNowPlaying => new TranslatableString(getKey(@"toggle_now_playing"), @"Toggle now playing overlay");
+        public static LocalisableString ToggleNowPlaying => new TranslatableString(getKey(@"toggle_now_playing"), @"Toggle now playing");
 
         /// <summary>
         /// "Previous selection"
@@ -280,9 +280,9 @@ namespace osu.Game.Localisation
         public static LocalisableString SelectPreviousRandom => new TranslatableString(getKey(@"select_previous_random"), @"Rewind");
 
         /// <summary>
-        /// "Beatmap Options"
+        /// "Toggle beatmap options"
         /// </summary>
-        public static LocalisableString ToggleBeatmapOptions => new TranslatableString(getKey(@"toggle_beatmap_options"), @"Beatmap Options");
+        public static LocalisableString ToggleBeatmapOptions => new TranslatableString(getKey(@"toggle_beatmap_options"), @"Toggle beatmap options");
 
         /// <summary>
         /// "Verify mode"

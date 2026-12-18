@@ -56,7 +56,7 @@ namespace osu.Game.Rulesets.Mania.UI
                 scalingContainer.Strategy = DrawSizePreservationStrategy.Minimum;
                 scalingContainer.Scale = new Vector2(1f);
                 scalingContainer.Size = new Vector2(1f);
-                scalingContainer.TargetDrawSize = new Vector2(1024, 768);
+                scalingContainer.TargetDrawSize = OsuGame.DEFAULT_TARGET_DRAW_SIZE;
             }
         }
     }

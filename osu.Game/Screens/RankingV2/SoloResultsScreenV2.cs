@@ -13,7 +13,6 @@ using osu.Framework.Extensions.ObjectExtensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
-using osu.Framework.Layout;
 using osu.Framework.Logging;
 using osu.Framework.Screens;
 using osu.Framework.Threading;
@@ -29,11 +28,15 @@ using osu.Game.Overlays;
 using osu.Game.Rulesets;
 using osu.Game.Rulesets.Difficulty;
 using osu.Game.Rulesets.Mods;
+using osu.Game.Rulesets.Scoring;
+using osu.Game.Rulesets.UI;
 using osu.Game.Scoring;
 using osu.Game.Screens.Footer;
 using osu.Game.Screens.Play;
+using osu.Game.Screens.Play.Leaderboards;
 using osu.Game.Screens.RankingV2.Extended;
 using osu.Game.Skinning;
+using osu.Game.Utils;
 
 namespace osu.Game.Screens.RankingV2
 {
@@ -61,6 +64,9 @@ namespace osu.Game.Screens.RankingV2
         [Cached(typeof(IBindable<IScoreInfo>))]
         private readonly Bindable<IScoreInfo> score = new Bindable<IScoreInfo>();
 
+        [Cached]
+        private readonly Bindable<IReadOnlyList<Mod>> localMods = new Bindable<IReadOnlyList<Mod>>([]);
+
         private readonly IBindable<ScoreBasedUserStatisticsUpdate?> latestStatisticsUpdate = new Bindable<ScoreBasedUserStatisticsUpdate?>();
 
         [Cached(typeof(IBindable<ScoreBasedUserStatisticsUpdate?>))]
@@ -82,7 +88,6 @@ namespace osu.Game.Screens.RankingV2
         private Player? player { get; set; }
 
         private readonly Bindable<ExtendedResultsView?> activeExtendedView = new Bindable<ExtendedResultsView?>();
-        private readonly LayoutValue drawSizeLayout;
 
         private UserTrackingScrollContainer scroll = null!;
 
@@ -103,8 +108,6 @@ namespace osu.Game.Screens.RankingV2
         public SoloResultsScreenV2(IScoreInfo score)
         {
             this.score.Value = score;
-
-            AddLayout(drawSizeLayout = new LayoutValue(Invalidation.DrawSize));
         }
 
         [BackgroundDependencyLoader]
@@ -112,57 +115,51 @@ namespace osu.Game.Screens.RankingV2
         {
             InternalChildren =
             [
-                scroll = new UserTrackingScrollContainer
+                scaleContainer = new ScaleRestrainingContainer
                 {
                     RelativeSizeAxes = Axes.Both,
-                    Child = new FillFlowContainer
+                    Child = scroll = new UserTrackingScrollContainer
                     {
-                        RelativeSizeAxes = Axes.X,
-                        AutoSizeAxes = Axes.Y,
-                        Children =
-                        [
-                            mainScreen = new SkinnableContainer(new GlobalSkinnableContainerLookup(GlobalSkinnableContainers.Results))
-                            {
-                                RelativeSizeAxes = Axes.X,
-                                // set so that child components can load themselves fully
-                                // even when the entire container is hidden
-                                AlwaysPresent = true,
-                            },
-                            extendedView = new Container
-                            {
-                                RelativeSizeAxes = Axes.X,
-                                AutoSizeAxes = Axes.Y,
-                                AutoSizeEasing = Easing.OutQuint,
-                                AutoSizeDuration = 300,
-                                Padding = new MarginPadding
+                        RelativeSizeAxes = Axes.Both,
+                        Child = new FillFlowContainer
+                        {
+                            RelativeSizeAxes = Axes.X,
+                            AutoSizeAxes = Axes.Y,
+                            Children =
+                            [
+                                mainScreen = new SkinnableResultsContainer(),
+                                extendedView = new Container
                                 {
-                                    Bottom = ScreenFooter.HEIGHT,
-                                },
-                                Children = new[]
-                                {
-                                    new Box
+                                    RelativeSizeAxes = Axes.X,
+                                    AutoSizeAxes = Axes.Y,
+                                    AutoSizeEasing = Easing.OutQuint,
+                                    AutoSizeDuration = 300,
+                                    Children = new[]
                                     {
-                                        RelativeSizeAxes = Axes.Both,
-                                        Colour = Colour4.Black,
-                                        Alpha = 0.6f,
+                                        new Box
+                                        {
+                                            RelativeSizeAxes = Axes.Both,
+                                            Colour = Colour4.Black,
+                                            Alpha = 0.6f,
+                                        },
+                                        extendedScreenHeightEnforcer = Empty(),
+                                        ranking = new Container
+                                        {
+                                            RelativeSizeAxes = Axes.Both,
+                                            Child = new ScreenWhiteBox.UnderConstructionMessage(@"Ranking"),
+                                            Alpha = 0,
+                                        },
+                                        moreStatistics = new MoreStatisticsView(),
+                                        catalogue = new Container
+                                        {
+                                            RelativeSizeAxes = Axes.Both,
+                                            Child = new ScreenWhiteBox.UnderConstructionMessage(@"Catalogue"),
+                                            Alpha = 0,
+                                        },
                                     },
-                                    extendedScreenHeightEnforcer = Empty(),
-                                    ranking = new Container
-                                    {
-                                        RelativeSizeAxes = Axes.Both,
-                                        Child = new ScreenWhiteBox.UnderConstructionMessage(@"Ranking"),
-                                        Alpha = 0,
-                                    },
-                                    moreStatistics = new MoreStatisticsView(),
-                                    catalogue = new Container
-                                    {
-                                        RelativeSizeAxes = Axes.Both,
-                                        Child = new ScreenWhiteBox.UnderConstructionMessage(@"Catalogue"),
-                                        Alpha = 0,
-                                    },
-                                },
-                            }
-                        ],
+                                }
+                            ],
+                        },
                     },
                 },
             ];
@@ -183,7 +180,7 @@ namespace osu.Game.Screens.RankingV2
             {
                 AddInternal(new HotkeyRetryOverlay
                 {
-                    Action = PerformRetry
+                    Action = () => PerformRetry(quick: true),
                 });
             }
         }
@@ -249,8 +246,8 @@ namespace osu.Game.Screens.RankingV2
 
                     if (activeExtendedView.Value == null)
                         SetExtendedView(scroll.Current > scroll_threshold ? lastView : null);
-                    else if (scroll.Current < DrawHeight)
-                        SetExtendedView(scroll.Current < DrawHeight - scroll_threshold ? null : activeExtendedView.Value);
+                    else if (scroll.Current < scaleContainer.DrawHeight)
+                        SetExtendedView(scroll.Current < scaleContainer.DrawHeight - scroll_threshold ? null : activeExtendedView.Value);
                 }
             };
 
@@ -267,27 +264,21 @@ namespace osu.Game.Screens.RankingV2
         {
             base.Update();
 
-            if (!drawSizeLayout.IsValid)
-            {
-                // Scroll containers autosize their content along the scrolling axis.
-                // The main screen and the subscreens here must occupy the full vertical height of the screen.
-                // This creates a problem as the naive solution of specifying relative sizing along Y axis will result in zero height.
-                // This does the height transfer manually instead to make work.
-                mainScreen.Height = DrawHeight;
-                extendedScreenHeightEnforcer.Height = DrawHeight - ScreenFooter.HEIGHT;
-                drawSizeLayout.Validate();
-            }
+            // Scroll containers autosize their content along the scrolling axis.
+            // The main screen and the subscreens here must occupy the full vertical height of the screen.
+            // This creates a problem as the naive solution of specifying relative sizing along Y axis will result in zero height.
+            // This does the height transfer manually instead to make work.
+            mainScreen.Height = scaleContainer.DrawHeight;
+            extendedScreenHeightEnforcer.Height = scaleContainer.DrawHeight;
         }
 
         private void updateScore()
         {
             var currentScore = score.Value;
 
-            // `SkinnableModDisplay` binds to the global mods bindable to read mods to display
-            // setting it here seems less bad than adjusting that component to receive an `IScoreInfo` and magically decide what to show.
             var ruleset = currentScore.Ruleset.CreateInstance();
             var mods = currentScore.Mods.Select(m => m.ToMod(ruleset)).ToArray();
-            Mods.Value = mods;
+            Mods.Value = localMods.Value = mods;
 
             difficultyCancellation?.Cancel();
             difficultyCancellation = new CancellationTokenSource();
@@ -307,7 +298,8 @@ namespace osu.Game.Screens.RankingV2
                 }));
         }
 
-        private async Task<(StarDifficulty? difficulty, PerformanceBreakdown? performance)> computeDifficultyAndPerformance(IScoreInfo score, Ruleset ruleset, Mod[] mods, CancellationToken cancellationToken)
+        private async Task<(StarDifficulty? difficulty, PerformanceBreakdown? performance)> computeDifficultyAndPerformance(
+            IScoreInfo score, Ruleset ruleset, Mod[] mods, CancellationToken cancellationToken)
         {
             var starsTask = difficultyCache.GetDifficultyAsync(score.Beatmap!, score.Ruleset, mods, cancellationToken).ConfigureAwait(false);
             if (await starsTask is not StarDifficulty stars)
@@ -361,12 +353,12 @@ namespace osu.Game.Screens.RankingV2
 
         #region Operations
 
-        public void PerformRetry()
+        public void PerformRetry(bool quick)
         {
             if (!this.IsCurrentScreen())
                 return;
 
-            player?.Restart(true);
+            player?.Restart(quick);
         }
 
         public void WatchReplay()
@@ -416,18 +408,7 @@ namespace osu.Game.Screens.RankingV2
         {
             // button widths mostly arbitrary, but chosen to ensure no overflows at 4:3 aspect ratio
             if (AllowWatchingReplay)
-            {
-                yield return new ShearedButtonWithIcon
-                {
-                    Width = 150,
-                    Text = ResultsScreenStrings.WatchReplayFooterButtonText,
-                    Icon = OsuIcon.Reel,
-                    Action = WatchReplay,
-                    DarkerColour = colours.Lime3,
-                    LighterColour = colours.Lime4,
-                    Enabled = { BindTarget = canWatchReplay },
-                };
-            }
+                yield return new FooterButtonWatchReplay();
 
             if (CanRetry)
             {
@@ -436,10 +417,40 @@ namespace osu.Game.Screens.RankingV2
                     Width = 150,
                     Text = ResultsScreenStrings.PlayAgainFooterButtonText,
                     Icon = OsuIcon.ArrowCycle,
-                    Action = PerformRetry,
-                    DarkerColour = colours.Blue3,
-                    LighterColour = colours.Blue4,
+                    Action = () => PerformRetry(quick: false),
+                    DarkerColour = colours.BlueDarker,
+                    LighterColour = colours.Blue,
                 };
+            }
+        }
+
+        private partial class FooterButtonWatchReplay : ShearedButtonWithIcon
+        {
+            [Resolved]
+            private IResultsScreenV2 results { get; set; } = null!;
+
+            private readonly IBindable<bool> canWatchReplay = new BindableBool();
+
+            public FooterButtonWatchReplay()
+            {
+                Width = 150;
+                Text = ResultsScreenStrings.WatchReplayFooterButtonText;
+                Icon = OsuIcon.Reel;
+            }
+
+            [BackgroundDependencyLoader]
+            private void load(OsuColour colours)
+            {
+                DarkerColour = colours.Green;
+                LighterColour = colours.GreenLight;
+            }
+
+            protected override void LoadComplete()
+            {
+                base.LoadComplete();
+
+                canWatchReplay.BindTo(results.CanWatchReplay);
+                canWatchReplay.BindValueChanged(_ => Action = canWatchReplay.Value ? results.WatchReplay : null, true);
             }
         }
 
@@ -454,6 +465,8 @@ namespace osu.Game.Screens.RankingV2
         /// Used to coordinate transitions.
         /// </summary>
         private ExtendedResultsView lastView = ExtendedResultsView.MoreStatistics;
+
+        private ScaleRestrainingContainer scaleContainer = null!;
 
         public void SetExtendedView(ExtendedResultsView? newView)
         {
@@ -510,6 +523,33 @@ namespace osu.Game.Screens.RankingV2
 
             if (mainScreen.IsNotNull())
                 mainScreen.OnComponentsLoaded -= updateFooterContent;
+        }
+
+        private partial class SkinnableResultsContainer : SkinnableContainer
+        {
+            public SkinnableResultsContainer()
+                : base(new GlobalSkinnableContainerLookup(GlobalSkinnableContainers.Results))
+            {
+                RelativeSizeAxes = Axes.X;
+                // set so that child components can load themselves fully
+                // even when the entire container is hidden
+                AlwaysPresent = true;
+            }
+
+            protected override IReadOnlyDependencyContainer CreateChildDependencies(IReadOnlyDependencyContainer parent)
+                => new DependencyIsolationContainer(base.CreateChildDependencies(parent))
+                {
+                    BlockedTypes =
+                    [
+                        typeof(Player),
+                        typeof(GameplayState),
+                        typeof(ScoreProcessor),
+                        typeof(HealthProcessor),
+                        typeof(DrawableRuleset),
+                        typeof(IGameplayClock),
+                        typeof(IGameplayLeaderboardProvider),
+                    ]
+                };
         }
     }
 }

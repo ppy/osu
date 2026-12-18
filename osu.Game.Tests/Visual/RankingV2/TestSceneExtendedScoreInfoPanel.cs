@@ -255,17 +255,17 @@ namespace osu.Game.Tests.Visual.RankingV2
                 {
                     GlobalRank = 38000,
                     PP = 2134,
-                    RankedScore = 21123849,
-                    Accuracy = 0.985,
-                    TotalScore = 128749597,
+                    RankedScore = 213_123_849_912,
+                    Accuracy = 98.5,
+                    TotalScore = 128_749_597_923,
                     MaxCombo = 1233,
                 }, new UserStatistics
                 {
                     GlobalRank = 36000,
                     PP = (decimal)2134.5,
-                    RankedScore = 23897015,
-                    Accuracy = 0.984,
-                    TotalScore = 132218497,
+                    RankedScore = 268_609_460_849,
+                    Accuracy = 98.4,
+                    TotalScore = 135_563_899_608,
                     MaxCombo = 1233,
                 });
 

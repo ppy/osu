@@ -49,11 +49,6 @@ namespace osu.Game.Overlays.Mods
         /// </summary>
         protected Container MainAreaContent { get; private set; } = null!;
 
-        /// <summary>
-        /// A container for content that is to be displayed inside the footer.
-        /// </summary>
-        protected Container FooterContent { get; private set; } = null!;
-
         protected override bool StartHidden => true;
 
         protected override bool BlockNonPositionalInput => true;

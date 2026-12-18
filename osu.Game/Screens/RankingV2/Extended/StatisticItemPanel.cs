@@ -33,33 +33,37 @@ namespace osu.Game.Screens.RankingV2.Extended
             RelativeSizeAxes = Axes.X;
             AutoSizeAxes = Axes.Y;
 
-            Masking = true;
-            CornerRadius = 5;
-
-            InternalChildren =
-            [
-                new Box
-                {
-                    RelativeSizeAxes = Axes.Both,
-                    Colour = Colour4.Black,
-                    Alpha = 0.6f,
-                },
-                new FillFlowContainer
-                {
-                    RelativeSizeAxes = Axes.X,
-                    AutoSizeAxes = Axes.Y,
-                    Padding = new MarginPadding(10),
-                    Direction = FillDirection.Vertical,
-                    Children =
-                    [
-                        new StatisticItemHeader
-                        {
-                            Text = HeaderText,
-                        },
-                        content,
-                    ],
-                },
-            ];
+            InternalChild = new Container
+            {
+                RelativeSizeAxes = Axes.X,
+                AutoSizeAxes = Axes.Y,
+                Masking = true,
+                CornerRadius = 5,
+                Children =
+                [
+                    new Box
+                    {
+                        RelativeSizeAxes = Axes.Both,
+                        Colour = Colour4.Black,
+                        Alpha = 0.6f,
+                    },
+                    new FillFlowContainer
+                    {
+                        RelativeSizeAxes = Axes.X,
+                        AutoSizeAxes = Axes.Y,
+                        Padding = new MarginPadding(10),
+                        Direction = FillDirection.Vertical,
+                        Children =
+                        [
+                            new StatisticItemHeader
+                            {
+                                Text = HeaderText,
+                            },
+                            content,
+                        ],
+                    },
+                ],
+            };
         }
     }
 }

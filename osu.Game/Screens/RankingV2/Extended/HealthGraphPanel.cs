@@ -1,6 +1,7 @@
 // Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using osu.Framework.Allocation;
@@ -105,7 +106,7 @@ namespace osu.Game.Screens.RankingV2.Extended
 
             double minTime = hpGraph.Min(hv => hv.Time);
             double maxTime = hpGraph.Max(hv => hv.Time);
-            double timeRange = maxTime - minTime;
+            double timeRange = Math.Max(maxTime - minTime, 1);
 
             double minHealth = hpGraph.Min(hv => hv.Health);
             double maxHealth = hpGraph.Max(hv => hv.Health);

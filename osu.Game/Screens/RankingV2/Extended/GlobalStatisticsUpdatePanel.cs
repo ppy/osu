@@ -52,65 +52,64 @@ namespace osu.Game.Screens.RankingV2.Extended
                     AlwaysPresent = true,
                     ColumnDimensions =
                     [
-                        new Dimension(),
+                        new Dimension(GridSizeMode.Absolute, 110),
+                        new Dimension(GridSizeMode.Absolute, 15),
                         new Dimension(),
                     ],
                     RowDimensions =
                     [
-                        new Dimension(GridSizeMode.AutoSize),
-                        new Dimension(GridSizeMode.AutoSize),
-                        new Dimension(GridSizeMode.AutoSize),
+                        new Dimension(GridSizeMode.Absolute, 55),
+                        new Dimension(GridSizeMode.Absolute, 55),
+                        new Dimension(GridSizeMode.Absolute, 50),
                     ],
                     Content = new[]
                     {
-                        new Drawable[]
+                        new[]
                         {
                             globalRank = new StatisticValue
                             {
                                 Caption = UsersStrings.ShowRankGlobalSimple,
-                                Margin = new MarginPadding { Right = 15, Bottom = 5, },
-                                AutoSizeAxes = Axes.X,
-                                Height = 50,
+                                AutoSizeAxes = Axes.None,
+                                RelativeSizeAxes = Axes.Both,
                             },
+                            Empty(),
                             pp = new StatisticValue
                             {
                                 Caption = RankingsStrings.StatPerformance,
-                                Margin = new MarginPadding { Bottom = 5, },
-                                AutoSizeAxes = Axes.X,
-                                Height = 50,
+                                AutoSizeAxes = Axes.None,
+                                RelativeSizeAxes = Axes.Both,
                             },
                         },
-                        new Drawable[]
+                        new[]
                         {
                             maxCombo = new StatisticValue
                             {
                                 Caption = UsersStrings.ShowStatsMaximumCombo,
-                                Margin = new MarginPadding { Right = 15, Bottom = 5, },
-                                AutoSizeAxes = Axes.X,
-                                Height = 50,
+                                AutoSizeAxes = Axes.None,
+                                RelativeSizeAxes = Axes.Both,
                             },
+                            Empty(),
                             rankedScore = new StatisticValue
                             {
                                 Caption = UsersStrings.ShowStatsRankedScore,
-                                Margin = new MarginPadding { Bottom = 5, },
-                                AutoSizeAxes = Axes.X,
-                                Height = 50,
+                                AutoSizeAxes = Axes.None,
+                                RelativeSizeAxes = Axes.Both,
                             },
                         },
-                        new Drawable[]
+                        new[]
                         {
                             accuracy = new StatisticValue
                             {
                                 Caption = UsersStrings.ShowStatsHitAccuracy,
-                                Margin = new MarginPadding { Right = 15, },
-                                AutoSizeAxes = Axes.X,
-                                Height = 50,
+                                AutoSizeAxes = Axes.None,
+                                RelativeSizeAxes = Axes.Both,
                             },
+                            Empty(),
                             totalScore = new StatisticValue
                             {
                                 Caption = UsersStrings.ShowStatsTotalScore,
-                                AutoSizeAxes = Axes.X,
-                                Height = 50,
+                                AutoSizeAxes = Axes.None,
+                                RelativeSizeAxes = Axes.Both,
                             },
                         },
                     },
@@ -200,7 +199,7 @@ namespace osu.Game.Screens.RankingV2.Extended
 
             accuracy.Value = (statisticsUpdate.Value.After.Accuracy / 100).FormatAccuracy();
 
-            double accuracyDelta = statisticsUpdate.Value.After.Accuracy - statisticsUpdate.Value.Before.Accuracy;
+            double accuracyDelta = (statisticsUpdate.Value.After.Accuracy - statisticsUpdate.Value.Before.Accuracy) / 100;
             (accuracy.Difference, accuracy.DifferenceKind) = accuracyDelta switch
             {
                 < 0 => (accuracyDelta.FormatAccuracy(), StatisticValue.Kind.Loss),

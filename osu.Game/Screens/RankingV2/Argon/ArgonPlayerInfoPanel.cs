@@ -6,6 +6,7 @@ using System.Threading;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
 using osu.Framework.Extensions;
+using osu.Framework.Extensions.LocalisationExtensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
@@ -38,6 +39,8 @@ namespace osu.Game.Screens.RankingV2.Argon
         [Resolved]
         private UserLookupCache userLookupCache { get; set; } = null!;
 
+        private readonly Bindable<bool> prefer24HourTime = new BindableBool();
+
         private CancellationTokenSource? userLookupCancellation;
 
         private Container content = null!;
@@ -47,11 +50,17 @@ namespace osu.Game.Screens.RankingV2.Argon
         private OsuSpriteText usernameText = null!;
         private OsuSpriteText achievedOnText = null!;
 
-        [BackgroundDependencyLoader]
-        private void load(OverlayColourProvider colourProvider)
+        public ArgonPlayerInfoPanel()
         {
+            // default size specifications must reside in constructor specifically so that users can customise them
+            // putting them in BDL will lead to user values getting overridden by defaults
             Width = ArgonBeatmapInfoPanel.WIDTH;
             Height = height;
+        }
+
+        [BackgroundDependencyLoader]
+        private void load(OverlayColourProvider colourProvider, OsuConfigManager configManager)
+        {
             InternalChild = content = new Container
             {
                 RelativeSizeAxes = Axes.Both,
@@ -171,11 +180,14 @@ namespace osu.Game.Screens.RankingV2.Argon
                     },
                 ],
             };
+
+            configManager.BindWith(OsuSetting.Prefer24HourTime, prefer24HourTime);
         }
 
         protected override void LoadComplete()
         {
             base.LoadComplete();
+            prefer24HourTime.BindValueChanged(_ => updateDate());
             score.BindValueChanged(_ => updateState(), true);
         }
 
@@ -199,7 +211,13 @@ namespace osu.Game.Screens.RankingV2.Argon
             }
 
             usernameText.Text = score.Value.User.Username;
-            achievedOnText.Text = ResultsScreenStrings.AchievedOnDate(score.Value.Date);
+            updateDate();
+        }
+
+        private void updateDate()
+        {
+            var timeText = score.Value.Date.ToLocalTime().ToLocalisableString(prefer24HourTime.Value ? @"d MMMM yyyy HH:mm" : @"d MMMM yyyy h:mm tt");
+            achievedOnText.Text = ResultsScreenStrings.AchievedOnDate(timeText);
         }
 
         private bool userHasUsableAssets(IUser user, [NotNullWhen(true)] out APIUser? result)

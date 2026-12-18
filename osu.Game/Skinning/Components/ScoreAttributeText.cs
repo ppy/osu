@@ -16,6 +16,7 @@ using osu.Game.Localisation;
 using osu.Game.Localisation.SkinComponents;
 using osu.Game.Resources.Localisation.Web;
 using osu.Game.Rulesets;
+using osu.Game.Rulesets.Difficulty;
 using osu.Game.Rulesets.Scoring;
 using osu.Game.Scoring;
 using osu.Game.Scoring.Legacy;
@@ -37,7 +38,11 @@ namespace osu.Game.Skinning.Components
         [Resolved]
         private IBindable<IScoreInfo> score { get; set; } = null!;
 
+        [Resolved]
+        private IBindable<PerformanceBreakdown?>? performanceBreakdown { get; set; }
+
         private readonly Bindable<ScoringMode> scoringMode = new Bindable<ScoringMode>();
+        private readonly Bindable<bool> prefer24HourTime = new BindableBool();
         private readonly OsuSpriteText text;
 
         public ScoreAttributeText()
@@ -58,6 +63,7 @@ namespace osu.Game.Skinning.Components
         private void load(OsuConfigManager configManager)
         {
             configManager.BindWith(OsuSetting.ScoreDisplayMode, scoringMode);
+            configManager.BindWith(OsuSetting.Prefer24HourTime, prefer24HourTime);
         }
 
         protected override void LoadComplete()
@@ -69,6 +75,8 @@ namespace osu.Game.Skinning.Components
 
             score.BindValueChanged(_ => updateText());
             scoringMode.BindValueChanged(_ => updateText());
+            prefer24HourTime.BindValueChanged(_ => updateText());
+            performanceBreakdown?.BindValueChanged(_ => updateText());
             updateText();
         }
 
@@ -157,6 +165,9 @@ namespace osu.Game.Skinning.Components
                 case ScoreAttribute.Mods:
                     return BeatmapsetsStrings.ShowScoreboardHeadersMods;
 
+                case ScoreAttribute.MaxPP:
+                    return ResultsScreenStrings.PerfectPerformancePointsHeader;
+
                 default:
                     return string.Empty;
             }
@@ -179,16 +190,21 @@ namespace osu.Game.Skinning.Components
                     return score.Value.Accuracy.FormatAccuracy();
 
                 case ScoreAttribute.Date:
-                    return score.Value.Date.ToLocalisableString(@"G");
+                    return score.Value.Date.ToLocalTime().ToLocalisableString(prefer24HourTime.Value ? @"d MMMM yyyy HH:mm:ss" : @"d MMMM yyyy h:mm:ss tt");
 
                 case ScoreAttribute.PP:
-                    return score.Value.PP != null ? LocalisableString.Interpolate($@"{score.Value.PP}pp") : "-";
+                    double? pp = performanceBreakdown?.Value?.Performance.Total ?? score.Value.PP;
+                    return pp != null ? LocalisableString.Interpolate($@"{(int)Math.Round(pp.Value, MidpointRounding.AwayFromZero)}pp") : "-";
 
                 case ScoreAttribute.Rank:
                     return score.Value.Rank.ToLocalisableString();
 
                 case ScoreAttribute.Mods:
                     return formatMods(score.Value.Mods, ruleset);
+
+                case ScoreAttribute.MaxPP:
+                    double? maxPP = performanceBreakdown?.Value?.PerfectPerformance.Total;
+                    return maxPP != null ? LocalisableString.Interpolate($@"{(int)Math.Round(maxPP.Value, MidpointRounding.AwayFromZero)}pp") : "-";
 
                 default:
                     return string.Empty;
@@ -243,5 +259,6 @@ namespace osu.Game.Skinning.Components
         PP,
         Rank,
         Mods,
+        MaxPP,
     }
 }

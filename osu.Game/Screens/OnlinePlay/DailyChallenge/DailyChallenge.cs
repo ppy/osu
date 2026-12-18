@@ -153,7 +153,7 @@ namespace osu.Game.Screens.OnlinePlay.DailyChallenge
                             {
                                 Horizontal = WaveOverlayContainer.WIDTH_PADDING,
                                 Top = Header.HEIGHT,
-                                Bottom = ScreenFooter.HEIGHT + 30,
+                                Bottom = 30,
                             },
                             RowDimensions =
                             [
@@ -584,6 +584,9 @@ namespace osu.Game.Screens.OnlinePlay.DailyChallenge
 
         private void startPlay()
         {
+            if (!this.IsCurrentScreen())
+                return;
+
             sampleStart?.Play();
             this.Push(new PlayerLoader(() => new DailyChallengePlayer(room, playlistItem)
             {
