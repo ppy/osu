@@ -175,7 +175,7 @@ namespace osu.Game.Screens.RankingV2.Argon
                     Value = s.Count.ToLocalisableString(@"N0"),
                     ValueFontSize = 32,
                     MaxValueFontSize = 20,
-                    AccentColour = colours.ForHitResult(s.Result),
+                    AccentColour = s.Result == HitResult.Miss ? colours.Red1 : colours.ForHitResult(s.Result),
                 }).ToArray<Drawable>(),
             };
             basicStatsSecondRow.Content = new[]
