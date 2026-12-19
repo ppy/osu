@@ -7,6 +7,7 @@ using System.Linq;
 using osu.Framework.Audio.Sample;
 using osu.Framework.Graphics;
 using osu.Game.Audio;
+using osu.Game.Extensions;
 using osu.Game.Rulesets.Scoring;
 using osu.Game.Rulesets.Taiko.UI;
 using osu.Game.Screens.Play.HUD;
@@ -50,21 +51,42 @@ namespace osu.Game.Rulesets.Taiko.Skinning.Legacy
                         case GlobalSkinnableContainers.MainHUDComponents:
                             return new DefaultSkinComponentsContainer(container =>
                             {
-                                var combo = container.OfType<LegacyDefaultComboCounter>().FirstOrDefault();
+                                var score = container.OfType<LegacyScoreCounter>().FirstOrDefault();
+                                var increase = container.OfType<LegacyScoreIncreaseDisplay>().FirstOrDefault();
+                                var accuracy = container.OfType<GameplayAccuracyCounter>().FirstOrDefault();
+                                var songProgress = container.OfType<LegacySongProgress>().FirstOrDefault();
+
+                                if (score != null && accuracy != null)
+                                {
+                                    accuracy.Y = container.ToLocalSpace(score.ScreenSpaceDrawQuad.BottomRight).Y;
+                                }
+
+                                if (songProgress != null && accuracy != null)
+                                {
+                                    songProgress.Anchor = Anchor.TopRight;
+                                    songProgress.Origin = Anchor.CentreRight;
+                                    songProgress.X = -accuracy.ScreenSpaceDeltaToParentSpace(accuracy.ScreenSpaceDrawQuad.Size).X - 18;
+                                    songProgress.Y = container.ToLocalSpace(accuracy.ScreenSpaceDrawQuad.TopLeft).Y + (accuracy.ScreenSpaceDeltaToParentSpace(accuracy.ScreenSpaceDrawQuad.Size).Y / 2);
+                                }
+
+                                if (increase != null && score != null && accuracy != null)
+                                {
+                                    increase.Anchor = Anchor.TopRight;
+                                    increase.Origin = Anchor.TopRight;
+                                    increase.X = -10.0f;
+                                    increase.Y = container.ToLocalSpace(score.ScreenSpaceDrawQuad.BottomRight).Y;
+                                    increase.Scale = new Vector2(0.8f);
+
+                                    // for some reason, stable only moves down the accuracy counter
+                                    // without also moving down the song progress circle.
+                                    accuracy.Y += container.ToLocalSpace(score.ScreenSpaceDrawQuad.BottomRight).Y * 0.8f;
+                                }
+
                                 var spectatorList = container.OfType<SpectatorList>().FirstOrDefault();
                                 var leaderboard = container.OfType<DrawableGameplayLeaderboard>().FirstOrDefault();
                                 var hitError = container.OfType<HitErrorMeter>().FirstOrDefault();
 
                                 Vector2 pos = new Vector2();
-
-                                if (combo != null)
-                                {
-                                    combo.Anchor = Anchor.BottomLeft;
-                                    combo.Origin = Anchor.BottomLeft;
-                                    combo.Scale = new Vector2(1.28f);
-
-                                    pos += new Vector2(10, -(combo.DrawHeight * 1.56f + 20) * combo.Scale.X);
-                                }
 
                                 if (leaderboard != null)
                                 {
@@ -92,10 +114,39 @@ namespace osu.Game.Rulesets.Taiko.Skinning.Legacy
                                     d.UsesFixedAnchor = true;
                             })
                             {
-                                new LegacyDefaultComboCounter(),
                                 new SpectatorList(),
                                 new DrawableGameplayLeaderboard(),
                                 new LegacyBarHitErrorMeter(),
+
+                                new LegacyScoreCounter(),
+                                new LegacyScoreIncreaseDisplay(),
+                                new LegacyAccuracyCounter(),
+                                new LegacySongProgress(),
+
+                                // to match stable, health bars are in front of everything else
+                                // for the sake of hacky full screen area health bars
+                                new LegacyHealthDisplay(),
+                            };
+
+                        case GlobalSkinnableContainers.Playfield:
+                            return new DefaultSkinComponentsContainer(container =>
+                            {
+                                var combo = container.OfType<LegacyTaikoComboCounter>().FirstOrDefault();
+
+                                if (combo != null)
+                                {
+                                    combo.Anchor = Anchor.TopLeft;
+                                    combo.Origin = Anchor.BottomCentre;
+                                    combo.X = 56.0f * (1024.0f / 640.0f);
+                                    combo.Y = 76.0f * (768.0f / 480.0f);
+                                    combo.Scale = new Vector2(0.8f);
+                                }
+
+                                foreach (var d in container.OfType<ISerialisableDrawable>())
+                                    d.UsesFixedAnchor = true;
+                            })
+                            {
+                                new LegacyTaikoComboCounter(),
                             };
                     }
 
