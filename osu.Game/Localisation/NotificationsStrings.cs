@@ -181,14 +181,14 @@ Click to see what's new!", version);
         public static LocalisableString ReadingCollections => new TranslatableString(getKey(@"reading_collections"), @"Reading collections...");
 
         /// <summary>
-        /// "Imported {0} collections"
+        /// "Imported {0} collection|Imported {0} collections"
         /// </summary>
-        public static LocalisableString CollectionsImportProgress(int count) => new TranslatableString(getKey(@"collections_import_progress"), @"Imported {0} collections", count);
+        public static LocalisableString CollectionsImportProgress(int count) => new PluralisableString(new TranslatableString(getKey(@"collections_import_progress"), @"Imported {0} collection|Imported {0} collections", count), count, '|');
 
         /// <summary>
-        /// "Imported {0} of {1} collections"
+        /// "Imported {0} of {1} collection|Imported {0} of {1} collections"
         /// </summary>
-        public static LocalisableString CollectionsImportProgressTotal(int count, int totalCount) => new TranslatableString(getKey(@"collections_import_progress_total"), @"Imported {0} of {1} collections", count, totalCount);
+        public static LocalisableString CollectionsImportProgressTotal(int count, int totalCount) => new PluralisableString(new TranslatableString(getKey(@"collections_import_progress_total"), @"Imported {0} of {1} collection|Imported {0} of {1} collections", count, totalCount), totalCount, '|');
 
         /// <summary>
         /// "This error has been automatically reported to the dev team."
@@ -283,14 +283,14 @@ Click to see what's new!", version);
         public static LocalisableString MultiplayerServerShuttingDownRemaining(string remainingTime) => new TranslatableString(getKey(@"multiplayer_server_shutting_down_remaining"), @"The multiplayer server is restarting in {0}.", remainingTime);
 
         /// <summary>
-        /// "Created new collection &quot;{0}&quot; with {1} beatmaps."
+        /// "Created new collection &quot;{0}&quot; with {1} beatmap.|Created new collection &quot;{0}&quot; with {1} beatmaps."
         /// </summary>
-        public static LocalisableString CollectionCreated(string name, int beatmapsCount) => new TranslatableString(getKey(@"collection_created"), @"Created new collection ""{0}"" with {1} beatmaps.", name, beatmapsCount);
+        public static LocalisableString CollectionCreated(string name, int beatmapsCount) => new PluralisableString(new TranslatableString(getKey(@"collection_created"), @"Created new collection ""{0}"" with {1} beatmap.|Created new collection ""{0}"" with {1} beatmaps.", name, beatmapsCount), beatmapsCount, '|');
 
         /// <summary>
-        /// "Added {0} beatmaps to collection &quot;{1}&quot;."
+        /// "Added {0} beatmap to collection &quot;{1}&quot;.|Added {0} beatmaps to collection &quot;{1}&quot;."
         /// </summary>
-        public static LocalisableString CollectionBeatmapsAdded(string name, int beatmapsCount) => new TranslatableString(getKey(@"collection_beatmaps_added"), @"Added {0} beatmaps to collection ""{1}"".", beatmapsCount, name);
+        public static LocalisableString CollectionBeatmapsAdded(string name, int beatmapsCount) => new PluralisableString(new TranslatableString(getKey(@"collection_beatmaps_added"), @"Added {0} beatmap to collection ""{1}"".|Added {0} beatmaps to collection ""{1}"".", beatmapsCount, name), beatmapsCount, '|');
 
         /// <summary>
         /// "Cannot start play"
