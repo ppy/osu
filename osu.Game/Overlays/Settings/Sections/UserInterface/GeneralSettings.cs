@@ -1,6 +1,8 @@
 ﻿// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
+using System.Collections.Generic;
+using System.Linq;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
 using osu.Framework.Graphics;
@@ -64,19 +66,26 @@ namespace osu.Game.Overlays.Settings.Sections.UserInterface
                     Keywords = [@"delay"],
                     ApplyClassicDefault = c => ((IHasCurrentValue<double>)c).Current.Value = 0,
                 },
-                new SettingsItemV2(new FormCheckBox
+                new SettingsFilterableGroup
                 {
-                    Caption = UserInterfaceStrings.UseNewResultsScreen,
-                    Current = useResultsV2,
-                }),
-                new ResultsScreenV2Disclaimer
-                {
-                    UseResultsV2 = { BindTarget = useResultsV2 },
+                    RelativeSizeAxes = Axes.X,
+                    AutoSizeAxes = Axes.Y,
+                    Direction = FillDirection.Vertical,
+                    Spacing = new Vector2(SettingsSection.ITEM_SPACING_V2),
+                    Children = new Drawable[]
+                    {
+                        new SettingsItemV2(new FormCheckBox
+                        {
+                            Caption = UserInterfaceStrings.UseNewResultsScreen,
+                            Current = useResultsV2,
+                        }),
+                        new ResultsScreenV2Disclaimer { UseResultsV2 = { BindTarget = useResultsV2 } }
+                    }
                 }
             };
         }
 
-        private partial class ResultsScreenV2Disclaimer : CompositeDrawable
+        private partial class ResultsScreenV2Disclaimer : CompositeDrawable, IHasFilterTerms
         {
             private IBindable<string> disclaimerText = new Bindable<string>();
             public readonly Bindable<bool> UseResultsV2 = new BindableBool();
@@ -145,11 +154,14 @@ namespace osu.Game.Overlays.Settings.Sections.UserInterface
 
                     var formattedSource = MessageFormatter.FormatText(disclaimerText.Value);
 
+                    FilterTerms = new LocalisableString[] { formattedSource.Text };
                     linkContainer.AddLinks(formattedSource.Text, formattedSource.Links);
                 }, true);
 
                 UseResultsV2.BindValueChanged(val => this.FadeTo(val.NewValue ? 1 : 0), true);
             }
+
+            public IEnumerable<LocalisableString> FilterTerms { get; private set; } = Enumerable.Empty<LocalisableString>();
         }
     }
 }
