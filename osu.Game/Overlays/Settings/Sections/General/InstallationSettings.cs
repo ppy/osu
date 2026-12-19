@@ -29,27 +29,31 @@ namespace osu.Game.Overlays.Settings.Sections.General
                 Action = () => storage.PresentExternally(),
             });
 
-            Add(new DangerousSettingsButtonV2
-            {
-                Text = LocalisableString.Interpolate($@"{GeneralSettingsStrings.ChangeFolderLocation}..."),
-                Action = () => game?.PerformFromScreen(menu => menu.Push(new MigrationSelectScreen()))
-            });
-
             // This is a temporary stand-in until we have a setup for `SettingsItemV2` which can handle buttons.
-            Add(new Container
+            Add(new SettingsFilterableGroup
             {
                 RelativeSizeAxes = Axes.X,
                 AutoSizeAxes = Axes.Y,
-                Padding = SettingsPanel.CONTENT_PADDING,
-                Children = new Drawable[]
+                Direction = FillDirection.Vertical,
+                Children = new[]
                 {
-                    new SettingsNote
+                    new DangerousSettingsButtonV2
+                    {
+                        Text = LocalisableString.Interpolate($@"{GeneralSettingsStrings.ChangeFolderLocation}..."),
+                        Action = () => game?.PerformFromScreen(menu => menu.Push(new MigrationSelectScreen()))
+                    },
+                    new Container
                     {
                         RelativeSizeAxes = Axes.X,
-                        Margin = new MarginPadding { Top = -SettingsSection.ITEM_SPACING_V2 },
-                        Current =
+                        AutoSizeAxes = Axes.Y,
+                        Padding = SettingsPanel.CONTENT_PADDING,
+                        Children = new Drawable[]
                         {
-                            Value = new SettingsNote.Data(GeneralSettingsStrings.ChangeFolderLocationTooltip, SettingsNote.Type.Informational)
+                            new SettingsNote
+                            {
+                                RelativeSizeAxes = Axes.X,
+                                Current = { Value = new SettingsNote.Data(GeneralSettingsStrings.ChangeFolderLocationTooltip, SettingsNote.Type.Informational) }
+                            }
                         }
                     }
                 }
