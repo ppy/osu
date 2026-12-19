@@ -41,7 +41,9 @@ namespace osu.Game.Overlays.Profile.Header.Components
             {
                 Name = UsersStrings.ShowRankGlobalSimple,
                 Count = rank.ToLocalisableString("\\##,##0"),
-                Time = days == 0 ? CommonStrings.TimeNow : CommonStrings.TimeDaysAgo(days),
+                Time = days == 0
+                    ? CommonStrings.TimeNow
+                    : CommonStrings.TimeDaysAgo(days.ToLocalisableString()).ToQuantity(days),
             };
         }
     }
