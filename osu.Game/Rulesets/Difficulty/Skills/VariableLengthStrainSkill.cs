@@ -66,7 +66,7 @@ namespace osu.Game.Rulesets.Difficulty.Skills
             DecayWeight = decayWeight;
             MaxSectionLength = maxSectionLength;
 
-            maxStoredLength = 11 / (1 - DecayWeight);
+            maxStoredLength = 11 / Math.Log(1 / DecayWeight);
         }
 
         /// <summary>
@@ -236,7 +236,7 @@ namespace osu.Game.Rulesets.Difficulty.Skills
             if (ObjectDifficulties.Count == 0)
                 return 0.0;
 
-            double consistentTopStrain = difficultyValue * (1 - DecayWeight); // What would the top strain be if all strain values were identical
+            double consistentTopStrain = difficultyValue * Math.Log(1 / DecayWeight); // What would the top strain be if all strain values were identical
 
             if (consistentTopStrain == 0)
                 return ObjectDifficulties.Count;
