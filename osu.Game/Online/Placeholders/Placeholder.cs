@@ -18,7 +18,7 @@ namespace osu.Game.Online.Placeholders
         {
             Anchor = Anchor.Centre;
             Origin = Anchor.Centre;
-            TextAnchor = Anchor.TopCentre;
+            TextAnchor = Anchor.Centre;
 
             Padding = new MarginPadding(20);
 

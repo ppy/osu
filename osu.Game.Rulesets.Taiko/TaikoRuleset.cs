@@ -322,7 +322,11 @@ namespace osu.Game.Rulesets.Taiko
             {
                 if (score is not IScoreWithReplayData scoreWithReplayData || scoreWithReplayData.HitEvents.Count == 0)
                 {
-                    yield return new MessagePlaceholder(ResultsScreenStrings.NoReplayDataPlaceholder);
+                    yield return new MessagePlaceholder(ResultsScreenStrings.NoReplayDataPlaceholder)
+                    {
+                        AutoSizeAxes = Axes.None,
+                        Height = 300,
+                    };
 
                     yield break;
                 }
