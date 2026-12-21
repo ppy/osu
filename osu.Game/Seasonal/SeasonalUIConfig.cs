@@ -2,6 +2,7 @@
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
+using osu.Framework.Development;
 using osu.Framework.Extensions.Color4Extensions;
 using osuTK.Graphics;
 
@@ -13,7 +14,7 @@ namespace osu.Game.Seasonal
     public static class SeasonalUIConfig
     {
         // For now we only have christmas to worry about. Note that a user may choose to disable seasonal things via config flag `OsuConfig.FestiveTheming` too.
-        public static readonly bool ENABLED = DateTime.Now.Month == 12 && DateTime.Now.Day < 27;
+        public static bool Enabled = DateTime.Now.Month == 12 && DateTime.Now.Day < 27 && !DebugUtils.IsNUnitRunning;
 
         public static readonly Color4 PRIMARY_COLOUR_1 = Color4Extensions.FromHex(@"D32F2F");
 

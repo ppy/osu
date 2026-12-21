@@ -53,6 +53,7 @@ using osu.Game.Screens.Play.Leaderboards;
 using osu.Game.Screens.Play.PlayerSettings;
 using osu.Game.Screens.Ranking;
 using osu.Game.Screens.Select;
+using osu.Game.Seasonal;
 using osu.Game.Tests.Beatmaps.IO;
 using osu.Game.Tests.Resources;
 using osu.Game.Utils;
@@ -719,6 +720,25 @@ namespace osu.Game.Tests.Visual.Navigation
             AddUntilStep("ensure score is pending deletion", () => Game.Realm.Run(r => r.Find<ScoreInfo>(score.ID)?.DeletePending == true));
 
             AddUntilStep("wait for score panel removal", () => scorePanel.Parent == null);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void TestMenuSeasonal(bool enabled)
+        {
+            SeasonalUIConfig.Enabled = enabled;
+
+            SoloSongSelect songSelect = null;
+
+            PushAndConfirm(() => songSelect = new SoloSongSelect());
+
+            AddUntilStep("wait for no track", () => Game.MusicController.CurrentTrack.IsDummyDevice);
+
+            AddStep("return to menu", () => songSelect.Exit());
+
+            AddUntilStep("wait for track", () => !Game.MusicController.CurrentTrack.IsDummyDevice && Game.MusicController.IsPlaying);
+
+            AddStep("disable seasonal", () => SeasonalUIConfig.Enabled = false);
         }
 
         [Test]

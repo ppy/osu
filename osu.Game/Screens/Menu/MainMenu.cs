@@ -250,7 +250,7 @@ namespace osu.Game.Screens.Menu
                     }
                 }
 
-                if (SeasonalUIConfig.ENABLED && theming.NewValue)
+                if (SeasonalUIConfig.Enabled && theming.NewValue)
                 {
                     AddInternal(new MainMenuSeasonalLighting { Depth = float.MaxValue });
                     AddInternal(sideFlashes = new SeasonalMenuSideFlashes());
@@ -264,7 +264,7 @@ namespace osu.Game.Screens.Menu
 
             void updateState()
             {
-                float baseDim = festiveTheming.Value && SeasonalUIConfig.ENABLED ? 0.84f : 1;
+                float baseDim = festiveTheming.Value && SeasonalUIConfig.Enabled ? 0.84f : 1;
 
                 switch (Buttons.State)
                 {
