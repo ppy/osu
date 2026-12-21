@@ -77,8 +77,7 @@ namespace osu.Game.Localisation.SkinComponents
         /// <summary>
         /// "If enabled, the leaderboard will become more compact during active gameplay."
         /// </summary>
-        public static LocalisableString CollapseDuringGameplayDescription =>
-            new TranslatableString(getKey(@"if_enabled_the_leaderboard_will"), @"If enabled, the leaderboard will become more compact during active gameplay.");
+        public static LocalisableString CollapseDuringGameplayDescription => new TranslatableString(getKey(@"if_enabled_the_leaderboard_will"), @"If enabled, the leaderboard will become more compact during active gameplay.");
 
         /// <summary>
         /// "Opacity"
@@ -86,9 +85,14 @@ namespace osu.Game.Localisation.SkinComponents
         public static LocalisableString Opacity => new TranslatableString(getKey(@"opacity"), @"Opacity");
 
         /// <summary>
-        /// "Animation sequence"
+        /// "Screen animation group"
         /// </summary>
-        public static LocalisableString AnimationSequence => new TranslatableString(getKey(@"animation_sequence"), @"Animation sequence");
+        public static LocalisableString ScreenAnimationGroup => new TranslatableString(getKey(@"screen_animation_sequence"), @"Screen animation group");
+
+        /// <summary>
+        /// "This screen supports reordering the sequence of individual components appearing. Earlier group numbers play before later ones. Using the same group for more than one component makes them appear together."
+        /// </summary>
+        public static LocalisableString ScreenAnimationGroupDescription => new TranslatableString(getKey(@"screen_animation_sequence_description"), @"This screen supports reordering the sequence of individual components appearing. Earlier group numbers play before later ones. Using the same group for more than one component makes them appear together.");
 
         /// <summary>
         /// "Wireframe opacity"
