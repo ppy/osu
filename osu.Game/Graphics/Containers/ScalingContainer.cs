@@ -24,7 +24,7 @@ namespace osu.Game.Graphics.Containers
     /// </summary>
     public partial class ScalingContainer : Container
     {
-        internal const float TRANSITION_DURATION = 500;
+        internal const float TRANSITION_DURATION = 300;
 
         private Bindable<float> sizeX = null!;
         private Bindable<float> sizeY = null!;
@@ -109,9 +109,17 @@ namespace osu.Game.Graphics.Containers
             private void load(OsuConfigManager osuConfig)
             {
                 if (applyUIScale)
-                {
                     uiScale = osuConfig.GetBindable<float>(OsuSetting.UIScale);
-                    uiScale.BindValueChanged(args => this.TransformTo(nameof(CurrentScale), args.NewValue, TRANSITION_DURATION, Easing.OutQuart), true);
+            }
+
+            protected override void LoadComplete()
+            {
+                base.LoadComplete();
+
+                if (uiScale != null)
+                {
+                    uiScale.BindValueChanged(args => this.TransformTo(nameof(CurrentScale), args.NewValue, TRANSITION_DURATION, Easing.OutQuart));
+                    CurrentScale = uiScale.Value;
                 }
             }
 
