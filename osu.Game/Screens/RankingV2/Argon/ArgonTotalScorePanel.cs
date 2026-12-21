@@ -404,6 +404,8 @@ namespace osu.Game.Screens.RankingV2.Argon
 
             public partial class JumpingSpriteText : CompositeDrawable, IHasText
             {
+                public bool Jumping { get; set; }
+
                 private readonly Container<OsuSpriteText> flow;
 
                 private LocalisableString text;
@@ -411,10 +413,12 @@ namespace osu.Game.Screens.RankingV2.Argon
 
                 private readonly BeatSyncedContainer beatSync;
 
+                private double lastJump;
+
                 [Resolved]
                 private LocalisationManager localisationManager { get; set; } = null!;
 
-                private const double jump_spacing = 700;
+                private const double jump_spacing = 1400;
                 private const double early_activation = 50;
 
                 public LocalisableString Text
@@ -426,8 +430,6 @@ namespace osu.Game.Screens.RankingV2.Argon
                         Scheduler.AddOnce(updateText);
                     }
                 }
-
-                public bool Jumping { get; set; }
 
                 public JumpingSpriteText()
                 {
@@ -491,8 +493,6 @@ namespace osu.Game.Screens.RankingV2.Argon
                         }
                     }, true);
                 }
-
-                private double lastJump;
 
                 private void onNewBeat()
                 {
