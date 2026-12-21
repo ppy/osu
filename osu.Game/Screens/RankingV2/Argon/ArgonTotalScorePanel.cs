@@ -37,6 +37,9 @@ namespace osu.Game.Screens.RankingV2.Argon
 {
     public partial class ArgonTotalScorePanel : CompositeDrawable, ISerialisableDrawable, IAnimatableSkinnable
     {
+        [SettingSource(typeof(SkinnableComponentStrings), nameof(SkinnableComponentStrings.TextAnimation), nameof(SkinnableComponentStrings.TextAnimationDescription))]
+        public BindableBool AnimateOnHighScore { get; } = new BindableBool(true);
+
         public static readonly ColourInfo TEXT_GRADIENT = ColourInfo.GradientVertical(Colour4.White, Colour4.FromHex(@"B2E5FE"));
 
         public static readonly ColourInfo PERFECT_GRADIENT = new ColourInfo
@@ -175,6 +178,8 @@ namespace osu.Game.Screens.RankingV2.Argon
 
             score.BindValueChanged(_ => updateState());
             scoringMode.BindValueChanged(_ => updateState(), true);
+
+            AnimateOnHighScore.BindValueChanged(animate => totalScoreText.PlayAnimation = animate.NewValue, true);
         }
 
         private void updateState()
@@ -373,6 +378,8 @@ namespace osu.Game.Screens.RankingV2.Argon
 
         public partial class TotalScoreCounter : RollingCounter<long>
         {
+            public bool PlayAnimation { get; set; } = true;
+
             public const double ROLLING_DURATION = 3000;
             public const Easing ROLLING_EASING = Easing.OutPow10;
 
@@ -399,7 +406,7 @@ namespace osu.Game.Screens.RankingV2.Argon
 
                 // Arbitrary cutoff. Maybe should be grade based? But I think this is fine.
                 // It's nice to have different flair be specific to the stat it's attached to.
-                jumpingText.Jumping = Current.Value == DisplayedCount && Current.Value > 800_000;
+                jumpingText.Jumping = PlayAnimation && Current.Value == DisplayedCount && Current.Value > 800_000;
             }
 
             public partial class JumpingSpriteText : CompositeDrawable, IHasText
