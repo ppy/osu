@@ -44,6 +44,16 @@ namespace osu.Game.Rulesets.Difficulty.Skills
         /// </remarks>
         protected readonly bool UseGeometricSumOptimisations;
 
+        /// <summary>
+        /// The number of `MaxSectionLength` sections calculated such that enough of the difficulty value is preserved.
+        /// </summary>
+        /// <remarks>
+        /// Used only if <see cref="UseGeometricSumOptimisations"/> is set to true.
+        /// This variable operates under the assumption that final difficulty calculation uses a standard geometric sum,
+        /// and that <see cref="strainPeaks"/> is not required for any other purpose.
+        /// </remarks>
+        private readonly double maxStoredLength;
+
         private readonly List<StrainPeak> strainPeaks = new List<StrainPeak>();
 
         private double totalLength;
@@ -67,6 +77,8 @@ namespace osu.Game.Rulesets.Difficulty.Skills
             DecayWeight = decayWeight;
             MaxSectionLength = maxSectionLength;
             UseGeometricSumOptimisations = useGeometricSumOptimisations;
+
+            maxStoredLength = 11 / Math.Log(1 / DecayWeight);
         }
 
         /// <summary>
@@ -186,8 +198,6 @@ namespace osu.Game.Rulesets.Difficulty.Skills
 
         private void applyGeometricSumOptimisations(double sectionLength)
         {
-            double maxStoredLength = 11 / Math.Log(1 / DecayWeight);
-
             totalLength += sectionLength;
 
             // Remove from the back of our strain peaks if there's any which are too deep to contribute to difficulty.
