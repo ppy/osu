@@ -1136,13 +1136,10 @@ namespace osu.Game
                                 inputReceptor = new ScreenFooter.InputReceptor(),
                                 ScreenStack = new OsuScreenStack { RelativeSizeAxes = Axes.Both },
                                 logoContainer = new Container { RelativeSizeAxes = Axes.Both },
+                                footerBasedOverlayContent = new Container { RelativeSizeAxes = Axes.Both },
                             }
                         },
                     }
-                },
-                footerBasedOverlayContent = new Container
-                {
-                    RelativeSizeAxes = Axes.Both,
                 },
                 new PopoverContainer
                 {
