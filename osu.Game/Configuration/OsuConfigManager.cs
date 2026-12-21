@@ -499,7 +499,7 @@ namespace osu.Game.Configuration
         UseResultsV2,
 
         /// <summary>
-        /// Whether fesivities such as christmas are applied to the game.
+        /// Whether festivities such as christmas are applied to the game.
         /// </summary>
         FestiveTheming,
     }
