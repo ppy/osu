@@ -100,6 +100,7 @@ namespace osu.Game.Graphics.Containers
             IsBeatSyncedWithTrack = BeatSyncSource.Clock.IsRunning;
 
             double currentTrackTime;
+            double minimumBeatLength = MinimumBeatLength;
 
             if (IsBeatSyncedWithTrack)
             {
@@ -110,7 +111,12 @@ namespace osu.Game.Graphics.Containers
                 // But other cases like the osu! logo at the main menu won't correctly have this rate information.
                 // We can adjust here to ensure the applied early activation always matches expectations.
                 if (Clock.Rate > 0)
-                    early *= BeatSyncSource.Clock.Rate / Clock.Rate;
+                {
+                    double adjust = BeatSyncSource.Clock.Rate / Clock.Rate;
+
+                    early *= adjust;
+                    minimumBeatLength *= adjust;
+                }
 
                 currentTrackTime = BeatSyncSource.Clock.CurrentTime + early;
 
@@ -129,7 +135,7 @@ namespace osu.Game.Graphics.Containers
 
             double beatLength = TimingPoint.BeatLength / Divisor;
 
-            while (beatLength < MinimumBeatLength)
+            while (beatLength < minimumBeatLength)
                 beatLength *= 2;
 
             int beatIndex = (int)((currentTrackTime - TimingPoint.Time) / beatLength) - (TimingPoint.OmitFirstBarLine ? 1 : 0);
