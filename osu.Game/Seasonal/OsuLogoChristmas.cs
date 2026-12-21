@@ -3,6 +3,7 @@
 
 using osu.Framework.Allocation;
 using osu.Framework.Audio;
+using osu.Framework.Audio.Sample;
 using osu.Framework.Bindables;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Sprites;
@@ -25,6 +26,8 @@ namespace osu.Game.Seasonal
 
         private Bindable<bool> festiveTheming = null!;
 
+        private Sample xmasBeat = null!;
+
         [BackgroundDependencyLoader]
         private void load(TextureStore textures, AudioManager audio, OsuConfigManager config)
         {
@@ -37,11 +40,12 @@ namespace osu.Game.Seasonal
                 Texture = textures.Get(@"Menu/hat"),
             });
 
-            // override base samples with our preferred ones.
-            SampleDownbeat = SampleBeat = audio.Samples.Get(@"Menu/osu-logo-heartbeat-bell");
-
             festiveTheming = config.GetBindable<bool>(OsuSetting.FestiveTheming);
+
+            xmasBeat = audio.Samples.Get(@"Menu/osu-logo-heartbeat-bell");
         }
+
+        protected override Sample GetBeatSample(bool isDownBeat) => festiveTheming.Value ? xmasBeat : base.GetBeatSample(isDownBeat);
 
         protected override void Update()
         {
