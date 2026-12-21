@@ -210,6 +210,7 @@ namespace osu.Game.Screens.RankingV2.Argon
             var ruleset = score.Ruleset.CreateInstance();
             var mods = score.Mods.Select(m => m.ToMod(ruleset)).ToArray();
             double? pp = performanceBreakdown?.Performance.Total ?? score.PP;
+            bool perfect = false;
 
             if (pp.HasValue)
             {
@@ -217,6 +218,9 @@ namespace osu.Game.Screens.RankingV2.Argon
                 {
                     ppCell.Value = ((int)Math.Round(pp.Value, MidpointRounding.AwayFromZero)).ToLocalisableString(@"N0");
                     ppCell.MaxValue = LocalisableString.Interpolate($@"{(int)Math.Round(maxPP, MidpointRounding.AwayFromZero):N0}pp");
+
+                    if (Precision.AlmostEquals(pp.Value, maxPP))
+                        perfect = true;
                 }
                 else
                 {
@@ -251,6 +255,8 @@ namespace osu.Game.Screens.RankingV2.Argon
                 ppCell.MaxValue = null;
                 ppCell.Alpha = 0.5f;
             }
+
+            ppCell.AccentColour = perfect ? ArgonTotalScorePanel.PERFECT_GRADIENT : null;
         }
 
         private static bool hasUnrankedMods(IEnumerable<Mod> modsToCheck, bool isLegacyScore)
