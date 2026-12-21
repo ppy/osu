@@ -75,6 +75,16 @@ namespace osu.Game.Localisation
         public static LocalisableString SeasonalBackgrounds => new TranslatableString(getKey(@"seasonal_backgrounds"), @"Seasonal backgrounds");
 
         /// <summary>
+        /// "Festive theming"
+        /// </summary>
+        public static LocalisableString FestiveTheming => new TranslatableString(getKey(@"festive_theming"), @"Festive theming");
+
+        /// <summary>
+        /// "During festive periods, osu! will dress itself up. Disable this if you don&#39;t like fun."
+        /// </summary>
+        public static LocalisableString FestiveThemingDescription => new TranslatableString(getKey(@"festive_theming_description"), @"During festive periods, osu! will dress itself up. Disable this if you don't like fun.");
+
+        /// <summary>
         /// "Changes to this setting will only apply with an active osu!supporter tag."
         /// </summary>
         public static LocalisableString NotSupporterNote => new TranslatableString(getKey(@"not_supporter_note"), @"Changes to this setting will only apply with an active osu!supporter tag.");

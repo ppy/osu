@@ -66,7 +66,16 @@ namespace osu.Game.Overlays.Settings.Sections.UserInterface
                 {
                     Caption = UserInterfaceStrings.SeasonalBackgrounds,
                     Current = config.GetBindable<SeasonalBackgroundMode>(OsuSetting.SeasonalBackgroundMode),
+                }),
+                new SettingsItemV2(new FormCheckBox
+                {
+                    Caption = UserInterfaceStrings.FestiveTheming,
+                    HintText = UserInterfaceStrings.FestiveThemingDescription,
+                    Current = config.GetBindable<bool>(OsuSetting.FestiveTheming)
                 })
+                {
+                    Keywords = new[] { "christmas", "xmas" },
+                },
             };
         }
 
