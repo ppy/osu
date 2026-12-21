@@ -3,6 +3,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using JetBrains.Annotations;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
@@ -17,6 +18,7 @@ using osu.Game.Localisation.SkinComponents;
 using osu.Game.Resources.Localisation.Web;
 using osu.Game.Rulesets;
 using osu.Game.Rulesets.Difficulty;
+using osu.Game.Rulesets.Mods;
 using osu.Game.Rulesets.Scoring;
 using osu.Game.Scoring;
 using osu.Game.Scoring.Legacy;
@@ -200,7 +202,8 @@ namespace osu.Game.Skinning.Components
                     return score.Value.Rank.ToLocalisableString();
 
                 case ScoreAttribute.Mods:
-                    return formatMods(score.Value.Mods, ruleset);
+                    var mods = score.Value.Mods.Select(m => m.ToMod(ruleset));
+                    return formatMods(mods);
 
                 case ScoreAttribute.MaxPP:
                     double? maxPP = performanceBreakdown?.Value?.PerfectPerformance.Total;
@@ -211,25 +214,29 @@ namespace osu.Game.Skinning.Components
             }
         }
 
-        private static LocalisableString formatMods(IEnumerable<IConfiguredMod> mods, Ruleset ruleset)
+        private static LocalisableString formatMods(IEnumerable<Mod> mods)
         {
             var parts = new List<LocalisableString>();
 
-            foreach (var mod in mods)
+            foreach (var mod in mods.AsOrdered())
             {
                 if (parts.Count > 0)
                     parts.Add(", ");
 
                 parts.Add(mod.Acronym);
 
-                var modInstance = mod.ToMod(ruleset);
-
-                if (!modInstance.UsesDefaultConfiguration)
+                if (!mod.UsesDefaultConfiguration)
                 {
                     parts.Add(" (");
 
-                    foreach (var setting in modInstance.SettingDescription)
+                    var settings = mod.SettingDescription.ToArray();
+
+                    for (int i = 0; i < settings.Length; ++i)
                     {
+                        if (i > 0)
+                            parts.Add(", ");
+
+                        var setting = settings[i];
                         parts.Add(setting.setting);
                         parts.Add(": ");
                         parts.Add(setting.value);
