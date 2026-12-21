@@ -23,7 +23,7 @@ namespace osu.Game.Tests.Visual.UserInterface
     public partial class TestSceneScoreAttributeText : OsuTestScene
     {
         [Cached(typeof(IBindable<IScoreInfo>))]
-        private Bindable<IScoreInfo> score = new Bindable<IScoreInfo>();
+        private readonly Bindable<IScoreInfo> score = new Bindable<IScoreInfo>();
 
         [Resolved]
         private OsuConfigManager configManager { get; set; } = null!;
@@ -39,8 +39,16 @@ namespace osu.Game.Tests.Visual.UserInterface
                 scoreInfo.Date = new DateTimeOffset(2026, 10, 16, 9, 30, 0, TimeSpan.FromHours(2));
                 scoreInfo.Mods =
                 [
-                    new OsuModHidden(),
-                    new OsuModDoubleTime { SpeedChange = { Value = 1.3 } },
+                    new OsuModHidden
+                    {
+                        OnlyFadeApproachCircles = { Value = true },
+                    },
+                    new OsuModDoubleTime
+                    {
+                        SpeedChange = { Value = 1.3 },
+                        AdjustPitch = { Value = true },
+                    },
+                    new OsuModClassic(),
                 ];
                 scoreInfo.PP = 134;
                 score.Value = scoreInfo;
@@ -60,7 +68,7 @@ namespace osu.Game.Tests.Visual.UserInterface
         [TestCase(ScoreAttribute.Accuracy, "Accuracy: 95.00%")]
         [TestCase(ScoreAttribute.PP, "Performance: 134pp")]
         [TestCase(ScoreAttribute.Rank, "Rank: S")]
-        [TestCase(ScoreAttribute.Mods, "Mods: HD, DT (Speed change: 1.30x)")]
+        [TestCase(ScoreAttribute.Mods, "Mods: DT (Speed change: 1.30x, Adjust pitch: On), HD (Only fade approach circles: On), CL")]
         public void TestAttributeDisplay(ScoreAttribute attribute, string expectedText)
         {
             AddStep($"set attribute: {attribute}", () => text.Attribute.Value = attribute);
