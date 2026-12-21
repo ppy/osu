@@ -75,6 +75,11 @@ namespace osu.Game.Localisation
         public static LocalisableString SeasonalBackgrounds => new TranslatableString(getKey(@"seasonal_backgrounds"), @"Seasonal backgrounds");
 
         /// <summary>
+        /// "Multiple times throughout the year, we showcase fanart on the main menu. This setting allows overriding the current seasonal display to always display the last showcase, or never show any."
+        /// </summary>
+        public static LocalisableString SeasonalBackgroundsDescription => new TranslatableString(getKey(@"seasonal_backgrounds_description"), @"Multiple times throughout the year, we showcase fanart on the main menu. This setting allows overriding the current seasonal display to always display the last showcase, or never show any.");
+
+        /// <summary>
         /// "Festive theming"
         /// </summary>
         public static LocalisableString FestiveTheming => new TranslatableString(getKey(@"festive_theming"), @"Festive theming");

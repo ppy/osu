@@ -65,6 +65,7 @@ namespace osu.Game.Overlays.Settings.Sections.UserInterface
                 new SettingsItemV2(new FormEnumDropdown<SeasonalBackgroundMode>
                 {
                     Caption = UserInterfaceStrings.SeasonalBackgrounds,
+                    HintText = UserInterfaceStrings.SeasonalBackgroundsDescription,
                     Current = config.GetBindable<SeasonalBackgroundMode>(OsuSetting.SeasonalBackgroundMode),
                 }),
                 new SettingsItemV2(new FormCheckBox
