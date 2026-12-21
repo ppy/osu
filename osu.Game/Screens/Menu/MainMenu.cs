@@ -234,9 +234,6 @@ namespace osu.Game.Screens.Menu
 
             festiveTheming.BindValueChanged(theming => Scheduler.AddOnce(() =>
             {
-                if (!SeasonalUIConfig.ENABLED)
-                    return;
-
                 updateState();
 
                 // Necessary elements will be reinitialised, so begin by clearing the slate.
@@ -253,7 +250,7 @@ namespace osu.Game.Screens.Menu
                     }
                 }
 
-                if (theming.NewValue)
+                if (SeasonalUIConfig.ENABLED && theming.NewValue)
                 {
                     AddInternal(new MainMenuSeasonalLighting { Depth = float.MaxValue });
                     AddInternal(sideFlashes = new SeasonalMenuSideFlashes());
