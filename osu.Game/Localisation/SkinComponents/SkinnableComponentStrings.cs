@@ -106,6 +106,16 @@ namespace osu.Game.Localisation.SkinComponents
         public static LocalisableString InvertedShear => new TranslatableString(getKey(@"inverted_shear"), @"Inverted shear");
 
         /// <summary>
+        /// "Text animation"
+        /// </summary>
+        public static LocalisableString TextAnimation => new TranslatableString(getKey(@"text_animation"), @"Text animation");
+
+        /// <summary>
+        /// "Some components have a built-in text animation. Toggling this off will make the text static"
+        /// </summary>
+        public static LocalisableString TextAnimationDescription => new TranslatableString(getKey(@"text_animation_description"), @"Some components have a built-in text animation. Toggling this off will make the text static");
+
+        /// <summary>
         /// "Bar height"
         /// </summary>
         public static LocalisableString BarHeight => new TranslatableString(getKey(@"bar_height"), @"Bar height");
