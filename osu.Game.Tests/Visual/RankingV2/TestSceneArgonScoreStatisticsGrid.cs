@@ -77,6 +77,31 @@ namespace osu.Game.Tests.Visual.RankingV2
             AddStep("pp with unranked mod", () => setScore(new OsuRuleset().RulesetInfo, s => s.Mods = [new OsuModStrictTracking()]));
             AddStep("pp with failed score", () => setScore(new OsuRuleset().RulesetInfo, s => s.Rank = ScoreRank.F));
 
+            AddStep("almost perfect pp", () =>
+            {
+                setScore(new OsuRuleset().RulesetInfo);
+                breakdown.Value = new PerformanceBreakdown(
+                    new PerformanceAttributes { Total = 998.99999 },
+                    new PerformanceAttributes { Total = 999 }
+                );
+            });
+            AddStep("perfect pp", () =>
+            {
+                setScore(new OsuRuleset().RulesetInfo);
+                breakdown.Value = new PerformanceBreakdown(
+                    new PerformanceAttributes { Total = 999 },
+                    new PerformanceAttributes { Total = 999 }
+                );
+            });
+            AddStep("perfect pp on unranked beatmap", () =>
+            {
+                setScore(new OsuRuleset().RulesetInfo, s => s.BeatmapInfo!.Status = BeatmapOnlineStatus.Pending);
+                breakdown.Value = new PerformanceBreakdown(
+                    new PerformanceAttributes { Total = 999 },
+                    new PerformanceAttributes { Total = 999 }
+                );
+            });
+
             AddStep("osu! ruleset", () => setScore(new OsuRuleset().RulesetInfo));
             AddStep("taiko ruleset", () => setScore(new TaikoRuleset().RulesetInfo, s =>
             {
