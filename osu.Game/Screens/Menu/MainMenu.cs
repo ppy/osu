@@ -248,7 +248,7 @@ namespace osu.Game.Screens.Menu
                         case KiaiMenuFountains:
                         case MainMenuSeasonalLighting:
                         case MenuSideFlashes:
-                            d?.FadeOut(500).Expire();
+                            d.FadeOut(500).Expire();
                             break;
                     }
                 }
