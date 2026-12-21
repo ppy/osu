@@ -420,7 +420,8 @@ namespace osu.Game.Screens.Select
 
             detailsArea.Height = wedgesContainer.ChildSize.Y - titleWedge.LayoutSize.Y - 4;
 
-            float widescreenBonusWidth = Math.Max(0, DrawWidth / DrawHeight - 2f);
+            // constant adjustment here is manually fine tuned based on requirements.
+            float widescreenBonusWidth = Math.Max(0, DrawWidth / DrawHeight - 2.14f);
 
             mainGridContainer.ColumnDimensions = new[]
             {
