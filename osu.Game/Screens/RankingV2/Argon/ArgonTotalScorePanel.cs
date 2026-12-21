@@ -414,6 +414,9 @@ namespace osu.Game.Screens.RankingV2.Argon
                 [Resolved]
                 private LocalisationManager localisationManager { get; set; } = null!;
 
+                private const double jump_spacing = 700;
+                private const double early_activation = 50;
+
                 public LocalisableString Text
                 {
                     get => text;
@@ -439,8 +442,8 @@ namespace osu.Game.Screens.RankingV2.Argon
                         },
                         beatSync = new BeatSyncedContainer
                         {
-                            EarlyActivationMilliseconds = 50,
-                            MinimumBeatLength = 650,
+                            EarlyActivationMilliseconds = early_activation,
+                            MinimumBeatLength = jump_spacing,
                         }
                     };
                 }
@@ -450,6 +453,9 @@ namespace osu.Game.Screens.RankingV2.Argon
                     base.LoadComplete();
 
                     beatSync.NewBeat += onNewBeat;
+
+                    // Don't start jumping immediately after displaying.
+                    lastJump = Time.Current;
                 }
 
                 private void updateText()
@@ -486,10 +492,18 @@ namespace osu.Game.Screens.RankingV2.Argon
                     }, true);
                 }
 
+                private double lastJump;
+
                 private void onNewBeat()
                 {
-                    if (Jumping)
+                    double now = Time.Current;
+
+                    // Apply debounce here because `BeatSyncedContainer` may fire too often on beatmaps with many manual timing points.
+                    if (Jumping && now - lastJump > jump_spacing - early_activation)
+                    {
+                        lastJump = now;
                         jump();
+                    }
                 }
 
                 private void jump()
