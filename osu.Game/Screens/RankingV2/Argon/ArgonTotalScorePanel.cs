@@ -439,7 +439,6 @@ namespace osu.Game.Screens.RankingV2.Argon
                         },
                         beatSync = new BeatSyncedContainer
                         {
-                            AllowMistimedEventFiring = false,
                             EarlyActivationMilliseconds = 50,
                             MinimumBeatLength = 650,
                         }
