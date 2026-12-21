@@ -186,7 +186,7 @@ namespace osu.Game.Rulesets.Difficulty.Skills
 
         private void applyGeometricSumOptimisations(double sectionLength)
         {
-            double maxStoredLength = 11 / (1 - DecayWeight);
+            double maxStoredLength = 11 / Math.Log(1 / DecayWeight);
 
             totalLength += sectionLength;
 
@@ -245,7 +245,7 @@ namespace osu.Game.Rulesets.Difficulty.Skills
             if (ObjectDifficulties.Count == 0)
                 return 0.0;
 
-            double consistentTopStrain = difficultyValue * (1 - DecayWeight); // What would the top strain be if all strain values were identical
+            double consistentTopStrain = difficultyValue * Math.Log(1 / DecayWeight); // What would the top strain be if all strain values were identical
 
             if (consistentTopStrain == 0)
                 return ObjectDifficulties.Count;
