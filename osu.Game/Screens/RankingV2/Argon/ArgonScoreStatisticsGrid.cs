@@ -584,10 +584,12 @@ namespace osu.Game.Screens.RankingV2.Argon
                         },
                         new HoverLayer(),
                         cellAppearSample = new DrawableSample(audio.Samples.Get(@"UI/item-swap"))
+                        {
+                            Balance = { Value = -OsuGameBase.SFX_STEREO_STRENGTH },
+                            Frequency = { Value = 1.25f },
+                        }
                     ]
                 };
-                cellAppearSample.Balance.Value = -OsuGameBase.SFX_STEREO_STRENGTH;
-                cellAppearSample.Frequency.Value = 1.25f;
             }
 
             public double StartAnimating(double startTime)

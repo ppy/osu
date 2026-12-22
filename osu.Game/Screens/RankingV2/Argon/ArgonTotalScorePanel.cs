@@ -172,16 +172,19 @@ namespace osu.Game.Screens.RankingV2.Argon
                         },
                     ],
                 },
-                popInSample = new DrawableSample(audio.Samples.Get(@"Results/V2/rank-swoosh-in")),
-                perfectSample = new DrawableSample(audio.Samples.Get(@"UI/bss-complete")),
+                popInSample = new DrawableSample(audio.Samples.Get(@"Results/V2/rank-swoosh-in"))
+                {
+                    Balance = { Value = -OsuGameBase.SFX_STEREO_STRENGTH },
+                    Frequency = { Value = 1.5f },
+                    Volume = { Value = 1.25f },
+                },
+                perfectSample = new DrawableSample(audio.Samples.Get(@"UI/bss-complete"))
+                {
+                    Frequency = { Value = 3f },
+                },
             ];
 
             configManager.BindWith(OsuSetting.ScoreDisplayMode, scoringMode);
-            popInSample.Balance.Value = -OsuGameBase.SFX_STEREO_STRENGTH;
-            popInSample.Frequency.Value = 1.5f;
-            popInSample.Volume.Value = 1.25f;
-
-            perfectSample.Frequency.Value = 3f;
         }
 
         protected override void LoadComplete()

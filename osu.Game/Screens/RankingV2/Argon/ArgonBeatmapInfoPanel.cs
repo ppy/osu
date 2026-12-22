@@ -195,11 +195,13 @@ namespace osu.Game.Screens.RankingV2.Argon
                         },
                     ],
                 },
-                popInSample = new DrawableSample(audio.Samples.Get(@"Results/V2/rank-swoosh-in")),
+                popInSample = new DrawableSample(audio.Samples.Get(@"Results/V2/rank-swoosh-in"))
+                {
+                    Balance = { Value = -OsuGameBase.SFX_STEREO_STRENGTH },
+                    Frequency = { Value = 1.25f },
+                    Volume = { Value = 0.5f },
+                },
             ];
-            popInSample.Balance.Value = -OsuGameBase.SFX_STEREO_STRENGTH;
-            popInSample.Frequency.Value = 1.25f;
-            popInSample.Volume.Value = 0.5f;
         }
 
         protected override void LoadComplete()

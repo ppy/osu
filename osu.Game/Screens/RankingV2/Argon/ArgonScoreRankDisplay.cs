@@ -171,22 +171,29 @@ namespace osu.Game.Screens.RankingV2.Argon
                         rankImpactFailSound = new PoolableSkinnableSample(new SampleInfo(@"Results/rank-impact-fail")),
                         rankImpactPassSound = new PoolableSkinnableSample(new SampleInfo(@"Results/rank-impact-pass")),
                         rankImpactPassSSSound = new PoolableSkinnableSample(new SampleInfo(@"Results/rank-impact-pass-ss")),
-                        scoreTickSound = new PoolableSkinnableSample(new SampleInfo(@"Results/score-tick")),
-                        badgeTickSound = new PoolableSkinnableSample(new SampleInfo(@"Results/badge-dink")),
-                        badgeMaxSound = new PoolableSkinnableSample(new SampleInfo(@"Results/badge-dink-max")),
+                        scoreTickSound = new PoolableSkinnableSample(new SampleInfo(@"Results/score-tick"))
+                        {
+                            Balance = { Value = OsuGameBase.SFX_STEREO_STRENGTH }
+                        },
+                        badgeTickSound = new PoolableSkinnableSample(new SampleInfo(@"Results/badge-dink"))
+                        {
+                            Balance = { Value = OsuGameBase.SFX_STEREO_STRENGTH }
+                        },
+                        badgeMaxSound = new PoolableSkinnableSample(new SampleInfo(@"Results/badge-dink-max"))
+                        {
+                            Balance = { Value = OsuGameBase.SFX_STEREO_STRENGTH }
+                        },
                         swooshUpSound = new PoolableSkinnableSample(new SampleInfo(@"Results/swoosh-up")),
                     ],
                 },
 
                 applauseSample = new SkinnableApplauseSample(),
-                popInSample = new DrawableSample(audio.Samples.Get(@"Results/V2/rank-swoosh-in")),
+                popInSample = new DrawableSample(audio.Samples.Get(@"Results/V2/rank-swoosh-in"))
+                {
+                    Balance = { Value = OsuGameBase.SFX_STEREO_STRENGTH },
+                    Volume = { Value = 0.8f },
+                },
             ];
-
-            scoreTickSound.Balance.Value = OsuGameBase.SFX_STEREO_STRENGTH;
-            badgeTickSound.Balance.Value = OsuGameBase.SFX_STEREO_STRENGTH;
-            badgeMaxSound.Balance.Value = OsuGameBase.SFX_STEREO_STRENGTH;
-            popInSample.Balance.Value = OsuGameBase.SFX_STEREO_STRENGTH;
-            popInSample.Volume.Value = 0.8f;
         }
 
         protected override void LoadComplete()
