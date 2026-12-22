@@ -4,10 +4,12 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using osu.Framework.Allocation;
+using osu.Framework.Audio;
 using osu.Framework.Bindables;
 using osu.Framework.Extensions;
 using osu.Framework.Extensions.LocalisationExtensions;
 using osu.Framework.Graphics;
+using osu.Framework.Graphics.Audio;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
 using osu.Game.Configuration;
@@ -50,6 +52,8 @@ namespace osu.Game.Screens.RankingV2.Argon
         private OsuSpriteText usernameText = null!;
         private OsuSpriteText achievedOnText = null!;
 
+        private DrawableSample? popInSample;
+
         public ArgonPlayerInfoPanel()
         {
             // default size specifications must reside in constructor specifically so that users can customise them
@@ -59,7 +63,7 @@ namespace osu.Game.Screens.RankingV2.Argon
         }
 
         [BackgroundDependencyLoader]
-        private void load(OverlayColourProvider colourProvider, OsuConfigManager configManager)
+        private void load(OverlayColourProvider colourProvider, OsuConfigManager configManager, AudioManager audio)
         {
             InternalChild = content = new Container
             {
@@ -178,8 +182,12 @@ namespace osu.Game.Screens.RankingV2.Argon
                             },
                         },
                     },
+                    popInSample = new DrawableSample(audio.Samples.Get(@"Results/V2/rank-swoosh-in")),
                 ],
             };
+            popInSample.Balance.Value = -OsuGameBase.SFX_STEREO_STRENGTH;
+            popInSample.Frequency.Value = 1.75f;
+            popInSample.Volume.Value = 0.3f;
 
             configManager.BindWith(OsuSetting.Prefer24HourTime, prefer24HourTime);
         }
@@ -265,6 +273,7 @@ namespace osu.Game.Screens.RankingV2.Argon
                 content.FadeIn(transition_duration, Easing.OutQuint)
                        .MoveToOffset(new Vector2(50, 0), transition_duration, Easing.OutQuint);
 
+                Schedule(() => popInSample?.Play());
                 return content.LatestTransformEndTime;
             }
         }

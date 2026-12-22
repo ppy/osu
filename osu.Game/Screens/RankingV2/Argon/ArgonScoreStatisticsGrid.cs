@@ -5,9 +5,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using osu.Framework.Allocation;
+using osu.Framework.Audio;
 using osu.Framework.Bindables;
 using osu.Framework.Extensions.LocalisationExtensions;
 using osu.Framework.Graphics;
+using osu.Framework.Graphics.Audio;
 using osu.Framework.Graphics.Colour;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Cursor;
@@ -368,11 +370,13 @@ namespace osu.Game.Screens.RankingV2.Argon
 
             private const float padding = 5;
 
+            private DrawableSample? cellAppearSample;
+
             [Resolved]
             private OverlayColourProvider colourProvider { get; set; } = null!;
 
             [BackgroundDependencyLoader]
-            private void load()
+            private void load(AudioManager audio)
             {
                 RelativeSizeAxes = Axes.X;
                 // constant height ensures correctness of transition playback
@@ -452,8 +456,11 @@ namespace osu.Game.Screens.RankingV2.Argon
                             ],
                         },
                         hoverLayer = new HoverLayer(),
+                        cellAppearSample = new DrawableSample(audio.Samples.Get(@"UI/item-swap"))
                     ]
                 };
+                cellAppearSample.Balance.Value = -OsuGameBase.SFX_STEREO_STRENGTH;
+                cellAppearSample.Frequency.Value = 1.25f;
             }
 
             protected override void LoadComplete()
@@ -501,6 +508,13 @@ namespace osu.Game.Screens.RankingV2.Argon
                     content.FadeIn(cell_fade_in_time, Easing.OutQuint)
                            .MoveToOffset(new Vector2(offset, 0), cell_fade_in_time, Easing.OutElasticQuarter);
 
+                    Schedule(() =>
+                    {
+                        if (cellAppearSample == null) return;
+
+                        cellAppearSample.Frequency.Value += RNG.NextDouble(-0.25f, 0.25f);
+                        cellAppearSample.Play();
+                    });
                     return content.LatestTransformEndTime;
                 }
             }
@@ -517,8 +531,10 @@ namespace osu.Game.Screens.RankingV2.Argon
 
             private Container content = null!;
 
+            private DrawableSample? cellAppearSample;
+
             [BackgroundDependencyLoader]
-            private void load(OverlayColourProvider colourProvider)
+            private void load(OverlayColourProvider colourProvider, AudioManager audio)
             {
                 // constant height ensures correctness of transition playback
                 // (no jumps from sudden autosize adjustments once components become present)
@@ -567,8 +583,11 @@ namespace osu.Game.Screens.RankingV2.Argon
                             ],
                         },
                         new HoverLayer(),
+                        cellAppearSample = new DrawableSample(audio.Samples.Get(@"UI/item-swap"))
                     ]
                 };
+                cellAppearSample.Balance.Value = -OsuGameBase.SFX_STEREO_STRENGTH;
+                cellAppearSample.Frequency.Value = 1.25f;
             }
 
             public double StartAnimating(double startTime)
@@ -582,6 +601,12 @@ namespace osu.Game.Screens.RankingV2.Argon
                 {
                     content.FadeIn(cell_fade_in_time, Easing.OutQuint)
                            .MoveToOffset(new Vector2(offset, 0), cell_fade_in_time, Easing.OutElasticQuarter);
+
+                    Schedule(() =>
+                    {
+                        cellAppearSample?.Frequency.Value += RNG.NextDouble(-0.25f, 0.25f);
+                        cellAppearSample?.Play();
+                    });
 
                     return content.LatestTransformEndTime;
                 }

@@ -4,10 +4,12 @@
 using System;
 using System.Linq;
 using osu.Framework.Allocation;
+using osu.Framework.Audio;
 using osu.Framework.Bindables;
 using osu.Framework.Extensions.Color4Extensions;
 using osu.Framework.Extensions.LocalisationExtensions;
 using osu.Framework.Graphics;
+using osu.Framework.Graphics.Audio;
 using osu.Framework.Graphics.Colour;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
@@ -67,6 +69,9 @@ namespace osu.Game.Screens.RankingV2.Argon
 
         private Bindable<ScoringMode> scoringMode { get; } = new Bindable<ScoringMode>();
 
+        private DrawableSample? popInSample;
+        private DrawableSample? perfectSample;
+
         public ArgonTotalScorePanel()
         {
             // default size specifications must reside in constructor specifically so that users can customise them
@@ -76,7 +81,7 @@ namespace osu.Game.Screens.RankingV2.Argon
         }
 
         [BackgroundDependencyLoader]
-        private void load(OverlayColourProvider colourProvider, TextureStore textures, OsuConfigManager configManager)
+        private void load(OverlayColourProvider colourProvider, OsuConfigManager configManager, AudioManager audio)
         {
             InternalChildren =
             [
@@ -167,9 +172,16 @@ namespace osu.Game.Screens.RankingV2.Argon
                         },
                     ],
                 },
+                popInSample = new DrawableSample(audio.Samples.Get(@"Results/V2/rank-swoosh-in")),
+                perfectSample = new DrawableSample(audio.Samples.Get(@"UI/bss-complete")),
             ];
 
             configManager.BindWith(OsuSetting.ScoreDisplayMode, scoringMode);
+            popInSample.Balance.Value = -OsuGameBase.SFX_STEREO_STRENGTH;
+            popInSample.Frequency.Value = 1.5f;
+            popInSample.Volume.Value = 1.25f;
+
+            perfectSample.Frequency.Value = 3f;
         }
 
         protected override void LoadComplete()
@@ -250,6 +262,8 @@ namespace osu.Game.Screens.RankingV2.Argon
 
                 totalScoreText.Current.Value = score.Value.GetDisplayScore(scoringMode.Value);
                 latestTransformEndTime = totalScoreText.LatestTransformEndTime;
+
+                Schedule(() => popInSample?.Play());
             }
 
             if (score.Value.MaxCombo == score.Value.GetMaximumAchievableCombo())
@@ -265,6 +279,8 @@ namespace osu.Game.Screens.RankingV2.Argon
                     latestTransformEndTime = perfectIndicator.LatestTransformEndTime;
 
                     perfectIndicator.FlashColour(Colour4.White, 1000, Easing.OutSine);
+
+                    Schedule(() => perfectSample?.Play());
                 }
             }
             else
@@ -388,6 +404,17 @@ namespace osu.Game.Screens.RankingV2.Argon
             protected override Easing RollingEasing => ROLLING_EASING;
 
             private JumpingSpriteText jumpingText = null!;
+
+            private double sampleLastPlaybackTime;
+            private DrawableSample? tickSample;
+
+            [BackgroundDependencyLoader]
+            private void load(AudioManager audio)
+            {
+                AddInternal(tickSample = new DrawableSample(audio.Samples.Get(@"Results/V2/score-tick")));
+                tickSample.Balance.Value = -OsuGameBase.SFX_STEREO_STRENGTH;
+                tickSample.Volume.Value = 0.4f;
+            }
 
             protected override IHasText CreateText()
             {
@@ -527,6 +554,18 @@ namespace osu.Game.Screens.RankingV2.Argon
             }
 
             protected override LocalisableString FormatCount(long count) => count.ToLocalisableString(@"N0");
+
+            protected override void UpdateDisplay()
+            {
+                base.UpdateDisplay();
+
+                if (Time.Current - sampleLastPlaybackTime <= 30)
+                    return;
+
+                tickSample?.Play();
+
+                sampleLastPlaybackTime = Time.Current;
+            }
         }
     }
 }
