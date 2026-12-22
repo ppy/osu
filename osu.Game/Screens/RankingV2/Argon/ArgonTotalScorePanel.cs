@@ -414,9 +414,11 @@ namespace osu.Game.Screens.RankingV2.Argon
             [BackgroundDependencyLoader]
             private void load(AudioManager audio)
             {
-                AddInternal(tickSample = new DrawableSample(audio.Samples.Get(@"Results/V2/score-tick")));
-                tickSample.Balance.Value = -OsuGameBase.SFX_STEREO_STRENGTH;
-                tickSample.Volume.Value = 0.4f;
+                AddInternal(tickSample = new DrawableSample(audio.Samples.Get(@"Results/V2/score-tick"))
+                {
+                    Balance = { Value = -OsuGameBase.SFX_STEREO_STRENGTH },
+                    Volume = { Value = 0.4f },
+                });
             }
 
             protected override IHasText CreateText()
@@ -437,6 +439,20 @@ namespace osu.Game.Screens.RankingV2.Argon
                 // Arbitrary cutoff. Maybe should be grade based? But I think this is fine.
                 // It's nice to have different flair be specific to the stat it's attached to.
                 jumpingText.Jumping = PlayAnimation && Current.Value == DisplayedCount && Current.Value > 800_000;
+            }
+
+            protected override LocalisableString FormatCount(long count) => count.ToLocalisableString(@"N0");
+
+            protected override void UpdateDisplay()
+            {
+                base.UpdateDisplay();
+
+                if (Time.Current - sampleLastPlaybackTime <= 30)
+                    return;
+
+                tickSample?.Play();
+
+                sampleLastPlaybackTime = Time.Current;
             }
 
             public partial class JumpingSpriteText : CompositeDrawable, IHasText
@@ -554,20 +570,6 @@ namespace osu.Game.Screens.RankingV2.Argon
                             .MoveToY(0, 200, Easing.InSine);
                     }
                 }
-            }
-
-            protected override LocalisableString FormatCount(long count) => count.ToLocalisableString(@"N0");
-
-            protected override void UpdateDisplay()
-            {
-                base.UpdateDisplay();
-
-                if (Time.Current - sampleLastPlaybackTime <= 30)
-                    return;
-
-                tickSample?.Play();
-
-                sampleLastPlaybackTime = Time.Current;
             }
         }
     }
