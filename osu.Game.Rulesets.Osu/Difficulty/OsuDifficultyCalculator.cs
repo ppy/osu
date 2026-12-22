@@ -10,6 +10,7 @@ using osu.Game.Rulesets.Difficulty.Preprocessing;
 using osu.Game.Rulesets.Difficulty.Skills;
 using osu.Game.Rulesets.Difficulty.Utils;
 using osu.Game.Rulesets.Mods;
+using osu.Game.Rulesets.Objects;
 using osu.Game.Rulesets.Osu.Difficulty.Preprocessing;
 using osu.Game.Rulesets.Osu.Difficulty.Skills;
 using osu.Game.Rulesets.Osu.Difficulty.Utils;
@@ -161,11 +162,27 @@ namespace osu.Game.Rulesets.Osu.Difficulty
 
             double clockRate = ModUtils.CalculateRateWithMods(mods);
 
+            HitObject? previous = null;
+
+            if (beatmap.HitObjects[0] is not Spinner prevSpinner || prevSpinner.SpinsRequired > 0)
+                previous = beatmap.HitObjects[0];
+
             // The first jump is formed by the first two hitobjects of the map.
             // If the map has less than two OsuHitObjects, the enumerator will not return anything.
             for (int i = 1; i < beatmap.HitObjects.Count; i++)
             {
-                objects.Add(new OsuDifficultyHitObject(beatmap.HitObjects[i], beatmap.HitObjects[i - 1], clockRate, objects, objects.Count));
+                var current = beatmap.HitObjects[i];
+
+                // Skip instant spinners since they don't affect the difficulty in any way
+                if (current is Spinner spinner && spinner.SpinsRequired <= 0)
+                    continue;
+
+                if (previous != null)
+                {
+                    objects.Add(new OsuDifficultyHitObject(current, previous, clockRate, objects, objects.Count));
+                }
+
+                previous = current;
             }
 
             return objects;

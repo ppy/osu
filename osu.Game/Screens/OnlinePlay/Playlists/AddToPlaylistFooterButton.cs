@@ -18,7 +18,7 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
             Width = 220;
 
             DarkerColour = colours.Blue3;
-            LighterColour = colours.Blue1;
+            LighterColour = colours.Blue4;
 
             Text = OnlinePlayStrings.FooterButtonPlaylistAdd;
             Icon = OsuIcon.Add;

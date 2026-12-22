@@ -4,7 +4,6 @@
 using osu.Game.Rulesets.Difficulty.Preprocessing;
 using osu.Game.Rulesets.Difficulty.Utils;
 using osu.Game.Rulesets.Osu.Difficulty.Preprocessing;
-using osu.Game.Rulesets.Osu.Objects;
 
 namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
 {
@@ -19,9 +18,6 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
         /// </summary>
         public static double EvaluateDifficultyOf(DifficultyHitObject current)
         {
-            if (current.BaseObject is Spinner spinner && spinner.SpinsRequired <= 0)
-                return 0;
-
             var osuCurrObj = (OsuDifficultyHitObject)current;
             var osuNextObj = (OsuDifficultyHitObject?)osuCurrObj.Next();
 
@@ -29,7 +25,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
 
             if (osuNextObj != null)
             {
-                const double next_delta_influence_on_doubletaps = 0.2;
+                const double next_delta_influence_on_doubletaps = 0.4;
 
                 // If the current and next object are a doubletappable double then we want to partially combine their delta times to treat it as a single press
                 double doubleTapFeasibility = osuCurrObj.CalculateDoubleTapFeasibility(osuNextObj);
@@ -39,8 +35,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
                              next_delta_influence_on_doubletaps;
             }
 
-            double speedDifficulty = DiffUtils.MillisecondsToBPM(deltaTime) *
-                                     calculateSpeedBonus(deltaTime);
+            double speedDifficulty = calculateSpeedBonus(deltaTime);
 
             return speedDifficulty;
         }
@@ -48,16 +43,16 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
         private static double calculateSpeedBonus(double deltaTime)
         {
             const double min_speed_bonus = 200; // 200 BPM 1/4th
-            const double speed_balancing_factor = 40;
+            const double speed_balancing_factor = 44;
 
             // speedBonus will be 0.0 for BPM < 200
             double speedBonus = 0.0;
 
             // Add additional scaling bonus for streams/bursts higher than 200bpm
             if (DiffUtils.MillisecondsToBPM(deltaTime) > min_speed_bonus)
-                speedBonus = 0.75 * DiffUtils.Pow((DiffUtils.BPMToMilliseconds(min_speed_bonus) - deltaTime) / speed_balancing_factor, 2);
+                speedBonus = DiffUtils.Pow((DiffUtils.BPMToMilliseconds(min_speed_bonus) - deltaTime) / speed_balancing_factor, 2.1);
 
-            return (1 + speedBonus) / deltaTime;
+            return (1 + speedBonus) * 1000 / deltaTime;
         }
     }
 }

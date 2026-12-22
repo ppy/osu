@@ -16,6 +16,10 @@ namespace osu.Game.Rulesets.Mania.Edit
         public HoldNoteCompositionTool()
             : base(ManiaEditorStrings.HoldNoteTool)
         {
+            TooltipText = """
+                          Drag and release to place a hold note.
+                          If the resulting hold note would have zero length, a note will be placed instead.
+                          """;
             Action = ManiaAction.EditorHoldNoteTool;
         }
 
