@@ -9,6 +9,7 @@ using osu.Framework.Audio;
 using osu.Framework.Bindables;
 using osu.Framework.Extensions.Color4Extensions;
 using osu.Framework.Graphics;
+using osu.Framework.Graphics.Audio;
 using osu.Framework.Graphics.Colour;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Effects;
@@ -72,6 +73,8 @@ namespace osu.Game.Screens.RankingV2.Argon
         private SkinnableApplauseSample applauseSample = null!;
         private ScheduledDelegate? scheduledApplause;
 
+        private DrawableSample? popInSample;
+
         private Container content = null!;
 
         [Resolved]
@@ -81,7 +84,7 @@ namespace osu.Game.Screens.RankingV2.Argon
         private SkinManager skinManager { get; set; } = null!;
 
         [BackgroundDependencyLoader]
-        private void load(OverlayColourProvider colourProvider)
+        private void load(OverlayColourProvider colourProvider, AudioManager audio)
         {
             // this size spec can remain here, because this component is only permitted to scale by both axes
             // which changes `Scale` not `Size`
@@ -168,13 +171,28 @@ namespace osu.Game.Screens.RankingV2.Argon
                         rankImpactFailSound = new PoolableSkinnableSample(new SampleInfo(@"Results/rank-impact-fail")),
                         rankImpactPassSound = new PoolableSkinnableSample(new SampleInfo(@"Results/rank-impact-pass")),
                         rankImpactPassSSSound = new PoolableSkinnableSample(new SampleInfo(@"Results/rank-impact-pass-ss")),
-                        scoreTickSound = new PoolableSkinnableSample(new SampleInfo(@"Results/score-tick")),
-                        badgeTickSound = new PoolableSkinnableSample(new SampleInfo(@"Results/badge-dink")),
-                        badgeMaxSound = new PoolableSkinnableSample(new SampleInfo(@"Results/badge-dink-max")),
+                        scoreTickSound = new PoolableSkinnableSample(new SampleInfo(@"Results/score-tick"))
+                        {
+                            Balance = { Value = OsuGameBase.SFX_STEREO_STRENGTH }
+                        },
+                        badgeTickSound = new PoolableSkinnableSample(new SampleInfo(@"Results/badge-dink"))
+                        {
+                            Balance = { Value = OsuGameBase.SFX_STEREO_STRENGTH }
+                        },
+                        badgeMaxSound = new PoolableSkinnableSample(new SampleInfo(@"Results/badge-dink-max"))
+                        {
+                            Balance = { Value = OsuGameBase.SFX_STEREO_STRENGTH }
+                        },
                         swooshUpSound = new PoolableSkinnableSample(new SampleInfo(@"Results/swoosh-up")),
                     ],
                 },
+
                 applauseSample = new SkinnableApplauseSample(),
+                popInSample = new DrawableSample(audio.Samples.Get(@"Results/V2/rank-swoosh-in"))
+                {
+                    Balance = { Value = OsuGameBase.SFX_STEREO_STRENGTH },
+                    Volume = { Value = 0.8f },
+                },
             ];
         }
 
@@ -290,6 +308,8 @@ namespace osu.Game.Screens.RankingV2.Argon
                     swooshUpSound.VolumeTo(swoosh_volume);
                     swooshUpSound.Play();
                 });
+
+                Schedule(() => popInSample?.Play());
             }
 
             using (BeginAbsoluteSequence(startTime + ACCURACY_TRANSFORM_DELAY))
