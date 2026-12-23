@@ -38,8 +38,8 @@ namespace osu.Game.Graphics
         [Resolved(canBeNull: true)]
         private IScalingContainerDrawSizeSource? drawSizeSource { get; set; }
 
-        public ScaleRestrainingContainer()
-            : base(true)
+        public ScaleRestrainingContainer(bool unapplyUIScale = true)
+            : base(unapplyUIScale)
         {
         }
 
