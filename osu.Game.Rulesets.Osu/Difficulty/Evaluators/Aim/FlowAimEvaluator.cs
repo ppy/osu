@@ -29,7 +29,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
             double currDistance = withSliderTravelDistance ? osuCurrObj.LazyJumpDistance : osuCurrObj.JumpDistance;
             double prevDistance = withSliderTravelDistance ? osuLastObj.LazyJumpDistance : osuLastObj.JumpDistance;
 
-            double currVelocity = calculateCurrentVelocity(
+            double currVelocity = calculateVelocity(
                 osuCurrObj,
                 osuLastObj,
                 currDistance,
@@ -116,7 +116,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
                 return 0;
 
             double nextDistance = withSliderTravelDistance ? next.LazyJumpDistance : next.JumpDistance;
-            double nextVelocity = calculateCurrentVelocity(next, current, nextDistance, withSliderTravelDistance);
+            double nextVelocity = calculateVelocity(next, current, nextDistance, withSliderTravelDistance);
 
             double currAcuteness = AngleUtils.CalculateAcuteness(current.Angle.Value);
             double nextAcuteness = AngleUtils.CalculateAcuteness(next.Angle.Value);
@@ -210,7 +210,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
             return sliderBonus * slider_multiplier;
         }
 
-        private static double calculateCurrentVelocity(OsuDifficultyHitObject current, OsuDifficultyHitObject previous, double currDistance, bool withSliderTravelDistance)
+        private static double calculateVelocity(OsuDifficultyHitObject current, OsuDifficultyHitObject previous, double currDistance, bool withSliderTravelDistance)
         {
             double currVelocity = currDistance / current.AdjustedDeltaTime;
 
