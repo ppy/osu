@@ -162,7 +162,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
             double overlappedNotesWeight,
             bool withSliderTravelDistance)
         {
-            const double velocity_change_multiplier = 1.9;
+            const double velocity_change_multiplier = 2.1;
 
             if (Math.Max(prevVelocity, currVelocity) == 0)
                 return 0;
@@ -220,7 +220,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
             double o2 = calculateOverlapFactor(current, lastLast);
             double o3 = calculateOverlapFactor(previous, lastLast);
 
-            return 1 - Math.Pow(o1 * o2 * o3, 1.0 / 3.0);
+            return 1 - DiffUtils.Pow((o1 + o2 + o3) / 3, 2);
         }
 
         private static double calculateOverlapFactor(OsuDifficultyHitObject first, OsuDifficultyHitObject second)
