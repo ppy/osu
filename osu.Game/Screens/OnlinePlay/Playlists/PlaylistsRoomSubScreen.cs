@@ -152,6 +152,8 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
             {
                 PlaylistItem = { BindTarget = SelectedItem }
             };
+
+            FooterContent.Value = ScreenFooterContent.Argon();
         }
 
         [BackgroundDependencyLoader]
@@ -434,8 +436,6 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
                 // The main content should be hidden until the settings overlay is hidden, signaling the room is ready to be displayed.
                 roomContent.Hide();
                 settingsOverlay.Show();
-
-                FooterContent.Value = ScreenFooterContent.Argon();
             }
             else
             {
