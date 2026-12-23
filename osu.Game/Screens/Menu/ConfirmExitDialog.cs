@@ -9,7 +9,6 @@ using osu.Framework.Localisation;
 using osu.Game.Localisation;
 using osu.Game.Overlays;
 using osu.Game.Overlays.Dialog;
-using osu.Game.Overlays.Notifications;
 
 namespace osu.Game.Screens.Menu
 {
@@ -37,17 +36,21 @@ namespace osu.Game.Screens.Menu
 
             if (notifications.HasOngoingOperations)
             {
+                const int visible_ongoing_operations_count = 10;
+
                 var ongoingOperations = notifications.OngoingOperations.ToArray();
-                LocalisableString ongoingOperationsText = ongoingOperations.Take(10).Aggregate<ProgressNotification, LocalisableString>(string.Empty, (current, n) =>
+
+                var visibleOngoingOperations = ongoingOperations.Take(visible_ongoing_operations_count).Select(n =>
                 {
                     if (n.Progress > 0)
-                        return LocalisableString.Interpolate($"{current}\n{n.Text} ({n.Progress:0%})");
+                        return LocalisableString.Interpolate($"{n.Text} ({n.Progress:0%})");
 
-                    return LocalisableString.Interpolate($"{current}\n{n.Text}");
+                    return n.Text;
                 });
+                var ongoingOperationsText = LocalisableString.Join("\n", visibleOngoingOperations);
 
-                var dialogText = ongoingOperations.Length > 10
-                    ? DialogStrings.ConfirmExitBodyTextOtherOngoingOperations(ongoingOperationsText, ongoingOperations.Length - 10)
+                var dialogText = ongoingOperations.Length > visible_ongoing_operations_count
+                    ? DialogStrings.ConfirmExitBodyTextOtherOngoingOperations(ongoingOperationsText, ongoingOperations.Length - visible_ongoing_operations_count)
                     : DialogStrings.ConfirmExitBodyTextOngoingOperations(ongoingOperationsText);
 
                 BodyText = LocalisableString.Interpolate($"{dialogText}\n\n{DialogStrings.ConfirmDialogBodyText}");
