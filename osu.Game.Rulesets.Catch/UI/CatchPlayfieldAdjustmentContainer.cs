@@ -16,8 +16,6 @@ namespace osu.Game.Rulesets.Catch.UI
         protected override Container<Drawable> Content => content;
         private readonly Container content;
 
-        private readonly Container scaleContainer;
-
         public CatchPlayfieldAdjustmentContainer()
         {
             const float base_game_width = 1024f;
@@ -29,7 +27,7 @@ namespace osu.Game.Rulesets.Catch.UI
             Anchor = Anchor.Centre;
             Origin = Anchor.Centre;
 
-            InternalChild = scaleContainer = new ScaleRestrainingContainer
+            InternalChild = new ScaleRestrainingContainer(unapplyUIScale: false)
             {
                 Anchor = Anchor.Centre,
                 Origin = Anchor.Centre,
