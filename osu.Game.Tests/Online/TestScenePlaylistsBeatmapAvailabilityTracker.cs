@@ -273,13 +273,15 @@ namespace osu.Game.Tests.Online
 
         internal class TestBeatmapModelDownloader : BeatmapModelDownloader
         {
-            public TestBeatmapModelDownloader(IModelImporter<BeatmapSetInfo> importer, IAPIProvider apiProvider)
+            public TestBeatmapModelDownloader(BeatmapManager importer, IAPIProvider apiProvider)
                 : base(importer, apiProvider)
             {
             }
 
-            protected override ArchiveDownloadRequest<IBeatmapSetInfo> CreateDownloadRequest(IBeatmapSetInfo set, bool minimiseDownloadSize)
-                => new TestDownloadRequest(set);
+            public override void Download(IBeatmapSetInfo model, bool isAutomaticDownload = false, bool? noVideoOverride = null)
+            {
+                base.Download(new TestDownloadRequest(model), null);
+            }
         }
 
         internal class TestDownloadRequest : ArchiveDownloadRequest<IBeatmapSetInfo>

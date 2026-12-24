@@ -15,7 +15,7 @@ using osu.Game.Users;
 namespace osu.Game.Online.API.Requests.Responses
 {
     [JsonObject(MemberSerialization.OptIn)]
-    public class APIUser : IEquatable<APIUser>, IUser
+    public class APIUser : IEquatable<APIUser>, IUser, IHasCover
     {
         /// <summary>
         /// A user ID which can be used to represent any system user which is not attached to a user profile.
@@ -75,14 +75,17 @@ namespace osu.Game.Online.API.Requests.Responses
         }
 
         [JsonProperty(@"cover")]
+        [CanBeNull]
         public UserCover Cover;
 
         public class UserCover
         {
             [JsonProperty(@"custom_url")]
+            [CanBeNull]
             public string CustomUrl;
 
             [JsonProperty(@"url")]
+            [CanBeNull]
             public string Url;
 
             [JsonProperty(@"id")]
@@ -273,6 +276,13 @@ namespace osu.Game.Online.API.Requests.Responses
         [JsonProperty("badges")]
         public Badge[] Badges;
 
+        [JsonProperty(@"profile_pinned_badge")]
+        [CanBeNull]
+        public string PinnedBadgeImageName;
+
+        [CanBeNull]
+        public Badge PinnedBadge => Badges.FirstOrDefault(b => b.ImageName == PinnedBadgeImageName);
+
         [JsonProperty("user_achievements")]
         public APIUserAchievement[] Achievements;
 
@@ -296,6 +306,10 @@ namespace osu.Game.Online.API.Requests.Responses
 
         [JsonProperty("daily_challenge_user_stats")]
         public APIUserDailyChallengeStatistics DailyChallengeStatistics = new APIUserDailyChallengeStatistics();
+
+        [JsonProperty("current_season_stats")]
+        [CanBeNull]
+        public APISeasonStatistics CurrentSeasonStatistics;
 
         [JsonProperty("matchmaking_stats")]
         public APIUserMatchmakingStatistics[] MatchmakingStatistics = [];

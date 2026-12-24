@@ -31,6 +31,7 @@ using osu.Game.Rulesets.UI;
 using osu.Game.Scoring;
 using osu.Game.Screens.Edit.Setup;
 using osu.Game.Screens.Ranking.Statistics;
+using osu.Game.Screens.RankingV2.Extended;
 using osu.Game.Skinning;
 using osu.Game.Users;
 using osuTK;
@@ -47,8 +48,15 @@ namespace osu.Game.Rulesets
         /// Version history:
         /// 2022.205.0   FramedReplayInputHandler.CollectPendingInputs renamed to FramedReplayHandler.CollectReplayInputs.
         /// 2022.822.0   All strings return values have been converted to LocalisableString to allow for localisation support.
+        /// 2026.818.0   Support for ruleset-specific key bindings in editor:
+        ///              - `Ruleset.AvailableVariants` renamed to <see cref="GameplayVariants"/>
+        ///              - Variant ID <see cref="EDITOR_VARIANT"/> reserved for editor key bindings
+        ///              - Overriders of <see cref="GetVariantName"/> should ensure to return an appropriate string for <see cref="EDITOR_VARIANT"/>
+        ///              - <see cref="HitObjectComposer{TObject,TAction}"/> gains a second generic parameter, representing the enumeration type with relevant actions
+        ///                (it is strongly encouraged to keep it the same as the type in <see cref="RulesetInputManager{T}"/>,
+        ///                as the same ID space is used in realm for storing them)
         /// </summary>
-        public const string CURRENT_RULESET_API_VERSION = "2022.822.0";
+        public const string CURRENT_RULESET_API_VERSION = "2026.818.0";
 
         /// <summary>
         /// Define the ruleset API version supported by this ruleset.
@@ -306,9 +314,20 @@ namespace osu.Game.Rulesets
         public virtual string PlayingVerb => "Playing";
 
         /// <summary>
-        /// A list of available variant ids.
+        /// A list of available gameplay variant IDs.
         /// </summary>
-        public virtual IEnumerable<int> AvailableVariants => new[] { 0 };
+        public virtual IEnumerable<int> GameplayVariants => new[] { 0 };
+
+        /// <summary>
+        /// A list of all available variants.
+        /// Includes special variants like <see cref="EDITOR_VARIANT"/>.
+        /// </summary>
+        public IEnumerable<int> AllVariants => GameplayVariants.Append(EDITOR_VARIANT);
+
+        /// <summary>
+        /// A special variant used for supporting editor-specific customisable key bindings.
+        /// </summary>
+        public const int EDITOR_VARIANT = int.MaxValue;
 
         /// <summary>
         /// Get a list of default keys for the specified variant.
@@ -349,6 +368,9 @@ namespace osu.Game.Rulesets
         /// <param name="playableBeatmap">The <see cref="IBeatmap"/>, converted for this <see cref="Ruleset"/> with all relevant <see cref="Mod"/>s applied.</param>
         /// <returns>The <see cref="StatisticItem"/>s to display.</returns>
         public virtual StatisticItem[] CreateStatisticsForScore(ScoreInfo score, IBeatmap playableBeatmap) => Array.Empty<StatisticItem>();
+
+        public virtual ExtendedRankingRulesetContent CreateStatisticsForResults(IScoreInfo score, IBeatmap playableBeatmap)
+            => new ExtendedRankingRulesetContent(Array.Empty<Drawable>, Array.Empty<Drawable>);
 
         /// <summary>
         /// Get all <see cref="HitResult"/>s for this ruleset which are important enough to displayed to the end user.

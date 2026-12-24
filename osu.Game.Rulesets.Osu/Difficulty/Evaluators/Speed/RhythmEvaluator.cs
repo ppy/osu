@@ -23,7 +23,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
 
             const int history_time_max = 5 * 1000; // 5 seconds
             const int history_objects_max = 32;
-            const double rhythm_overall_multiplier = 0.95;
+            const double rhythm_overall_multiplier = 1.5;
 
             double rhythmComplexitySum = 0;
 
@@ -42,16 +42,17 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
 
             int rhythmStart = 0;
 
-            while (rhythmStart < historicalNoteCount - 2 && current.StartTime - current.Previous(rhythmStart).StartTime < history_time_max)
+            while (rhythmStart < historicalNoteCount - 2 && current.StartTime - current.Previous(rhythmStart)?.StartTime < history_time_max)
                 rhythmStart++;
 
-            OsuDifficultyHitObject prevObj = (OsuDifficultyHitObject)current.Previous(rhythmStart);
-            OsuDifficultyHitObject prevPrevObj = (OsuDifficultyHitObject)current.Previous(rhythmStart + 1);
+            OsuDifficultyHitObject prevObj = (OsuDifficultyHitObject)current.Previous(rhythmStart)!;
+            OsuDifficultyHitObject prevPrevObj = (OsuDifficultyHitObject)current.Previous(rhythmStart + 1)!;
 
             // we go from the furthest object back to the current one
             for (int i = rhythmStart; i > 0; i--)
             {
-                OsuDifficultyHitObject currObj = (OsuDifficultyHitObject)current.Previous(i - 1);
+                OsuDifficultyHitObject currObj = (OsuDifficultyHitObject)current.Previous(i - 1)!;
+                OsuDifficultyHitObject nextObj = (OsuDifficultyHitObject)current.Previous(i)!;
 
                 if (currObj.BaseObject is Spinner)
                     continue;
@@ -83,7 +84,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
 
                 double windowPenalty = Math.Clamp((deltaDifference - deltaDifferenceEpsilon) / deltaDifferenceEpsilon, 0, 1);
 
-                double effectiveDifficulty = getEffectiveDifficulty(deltaDifferenceRatio) * windowPenalty * differenceMultiplier;
+                double effectiveDifficulty = getEffectiveDifficulty(deltaDifferenceRatio);
 
                 // if previous object is a slider it might be easier to tap since you don't have to do a whole tapping motion
                 // while a full deltatime might end up some weird ratio the "unpress->tap" motion might be simple
@@ -99,6 +100,8 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
                     double sliderEffectiveDifficulty = Math.Min(getEffectiveDifficulty(sliderLazyDeltaDifferenceRatio), getEffectiveDifficulty(sliderRealDeltaDifferenceRatio));
                     effectiveDifficulty = Math.Min(sliderEffectiveDifficulty, effectiveDifficulty);
                 }
+
+                effectiveDifficulty *= windowPenalty * differenceMultiplier;
 
                 if (deltaDifference < deltaDifferenceEpsilon)
                 {
@@ -155,7 +158,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
                             islands.Add(island);
 
                         // scale down the difficulty if the object is double-tappable
-                        effectiveDifficulty *= 1 - prevObj.CalculateDoubleTapFeasibility(prevPrevObj, currObj) * 0.75;
+                        effectiveDifficulty *= 1 - currObj.CalculateDoubleTapFeasibility(prevObj, nextObj) * 0.75;
 
                         if (island.DeltaCount > 1)
                         {
@@ -208,7 +211,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static double getEffectiveDifficulty(double deltaDifferenceRatio)
         {
-            const double rhythm_ratio_difficulty_multiplier = 26.0;
+            const double rhythm_ratio_difficulty_multiplier = 20.0;
 
             // Take only the fractional part of the value since we're only interested in punishing multiples
             double deltaDifferenceFraction = deltaDifferenceRatio - Math.Truncate(deltaDifferenceRatio);

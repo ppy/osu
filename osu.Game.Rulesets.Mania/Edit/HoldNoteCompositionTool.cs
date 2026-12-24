@@ -4,17 +4,23 @@
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Sprites;
 using osu.Game.Graphics;
+using osu.Game.Localisation.Mania;
 using osu.Game.Rulesets.Edit;
 using osu.Game.Rulesets.Edit.Tools;
 using osu.Game.Rulesets.Mania.Edit.Blueprints;
 
 namespace osu.Game.Rulesets.Mania.Edit
 {
-    public class HoldNoteCompositionTool : CompositionTool
+    public class HoldNoteCompositionTool : CompositionTool<ManiaAction>
     {
         public HoldNoteCompositionTool()
-            : base("Hold")
+            : base(ManiaEditorStrings.HoldNoteTool)
         {
+            TooltipText = """
+                          Drag and release to place a hold note.
+                          If the resulting hold note would have zero length, a note will be placed instead.
+                          """;
+            Action = ManiaAction.EditorHoldNoteTool;
         }
 
         public override Drawable CreateIcon() => new SpriteIcon { Icon = OsuIcon.EditorHoldNote };

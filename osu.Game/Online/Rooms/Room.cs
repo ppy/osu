@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using Newtonsoft.Json;
@@ -16,6 +17,8 @@ namespace osu.Game.Online.Rooms
     [JsonObject(MemberSerialization.OptIn)]
     public partial class Room : INotifyPropertyChanged
     {
+        public const int DELETION_GRACE_MINUTES = 5;
+
         public event PropertyChangedEventHandler? PropertyChanged;
 
         /// <summary>
@@ -34,6 +37,15 @@ namespace osu.Game.Online.Rooms
         {
             get => name;
             set => SetField(ref name, value);
+        }
+
+        /// <summary>
+        /// An optional description of the room.
+        /// </summary>
+        public string? Description
+        {
+            get => description;
+            set => SetField(ref description, value);
         }
 
         /// <summary>
@@ -269,11 +281,28 @@ namespace osu.Game.Online.Rooms
             set => SetField(ref pinned, value);
         }
 
+        public TimeSpan? DeletionGracePeriodRemaining
+        {
+            get
+            {
+                if (Type != MatchType.Playlists)
+                    return null;
+
+                return startDate?.AddMinutes(DELETION_GRACE_MINUTES) - DateTimeOffset.Now;
+            }
+        }
+
+        [MemberNotNullWhen(true, nameof(DeletionGracePeriodRemaining))]
+        public bool InDeletionGracePeriod => DeletionGracePeriodRemaining > TimeSpan.Zero && !HasEnded;
+
         [JsonProperty("id")]
         private long? roomId;
 
         [JsonProperty("name")]
         private string name = string.Empty;
+
+        [JsonProperty("description")]
+        private string? description;
 
         [JsonProperty("password")]
         private string? password;
@@ -381,6 +410,7 @@ namespace osu.Game.Online.Rooms
         {
             RoomID = other.RoomID;
             Name = other.Name;
+            Description = other.Description;
             Category = other.Category;
             Host = other.Host;
             ChannelId = other.ChannelId;

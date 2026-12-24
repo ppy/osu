@@ -10,6 +10,41 @@ namespace osu.Game.Localisation
         private const string prefix = @"osu.Game.Resources.Localisation.OnlinePlay";
 
         /// <summary>
+        /// "Multiplayer"
+        /// </summary>
+        public static LocalisableString MultiplayerScreenTitle => new TranslatableString(getKey(@"multiplayer_screen_title"), @"Multiplayer");
+
+        /// <summary>
+        /// "Playlists"
+        /// </summary>
+        public static LocalisableString PlaylistsScreenTitle => new TranslatableString(getKey(@"playlists_screen_title"), @"Playlists");
+
+        /// <summary>
+        /// "Lounge"
+        /// </summary>
+        public static LocalisableString LoungeTitle => new TranslatableString(getKey(@"lounge_title"), @"Lounge");
+
+        /// <summary>
+        /// "Room"
+        /// </summary>
+        public static LocalisableString RoomTitle => new TranslatableString(getKey(@"room_title"), @"Room");
+
+        /// <summary>
+        /// "Playlist"
+        /// </summary>
+        public static LocalisableString PlaylistTitle => new TranslatableString(getKey(@"playlist_title"), @"Playlist");
+
+        /// <summary>
+        /// "Song Selection"
+        /// </summary>
+        public static LocalisableString SongSelectionTitle => new TranslatableString(getKey(@"song_selection_title"), @"Song Selection");
+
+        /// <summary>
+        /// "Style Selection"
+        /// </summary>
+        public static LocalisableString StyleSelectionTitle => new TranslatableString(getKey(@"style_selection_title"), @"Style Selection");
+
+        /// <summary>
         /// "Playlist durations longer than 2 weeks require an active osu!supporter tag."
         /// </summary>
         public static LocalisableString SupporterOnlyDurationNotice => new TranslatableString(getKey(@"supporter_only_duration_notice"), @"Playlist durations longer than 2 weeks require an active osu!supporter tag.");
@@ -28,6 +63,36 @@ namespace osu.Game.Localisation
         /// "Add to playlist"
         /// </summary>
         public static LocalisableString FooterButtonPlaylistAdd => new TranslatableString(getKey(@"footer_button_playlist_add"), @"Add to playlist");
+
+        /// <summary>
+        /// "Playlists can only be closed within 5 minutes of their creation."
+        /// </summary>
+        public static LocalisableString FooterButtonPlaylistClosePastGracePeriod => new TranslatableString(getKey(@"footer_button_playlist_close_past_grace_period"), "Playlists can only be closed within 5 minutes of their creation.");
+
+        /// <summary>
+        /// "You have already closed this playlist."
+        /// </summary>
+        public static LocalisableString FooterButtonPlaylistCloseAlreadyClosed => new TranslatableString(getKey(@"footer_button_playlist_close_already_closed"), @"You have already closed this playlist.");
+
+        /// <summary>
+        /// "Play!"
+        /// </summary>
+        public static LocalisableString FooterButtonPlaylistPlay => new TranslatableString(getKey(@"footer_button_playlist_play"), @"Play!");
+
+        /// <summary>
+        /// "Beatmap not downloaded"
+        /// </summary>
+        public static LocalisableString FooterButtonBeatmapNotDownloaded => new TranslatableString(getKey(@"footer_button_beatmap_not_downloaded"), @"Beatmap not downloaded");
+
+        /// <summary>
+        /// "No time left!"
+        /// </summary>
+        public static LocalisableString FooterButtonPlaylistPlayNoTime => new TranslatableString(getKey(@"footer_button_playlist_play_no_time"), @"No time left!");
+
+        /// <summary>
+        /// "Attempts exhausted!"
+        /// </summary>
+        public static LocalisableString FooterButtonPlaylistPlayNoAttempts => new TranslatableString(getKey(@"footer_button_playlist_play_no_attempts"), @"Attempts exhausted!");
 
         /// <summary>
         /// "Freemods"
