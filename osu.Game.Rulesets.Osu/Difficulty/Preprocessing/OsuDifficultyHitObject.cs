@@ -184,16 +184,13 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
             // Get max between next and prev ratio to avoid nerfing triples
             double speedRatio = Math.Max(getSpeedRatio(osuPrevObj), getSpeedRatio(osuNextObj));
 
-            // Can't doubletap if circles don't intersect
-            double distanceFactor = DiffUtils.ReverseLerp(LazyJumpDistance, NORMALISED_DIAMETER, NORMALISED_RADIUS);
-
             // Use HitWindowGreat * 2, because even if you can't get 300 with doubletapping - you still can gallop
             double windowRatio = Math.Min(DeltaTime / (HitWindowGreat * 2), 1);
 
             // Nerf even more if you can straight up doubletap
             windowRatio *= Math.Min(DiffUtils.Pow(DeltaTime / HitWindowGreat, 2), 1);
 
-            return 1 - DiffUtils.Pow(speedRatio, distanceFactor * (1 - windowRatio));
+            return 1 - DiffUtils.Pow(speedRatio, 1 - windowRatio);
         }
 
         private void setDistances()
