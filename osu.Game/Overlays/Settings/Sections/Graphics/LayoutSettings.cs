@@ -112,6 +112,7 @@ namespace osu.Game.Overlays.Settings.Sections.Graphics
                 {
                     CanBeShown = { Value = window?.SupportedWindowModes.Count() > 1 },
                     Note = { BindTarget = windowModeDropdownNote },
+                    Keywords = new[] { @"exclusive" },
                 },
                 new SettingsItemV2(displayDropdown = new DisplayDropdown
                 {
