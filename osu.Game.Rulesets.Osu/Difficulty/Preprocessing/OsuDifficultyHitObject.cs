@@ -168,14 +168,14 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
         }
 
         /// <summary>
-        /// Returns how possible is it to doubletap this object together with the next one and get perfect judgement in range from 0 to 1
+        /// Returns how possible is it to doubletap this object together with the previous one and get perfect judgement in range from 0 to 1
         /// </summary>
-        public double CalculateDoubleTapFeasibility(OsuDifficultyHitObject? nextObj)
+        public double CalculateDoubleTapFeasibility(OsuDifficultyHitObject? prevObj)
         {
-            if (nextObj == null) return 0;
+            if (prevObj == null) return 0;
 
             double currDeltaTime = Math.Max(1, DeltaTime);
-            double nextDeltaTime = Math.Max(1, nextObj.DeltaTime);
+            double nextDeltaTime = Math.Max(1, prevObj.DeltaTime);
 
             double deltaDifference = Math.Abs(nextDeltaTime - currDeltaTime);
 
@@ -183,7 +183,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
             double windowRatio = DiffUtils.Pow(Math.Min(1, currDeltaTime / HitWindowGreat), 5);
 
             // Can't doubletap if circles don't intersect
-            double distanceFactor = DiffUtils.Pow(DiffUtils.ReverseLerp(LazyJumpDistance, NORMALISED_DIAMETER, NORMALISED_RADIUS), 2);
+            double distanceFactor = DiffUtils.ReverseLerp(LazyJumpDistance, NORMALISED_DIAMETER, NORMALISED_RADIUS);
 
             return 1.0 - DiffUtils.Pow(speedRatio, distanceFactor * (1 - windowRatio));
         }
