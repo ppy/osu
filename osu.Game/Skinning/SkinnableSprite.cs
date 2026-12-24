@@ -94,6 +94,11 @@ namespace osu.Game.Skinning
 
         public partial class SpriteSelectorControl : SettingsDropdown<string>
         {
+            public SpriteSelectorControl()
+            {
+                AlwaysShowSearchBar = true;
+            }
+
             protected override void LoadComplete()
             {
                 base.LoadComplete();
