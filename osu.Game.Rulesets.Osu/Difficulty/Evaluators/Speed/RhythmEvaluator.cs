@@ -45,14 +45,14 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
             while (rhythmStart < historicalNoteCount - 2 && current.StartTime - current.Previous(rhythmStart)?.StartTime < history_time_max)
                 rhythmStart++;
 
+            OsuDifficultyHitObject currObj = (OsuDifficultyHitObject)current.Previous(rhythmStart - 1)!;
             OsuDifficultyHitObject prevObj = (OsuDifficultyHitObject)current.Previous(rhythmStart)!;
             OsuDifficultyHitObject prevPrevObj = (OsuDifficultyHitObject)current.Previous(rhythmStart + 1)!;
 
             // we go from the furthest object back to the current one
             for (int i = rhythmStart; i > 0; i--)
             {
-                OsuDifficultyHitObject currObj = (OsuDifficultyHitObject)current.Previous(i - 1)!;
-                OsuDifficultyHitObject nextObj = (OsuDifficultyHitObject)current.Previous(i)!;
+                OsuDifficultyHitObject? nextObj = (OsuDifficultyHitObject?)current.Previous(i - 2);
 
                 if (currObj.BaseObject is Spinner)
                     continue;
@@ -200,6 +200,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
 
                 prevPrevObj = prevObj;
                 prevObj = currObj;
+                if (nextObj != null) currObj = nextObj;
             }
 
             // If the current island is long we don't want the sum to have as big of an effect
