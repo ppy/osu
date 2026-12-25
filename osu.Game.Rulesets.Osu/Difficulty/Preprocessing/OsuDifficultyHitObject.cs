@@ -172,13 +172,20 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
         /// </summary>
         public double CalculateDoubleTapFeasibility()
         {
+            var prevObj = Previous();
+            if (prevObj == null) return 0;
+
             double currDeltaTime = Math.Max(1, DeltaTime);
-            double windowRatio = Math.Min(1, currDeltaTime / HitWindowGreat);
+            double prevDeltaTime = Math.Max(1, prevObj.DeltaTime);
+
+            double windowRatio = DiffUtils.Pow(Math.Min(1, currDeltaTime / HitWindowGreat), 3);
 
             // Can't doubletap if circles don't intersect
             double distanceFactor = DiffUtils.ReverseLerp(LazyJumpDistance, NORMALISED_DIAMETER, NORMALISED_RADIUS);
 
-            return distanceFactor * (1 - windowRatio);
+            double deltaThreshold = Math.Min(prevDeltaTime, HitWindowGreat);
+
+            return 1.0 - DiffUtils.Pow(DiffUtils.ReverseLerp(currDeltaTime, (deltaThreshold / 2) * distanceFactor, deltaThreshold), distanceFactor * (1 - windowRatio));
         }
 
         private void setDistances()

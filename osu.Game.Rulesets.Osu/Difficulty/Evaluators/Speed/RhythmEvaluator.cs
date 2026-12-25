@@ -156,9 +156,6 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
                         if (!found && island.DeltaCount > 0)
                             islands.Add(island);
 
-                        // scale down the difficulty if the object is double-tappable
-                        effectiveDifficulty *= 1 - currObj.CalculateDoubleTapFeasibility() * 0.75;
-
                         if (island.DeltaCount > 1)
                         {
                             rhythmComplexitySum += Math.Sqrt(effectiveDifficulty * startDifficulty) * currHistoricalDecay;
@@ -203,6 +200,9 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
 
             // If the current island is long we don't want the sum to have as big of an effect
             rhythmComplexitySum *= DiffUtils.ReverseLerp(island.DeltaCount, 22, 3);
+
+            // scale down the difficulty if the object is double-tappable
+            rhythmComplexitySum *= 1 - ((OsuDifficultyHitObject)current).CalculateDoubleTapFeasibility();
 
             return Math.Sqrt(4 + rhythmComplexitySum * rhythm_overall_multiplier) / 2.0; // produces multiplier that can be applied to strain. range [1, infinity) (not really though)
         }
