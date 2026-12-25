@@ -11,7 +11,7 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
 {
     public static class MovementEvaluator
     {
-        private const double direction_change_bonus = 21.0;
+        private const double direction_change_bonus = 21;
 
         public static double EvaluateDifficultyOf(DifficultyHitObject current, double circleSize)
         {
@@ -106,7 +106,7 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
 
                 // Scaling by time relative time difference: additional penalty for maintaining the rhythm.
                 double relativeTimeDifference = Math.Abs(lastFlow.StrainTime / prevFlow.StrainTime - 1);
-                relativeTimeDifference = 5.0 * Math.Clamp(relativeTimeDifference, 0, repetitive_timing_cutoff); // We apply only 50% of the penalty for different time interval than the current one.
+                relativeTimeDifference = 5 * Math.Clamp(relativeTimeDifference, 0, repetitive_timing_cutoff); // We apply only 50% of the penalty for different time interval than the current one.
 
                 if (relativeDifference > repetitive_spacing_cutoff)
                     continue;
@@ -153,7 +153,7 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
 
         private static double calculateEdgeDashBonus(CatchDifficultyHitObject current, CatchDifficultyHitObject? last, double circleSize)
         {
-            if (current.LastObject.DistanceToHyperDash > 30.0f || current.LastObject.HyperDash)
+            if (current.LastObject.DistanceToHyperDash > 30f || current.LastObject.HyperDash)
                 return 1;
 
             // Precision value (time window to hit the note) is lower for higher CS assuming the distance to the hyperdash is fixed.
