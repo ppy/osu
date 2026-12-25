@@ -21,25 +21,26 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
 
             double clockRate = current.ClockRate; // clockRate affects both times of objects and the catcher's velocity.
             double time_shift = 16 / clockRate; // We add 16 milliseconds to each StrainTime to decrease the relative differences between the fastest timings.
-
             double shiftedStrainTime = catchCurrent.StrainTime + time_shift;
 
             const double distance_multiplier = 0.002;
-            double distanceAddition = DiffUtils.Pow(Math.Abs(catchCurrent.DistanceMoved), 1.3) * distance_multiplier;
+
+            double currentDistance = catchCurrent.DistanceMoved;
+            double distanceAddition = DiffUtils.Pow(Math.Abs(currentDistance), 1.3) * distance_multiplier;
 
             // Base bonus for every object.
             const double base_distance_bonus = 4.2;
 
-            double catcherFactor = Math.Min(Math.Abs(catchCurrent.DistanceMoved), catcherWidth) / catcherWidth;
+            double catcherFactor = Math.Min(Math.Abs(currentDistance), catcherWidth) / catcherWidth;
             distanceAddition += base_distance_bonus * catcherFactor / Math.Sqrt(shiftedStrainTime);
 
             // Direction change bonus.
-            if (catchLast != null && Math.Abs(catchCurrent.DistanceMoved) > 0.1 && Math.Abs(catchLast.DistanceMoved) > 0.1 && catchCurrent.MovementDirection != catchLast.MovementDirection)
+            if (catchLast != null && Math.Abs(currentDistance) > 0.1 && Math.Abs(catchLast.DistanceMoved) > 0.1 && catchCurrent.MovementDirection != catchLast.MovementDirection)
             {
                 const double direction_change_bonus = 21;
                 const double full_distance_cutoff = 50;
 
-                double currentDistanceFactor = Math.Min(Math.Abs(catchCurrent.DistanceMoved, full_distance_cutoff)) / full_distance_cutoff;
+                double currentDistanceFactor = Math.Min(Math.Abs(currentDistance, full_distance_cutoff)) / full_distance_cutoff;
                 double previousDistanceFactor = Math.Min(Math.Abs(catchLast.DistanceMoved, full_distance_cutoff)) / full_distance_cutoff;
 
                 distanceAddition += direction_change_bonus / Math.Sqrt(catchLast.StrainTime + time_shift) * currentDistanceFactor * previousDistanceFactor;
