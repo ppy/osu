@@ -17,6 +17,8 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
             var catchLast = (CatchDifficultyHitObject?)current.Previous();
             var catchLastLast = (CatchDifficultyHitObject?)current.Previous(1);
 
+            double catcherWidth = CatchDifficultyHitObject.NORMALIZED_HALF_CATCHER_WIDTH * 2;
+
             double clockRate = current.ClockRate; // clockRate affects both times of objects and the catcher's velocity.
             double time_shift = 16 / clockRate; // We add 16 milliseconds to each StrainTime to decrease the relative differences between the fastest timings.
 
@@ -41,8 +43,8 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
                 const double base_distance_bonus = 12.5;
 
                 // Base bonus for every movement, giving some weight to streams.
-                distanceAddition += base_distance_bonus * Math.Min(Math.Abs(catchCurrent.DistanceMoved), CatchDifficultyHitObject.NORMALIZED_HALF_CATCHER_WIDTH * 2)
-                                    / (CatchDifficultyHitObject.NORMALIZED_HALF_CATCHER_WIDTH * 6) / Math.Sqrt(shiftedStrainTime);
+                distanceAddition += base_distance_bonus * Math.Min(Math.Abs(catchCurrent.DistanceMoved), catcherWidth)
+                                    / (3 * catcherWidth) / Math.Sqrt(shiftedStrainTime);
             }
 
             if (catchLast != null)
@@ -53,11 +55,11 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
             distanceAddition *= calculateEdgeDashBonus(catchCurrent, catchLast, circleSize);
 
             // There is an edge case where horizontal back and forth sliders create "buzz" patterns which are repeated "movements" with a distance lower than
-            // the platter's width but high enough to be considered a movement due to the absolute_player_positioning_error and NORMALIZED_HALF_CATCHER_WIDTH offsets
+            // the catcher's width but high enough to be considered a movement due to the absolute_player_positioning_error and catcherWidth offsets
             // We are detecting this exact scenario. The first back and forth is counted but all subsequent ones are nullified.
             // To achieve that, we need to store the exact distances between consecutive objects.
             if (catchLast != null && catchLastLast != null
-                                  && Math.Abs(catchCurrent.Distance) <= CatchDifficultyHitObject.NORMALIZED_HALF_CATCHER_WIDTH * 2
+                                  && Math.Abs(catchCurrent.Distance) <= catcherWidth
                                   && Precision.AlmostEquals(catchCurrent.Distance, -catchLast.Distance)
                                   && Precision.AlmostEquals(catchLast.Distance, -catchLastLast.Distance)
                                   && Precision.AlmostEquals(catchCurrent.StrainTime, catchLast.StrainTime)
