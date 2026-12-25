@@ -26,25 +26,23 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
 
             double distanceAddition = DiffUtils.Pow(Math.Abs(catchCurrent.DistanceMoved), 1.3) / 510;
 
-            const double base_distance_bonus = 4.2;
-
             // Base bonus for every object, giving some weight to streams.
+            const double base_distance_bonus = 4.2;
+            
             distanceAddition += base_distance_bonus * Math.Min(Math.Abs(catchCurrent.DistanceMoved), catcherWidth) / catcherWidth / Math.Sqrt(shiftedStrainTime);
 
-            if (Math.Abs(catchCurrent.DistanceMoved) > 0.1)
+            // Direction change bonus.
+            if (catchLast != null && Math.Abs(catchCurrent.DistanceMoved) > 0.1 && Math.Abs(catchLast.DistanceMoved) > 0.1 && catchCurrent.MovementDirection != catchLast.MovementDirection)
             {
-                // Direction change bonus.
-                if (catchLast != null && Math.Abs(catchLast.DistanceMoved) > 0.1 && catchCurrent.MovementDirection != catchLast.MovementDirection)
-                {
-                    const double direction_change_bonus = 21;
-                    const double full_distance_cutoff = 50;
+                const double direction_change_bonus = 21;
+                const double full_distance_cutoff = 50;
 
-                    double currentDistanceFactor = Math.Min(full_distance_cutoff, Math.Abs(catchCurrent.DistanceMoved)) / full_distance_cutoff;
-                    double previousDistanceFactor = Math.Min(full_distance_cutoff, Math.Abs(catchLast.DistanceMoved)) / full_distance_cutoff;
+                double currentDistanceFactor = Math.Min(full_distance_cutoff, Math.Abs(catchCurrent.DistanceMoved)) / full_distance_cutoff;
+                double previousDistanceFactor = Math.Min(full_distance_cutoff, Math.Abs(catchLast.DistanceMoved)) / full_distance_cutoff;
 
-                    distanceAddition += direction_change_bonus / Math.Sqrt(catchLast.StrainTime + time_shift) * currentDistanceFactor * previousDistanceFactor;
-                }
+                distanceAddition += direction_change_bonus / Math.Sqrt(catchLast.StrainTime + time_shift) * currentDistanceFactor * previousDistanceFactor;
             }
+
 
             if (catchLast != null)
                 distanceAddition *= calculateRepetitiveSpacingPenalty(catchCurrent, catchLast);
