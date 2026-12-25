@@ -169,6 +169,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
 
         /// <summary>
         /// Returns how possible is it to doubletap this object together with the previous one and get perfect judgement in range from 0 to 1
+        /// <remarks>https://www.desmos.com/calculator/vqnok2jta7</remarks>
         /// </summary>
         public double CalculateDoubleTapFeasibility()
         {
