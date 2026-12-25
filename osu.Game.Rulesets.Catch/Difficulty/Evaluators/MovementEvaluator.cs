@@ -22,7 +22,7 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
 
             double shiftedStrainTime = catchCurrent.StrainTime + time_shift;
 
-            double distanceAddition = (DiffUtils.Pow(Math.Abs(catchCurrent.DistanceMoved), 1.3) / 510);
+            double distanceAddition = DiffUtils.Pow(Math.Abs(catchCurrent.DistanceMoved), 1.3) / 510;
 
             if (Math.Abs(catchCurrent.DistanceMoved) > 0.1)
             {
