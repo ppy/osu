@@ -187,7 +187,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
             // Threshold under which doubletappable patterns begin. Most of the time equals HitWindowGreat
             double deltaThreshold = Math.Min(prevDeltaTime, HitWindowGreat);
 
-            // The bigger the distance the less doubletappable the pattern is
+            // The bigger the distance the less doubletappable the pattern is. At distances <radius any delta below half of the hitwindow is considered 100% doubletappable.
             double doubletapFeasibility = DiffUtils.ReverseLerp(currDeltaTime, deltaThreshold / 2 * distanceFactor, deltaThreshold);
 
             return 1.0 - DiffUtils.Pow(doubletapFeasibility, distanceFactor * (1 - windowRatio));
