@@ -173,7 +173,8 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
         public double CalculateDoubleTapFeasibility()
         {
             var prevObj = Previous();
-            if (prevObj == null) return 0;
+            if (prevObj == null)
+                return 0;
 
             double currDeltaTime = Math.Max(1, DeltaTime);
             double prevDeltaTime = Math.Max(1, prevObj.DeltaTime);
@@ -183,9 +184,13 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
             // Can't doubletap if circles don't intersect
             double distanceFactor = DiffUtils.ReverseLerp(LazyJumpDistance, NORMALISED_DIAMETER, NORMALISED_RADIUS);
 
+            // Threshold under which doubletappable patterns begin. Most of the time equals HitWindowGreat
             double deltaThreshold = Math.Min(prevDeltaTime, HitWindowGreat);
 
-            return 1.0 - DiffUtils.Pow(DiffUtils.ReverseLerp(currDeltaTime, (deltaThreshold / 2) * distanceFactor, deltaThreshold), distanceFactor * (1 - windowRatio));
+            // The bigger the distance the less doubletappable the pattern is
+            double doubletapFeasibility = DiffUtils.ReverseLerp(currDeltaTime, deltaThreshold / 2 * distanceFactor, deltaThreshold);
+
+            return 1.0 - DiffUtils.Pow(doubletapFeasibility, distanceFactor * (1 - windowRatio));
         }
 
         private void setDistances()
