@@ -170,22 +170,15 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
         /// <summary>
         /// Returns how possible is it to doubletap this object together with the previous one and get perfect judgement in range from 0 to 1
         /// </summary>
-        public double CalculateDoubleTapFeasibility(OsuDifficultyHitObject? prevObj)
+        public double CalculateDoubleTapFeasibility()
         {
-            if (prevObj == null) return 0;
-
             double currDeltaTime = Math.Max(1, DeltaTime);
-            double nextDeltaTime = Math.Max(1, prevObj.DeltaTime);
-
-            double deltaDifference = Math.Abs(nextDeltaTime - currDeltaTime);
-
-            double speedRatio = currDeltaTime / Math.Max(currDeltaTime, deltaDifference);
-            double windowRatio = DiffUtils.Pow(Math.Min(1, currDeltaTime / HitWindowGreat), 5);
+            double windowRatio = Math.Min(1, currDeltaTime / HitWindowGreat);
 
             // Can't doubletap if circles don't intersect
             double distanceFactor = DiffUtils.ReverseLerp(LazyJumpDistance, NORMALISED_DIAMETER, NORMALISED_RADIUS);
 
-            return 1.0 - DiffUtils.Pow(speedRatio, distanceFactor * (1 - windowRatio));
+            return distanceFactor * (1 - windowRatio);
         }
 
         private void setDistances()

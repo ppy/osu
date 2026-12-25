@@ -157,7 +157,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
                             islands.Add(island);
 
                         // scale down the difficulty if the object is double-tappable
-                        effectiveDifficulty *= 1 - currObj.CalculateDoubleTapFeasibility(prevObj) * 0.75;
+                        effectiveDifficulty *= 1 - currObj.CalculateDoubleTapFeasibility() * 0.75;
 
                         if (island.DeltaCount > 1)
                         {
