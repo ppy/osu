@@ -37,8 +37,7 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
                     double currentDistanceFactor = Math.Min(full_distance_cutoff, Math.Abs(catchCurrent.DistanceMoved)) / full_distance_cutoff;
                     double previousDistanceFactor = Math.Min(full_distance_cutoff, Math.Abs(catchLast.DistanceMoved)) / full_distance_cutoff;
 
-                    distanceAddition += direction_change_bonus / Math.Sqrt(catchLast.StrainTime + 16 / clockRate) * currentDistanceFactor * previousDistanceFactor
-                                        * Math.Max(1 - DiffUtils.Pow(weightedStrainTime / 1000, 3), 0);
+                    distanceAddition += direction_change_bonus / Math.Sqrt(catchLast.StrainTime + 16 / clockRate) * currentDistanceFactor * previousDistanceFactor;
                 }
 
                 // Base bonus for every movement, giving some weight to streams.
