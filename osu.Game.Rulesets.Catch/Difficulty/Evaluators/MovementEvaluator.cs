@@ -17,11 +17,8 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
             var catchLast = (CatchDifficultyHitObject?)current.Previous();
             var catchLastLast = (CatchDifficultyHitObject?)current.Previous(1);
 
-            // In catch, clockrate adjustments do not only affect the timings of hitobjects,
-            // but also the speed of the player's catcher, which has an impact on difficulty
-            double clockRate = current.ClockRate;
-
-            double time_shift = 16 / clockRate;
+            double clockRate = current.ClockRate; // clockRate affects both times of objects and the catcher's velocity.
+            double time_shift = 16 / clockRate; // We add 16 milliseconds to each StrainTime to decrease the relative differences between the fastest timings.
 
             double shiftedStrainTime = catchCurrent.StrainTime + time_shift;
 
@@ -45,7 +42,7 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
 
                 // Base bonus for every movement, giving some weight to streams.
                 distanceAddition += base_distance_bonus * Math.Min(Math.Abs(catchCurrent.DistanceMoved), CatchDifficultyHitObject.NORMALIZED_HALF_CATCHER_WIDTH * 2)
-                                    / (CatchDifficultyHitObject.NORMALIZED_HALF_CATCHER_WIDTH * 6) / sqrtStrain;
+                                    / (CatchDifficultyHitObject.NORMALIZED_HALF_CATCHER_WIDTH * 6) / Math.Sqrt(shiftedStrainTime);
             }
 
             if (catchLast != null)
