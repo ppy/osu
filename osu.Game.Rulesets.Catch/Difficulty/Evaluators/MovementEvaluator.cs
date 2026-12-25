@@ -41,9 +41,9 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
                 const double full_distance_cutoff = 50;
 
                 double currentDistanceFactor = Math.Min(Math.Abs(distanceMoved), full_distance_cutoff) / full_distance_cutoff;
-                double previousDistanceFactor = Math.Min(Math.Abs(catchLast.DistanceMoved), full_distance_cutoff) / full_distance_cutoff;
+                double lastDistanceFactor = Math.Min(Math.Abs(catchLast.DistanceMoved), full_distance_cutoff) / full_distance_cutoff;
 
-                distanceAddition += direction_change_bonus / Math.Sqrt(catchLast.StrainTime + time_shift) * currentDistanceFactor * previousDistanceFactor;
+                distanceAddition += direction_change_bonus / Math.Sqrt(catchLast.StrainTime + time_shift) * currentDistanceFactor * lastDistanceFactor;
             }
 
 
