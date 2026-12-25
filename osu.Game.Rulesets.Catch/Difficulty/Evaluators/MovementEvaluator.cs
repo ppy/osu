@@ -26,6 +26,11 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
 
             double distanceAddition = DiffUtils.Pow(Math.Abs(catchCurrent.DistanceMoved), 1.3) / 510;
 
+            const double base_distance_bonus = 4.2;
+
+            // Base bonus for every object, giving some weight to streams.
+            distanceAddition += base_distance_bonus * Math.Min(Math.Abs(catchCurrent.DistanceMoved), catcherWidth) / catcherWidth / Math.Sqrt(shiftedStrainTime);
+
             if (Math.Abs(catchCurrent.DistanceMoved) > 0.1)
             {
                 // Direction change bonus.
@@ -39,12 +44,6 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
 
                     distanceAddition += direction_change_bonus / Math.Sqrt(catchLast.StrainTime + time_shift) * currentDistanceFactor * previousDistanceFactor;
                 }
-
-                const double base_distance_bonus = 12.5;
-
-                // Base bonus for every movement, giving some weight to streams.
-                distanceAddition += base_distance_bonus * Math.Min(Math.Abs(catchCurrent.DistanceMoved), catcherWidth)
-                                    / (3 * catcherWidth) / Math.Sqrt(shiftedStrainTime);
             }
 
             if (catchLast != null)
