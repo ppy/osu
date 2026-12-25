@@ -29,7 +29,8 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
             // Base bonus for every object.
             const double base_distance_bonus = 4.2;
 
-            distanceAddition += base_distance_bonus * Math.Min(Math.Abs(catchCurrent.DistanceMoved), catcherWidth) / catcherWidth / Math.Sqrt(shiftedStrainTime);
+            double catcherFactor = Math.Min(Math.Abs(catchCurrent.DistanceMoved), catcherWidth) / catcherWidth;
+            distanceAddition += base_distance_bonus * catcherFactor / Math.Sqrt(shiftedStrainTime);
 
             // Direction change bonus.
             if (catchLast != null && Math.Abs(catchCurrent.DistanceMoved) > 0.1 && Math.Abs(catchLast.DistanceMoved) > 0.1 && catchCurrent.MovementDirection != catchLast.MovementDirection)
@@ -37,8 +38,8 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
                 const double direction_change_bonus = 21;
                 const double full_distance_cutoff = 50;
 
-                double currentDistanceFactor = Math.Min(full_distance_cutoff, Math.Abs(catchCurrent.DistanceMoved)) / full_distance_cutoff;
-                double previousDistanceFactor = Math.Min(full_distance_cutoff, Math.Abs(catchLast.DistanceMoved)) / full_distance_cutoff;
+                double currentDistanceFactor = Math.Min(Math.Abs(catchCurrent.DistanceMoved, full_distance_cutoff)) / full_distance_cutoff;
+                double previousDistanceFactor = Math.Min(Math.Abs(catchLast.DistanceMoved, full_distance_cutoff)) / full_distance_cutoff;
 
                 distanceAddition += direction_change_bonus / Math.Sqrt(catchLast.StrainTime + time_shift) * currentDistanceFactor * previousDistanceFactor;
             }
