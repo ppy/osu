@@ -35,7 +35,7 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
             distanceAddition += base_distance_bonus * catcherFactor / Math.Sqrt(shiftedStrainTime);
 
             // Direction change bonus.
-            if (catchLast != null && Math.Abs(distanceMoved) > 0.1 && Math.Abs(catchLast.DistanceMoved) > 0.1 && catchCurrent.MovementDirection != catchLast.MovementDirection)
+            if (catchLast != null && catchCurrent.MovementDirection != catchLast.MovementDirection)
             {
                 const double direction_change_bonus = 21;
                 const double full_distance_cutoff = 50;
