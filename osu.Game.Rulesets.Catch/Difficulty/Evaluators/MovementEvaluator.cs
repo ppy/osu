@@ -23,10 +23,9 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
 
             double time_shift = 16 / clockRate;
 
-            double weightedStrainTime = catchCurrent.StrainTime + time_shift;
+            double shiftedStrainTime = catchCurrent.StrainTime + time_shift;
 
             double distanceAddition = (DiffUtils.Pow(Math.Abs(catchCurrent.DistanceMoved), 1.3) / 510);
-            double sqrtStrain = Math.Sqrt(weightedStrainTime);
 
             // Direction change bonus.
             if (Math.Abs(catchCurrent.DistanceMoved) > 0.1)
@@ -68,7 +67,7 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
                                   && Precision.AlmostEquals(catchLast.StrainTime, catchLastLast.StrainTime))
                 distanceAddition = 0;
 
-            return distanceAddition / weightedStrainTime;
+            return distanceAddition / shiftedStrainTime;
         }
 
         /// <summary>
