@@ -13,7 +13,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
         /// </summary>
         public static double EvaluateDifficultyOf(DifficultyHitObject current)
         {
-            if (current.BaseObject is not Spinner spinner || spinner.SpinsRequired <= 0)
+            if (current.BaseObject is not Spinner spinner)
                 return 0;
 
             // This duration is *not* rate scaled because spinners work by applying rates on rotations.

@@ -10,6 +10,7 @@ using osu.Game.Rulesets.Difficulty.Preprocessing;
 using osu.Game.Rulesets.Difficulty.Skills;
 using osu.Game.Rulesets.Difficulty.Utils;
 using osu.Game.Rulesets.Mods;
+using osu.Game.Rulesets.Objects;
 using osu.Game.Rulesets.Osu.Difficulty.Preprocessing;
 using osu.Game.Rulesets.Osu.Difficulty.Skills;
 using osu.Game.Rulesets.Osu.Difficulty.Utils;
@@ -152,7 +153,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty
             // It's intentionally put here instead of the Aim skill to make sure difficult strain count (and miss penalty by extension) doesn't get affected by the length bonus.
             difficultyValue *= 0.975 + 0.18 * Math.Min(1.0, totalHits / 2000.0) + (totalHits > 2000 ? Math.Log10(totalHits / 2000.0) * 0.2 : 0.0);
 
-            return DiffUtils.Pow(difficultyValue, 0.63) * 0.02275;
+            return DiffUtils.Pow(difficultyValue, 0.64) * 0.02105;
         }
 
         private double calculateDifficultyRating(double difficultyValue) => Math.Sqrt(difficultyValue) * 0.0675;
@@ -171,11 +172,27 @@ namespace osu.Game.Rulesets.Osu.Difficulty
 
             double clockRate = ModUtils.CalculateRateWithMods(mods);
 
+            HitObject? previous = null;
+
+            if (beatmap.HitObjects[0] is not Spinner prevSpinner || prevSpinner.SpinsRequired > 0)
+                previous = beatmap.HitObjects[0];
+
             // The first jump is formed by the first two hitobjects of the map.
             // If the map has less than two OsuHitObjects, the enumerator will not return anything.
             for (int i = 1; i < beatmap.HitObjects.Count; i++)
             {
-                objects.Add(new OsuDifficultyHitObject(beatmap.HitObjects[i], beatmap.HitObjects[i - 1], clockRate, objects, objects.Count));
+                var current = beatmap.HitObjects[i];
+
+                // Skip instant spinners since they don't affect the difficulty in any way
+                if (current is Spinner spinner && spinner.SpinsRequired <= 0)
+                    continue;
+
+                if (previous != null)
+                {
+                    objects.Add(new OsuDifficultyHitObject(current, previous, clockRate, objects, objects.Count));
+            }
+
+                previous = current;
             }
 
             return objects;
