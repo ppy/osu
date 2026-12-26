@@ -110,7 +110,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
             double prevVelocity,
             bool withSliderTravelDistance)
         {
-            const double acute_angle_multiplier = 0.75;
+            const double acute_angle_multiplier = 0.77;
 
             if (current.Angle == null || next?.Angle == null)
                 return 0;
