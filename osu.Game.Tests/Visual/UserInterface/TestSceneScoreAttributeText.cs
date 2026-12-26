@@ -66,7 +66,7 @@ namespace osu.Game.Tests.Visual.UserInterface
         [TestCase(ScoreAttribute.Username, "Played by: peppy")]
         [TestCase(ScoreAttribute.MaxCombo, "Max Combo: 999x")]
         [TestCase(ScoreAttribute.Accuracy, "Accuracy: 95.00%")]
-        [TestCase(ScoreAttribute.PP, "Performance: 134pp")]
+        [TestCase(ScoreAttribute.PP, "Performance: 134")]
         [TestCase(ScoreAttribute.Rank, "Rank: S")]
         [TestCase(ScoreAttribute.Mods, "Mods: DT (Speed change: 1.30x, Adjust pitch: On), HD (Only fade approach circles: On), CL")]
         public void TestAttributeDisplay(ScoreAttribute attribute, string expectedText)
