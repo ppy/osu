@@ -91,11 +91,16 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
                 var lastBaseObject = (OsuHitObject)osuLastObj.BaseObject;
                 var last2BaseObject = (OsuHitObject)osuLast2Obj.BaseObject;
 
-                float distance = (last2BaseObject.StackedPosition - lastBaseObject.StackedPosition).Length;
+                float scalingFactor = OsuDifficultyHitObject.NORMALISED_RADIUS / (float)lastBaseObject.Radius;
+                float distance = (last2BaseObject.StackedPosition - lastBaseObject.StackedPosition).Length * scalingFactor;
 
-                if (distance < 1)
+                if (distance < OsuDifficultyHitObject.NORMALISED_RADIUS)
                 {
-                    wideAngleBonus *= 1 - 0.55 * (1 - distance);
+                    const double wide_angle_object_repetition_nerf = 0.55;
+
+                    wideAngleBonus *= 1 - wide_angle_object_repetition_nerf
+                        * DiffUtils.Smootherstep(distance, OsuDifficultyHitObject.NORMALISED_RADIUS, 0)
+                        * DiffUtils.ReverseLerp(osuCurrObj.LazyJumpDistance, OsuDifficultyHitObject.NORMALISED_RADIUS, OsuDifficultyHitObject.NORMALISED_DIAMETER * 1.5);
                 }
             }
 
