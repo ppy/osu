@@ -3,6 +3,7 @@
 
 using System;
 using System.Linq;
+using osu.Game.Rulesets.Catch.Difficulty.Preprocessing;
 using osu.Game.Rulesets.Catch.Difficulty.Evaluators;
 using osu.Game.Rulesets.Difficulty.Aggregation;
 using osu.Game.Rulesets.Difficulty.Preprocessing;
@@ -21,6 +22,8 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Skills
 
         private readonly double circleSize;
 
+        public float CumulativeDistance { get; private set; }
+
         public Movement(Mod[] mods, double circleSize)
             : base(mods)
         {
@@ -29,6 +32,9 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Skills
 
         protected override double StrainValueOf(DifficultyHitObject current)
         {
+            var catchCurrent = (CatchDifficultyHitObject)current;
+            CumulativeDistance += Math.Abs(catchCurrent.Distance);
+
             return MovementEvaluator.EvaluateDifficultyOf(current, circleSize);
         }
 
