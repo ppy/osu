@@ -131,14 +131,16 @@ namespace osu.Game.Rulesets.Taiko.Skinning.Legacy
                         case GlobalSkinnableContainers.Playfield:
                             return new DefaultSkinComponentsContainer(container =>
                             {
+                                bool useNewLayout = GetConfig<SkinConfiguration.LegacySetting, decimal>(SkinConfiguration.LegacySetting.Version)?.Value > 1M;
                                 var combo = container.OfType<LegacyTaikoComboCounter>().FirstOrDefault();
+                                float comboX = useNewLayout ? 56.0f : 53.0f;
 
                                 if (combo != null)
                                 {
                                     combo.Anchor = Anchor.TopLeft;
                                     combo.Origin = Anchor.BottomCentre;
-                                    combo.X = 56.0f * (1024.0f / 640.0f);
-                                    combo.Y = 76.0f * (768.0f / 480.0f);
+                                    combo.X = comboX * LegacySkin.STABLE_MAGIC_SCALE_FACTOR;
+                                    combo.Y = 76.0f * LegacySkin.STABLE_MAGIC_SCALE_FACTOR;
                                     combo.Scale = new Vector2(0.8f);
                                 }
 

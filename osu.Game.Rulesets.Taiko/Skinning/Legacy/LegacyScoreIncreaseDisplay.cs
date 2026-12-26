@@ -101,34 +101,34 @@ namespace osu.Game.Rulesets.Taiko.Skinning.Legacy
 
             if (Source.Value == FlyInDirection.FromLeft)
             {
-                source = -16.0f;
+                source = -10.0f;
             }
             else if (Source.Value == FlyInDirection.FromRight)
             {
-                source = 16.0f;
+                source = 10.0f;
             }
             else
             {
-                source = RNG.NextBool() ? -16.0f : 16.0f;
+                source = RNG.NextBool() ? -10.0f : 10.0f;
             }
 
             float destination;
 
             if (Destination.Value == FlyOutDirection.Downwards)
             {
-                destination = 48f;
+                destination = 30f;
             }
             else
             {
-                destination = -48f;
+                destination = -30f;
             }
 
             Add(
                 new LegacyScoreIncreaseEntry(
                     Time.Current,
                     increment,
-                    new Vector2(source, 0f),
-                    new Vector2(0f, destination),
+                    new Vector2(source * LegacySkin.STABLE_MAGIC_SCALE_FACTOR, 0f),
+                    new Vector2(0f, destination * LegacySkin.STABLE_MAGIC_SCALE_FACTOR),
                     AccentColour.Value
                 )
             );
