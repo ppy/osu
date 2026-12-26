@@ -190,7 +190,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty
                 if (previous != null)
                 {
                     objects.Add(new OsuDifficultyHitObject(current, previous, clockRate, objects, objects.Count));
-            }
+                }
 
                 previous = current;
             }
