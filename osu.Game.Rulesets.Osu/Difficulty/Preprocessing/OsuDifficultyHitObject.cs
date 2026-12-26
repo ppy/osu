@@ -83,16 +83,6 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
         public double MinimumJumpTime { get; private set; }
 
         /// <summary>
-        /// Normalised distance between the start and end position of this <see cref="OsuDifficultyHitObject"/>.
-        /// </summary>
-        public double TravelDistance { get; private set; }
-
-        /// <summary>
-        /// The time taken to travel through <see cref="TravelDistance"/>, with a minimum value of 25ms for <see cref="Slider"/> objects.
-        /// </summary>
-        public double TravelTime { get; private set; }
-
-        /// <summary>
         /// The position of the cursor at the point of completion of this <see cref="OsuDifficultyHitObject"/> if it is a <see cref="Slider"/>
         /// and was hit with as few movements as possible.
         /// </summary>
@@ -130,6 +120,9 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
         /// <summary>
         /// Object's immediate OverallDifficulty value calculated from the raw hitwindow.
         /// </summary>
+        /// <remarks>
+        /// This is NOT safe to use for spinners.
+        /// </remarks>
         public double OverallDifficulty => (79.5 - HitWindowGreat / 2) / 6;
 
         public OsuDifficultyHitObject(HitObject hitObject, HitObject lastObject, double clockRate, List<DifficultyHitObject> objects, int index)
@@ -139,8 +132,8 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
             AdjustedDeltaTime = Math.Max(DeltaTime, MIN_DELTA_TIME);
             LastObjectEndDeltaTime = Previous() is DifficultyHitObject last ? Math.Max(StartTime - last.EndTime, MIN_DELTA_TIME) : AdjustedDeltaTime;
 
-            computeSliderCursorPosition();
-            setDistances(clockRate);
+            computeSliderCursorPosition(clockRate);
+            setDistances();
         }
 
         public double OpacityAt(double time, bool hidden)
@@ -175,41 +168,35 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
         }
 
         /// <summary>
-        /// Returns how possible is it to doubletap this object together with the next one and get perfect judgement in range from 0 to 1
+        /// Returns how possible is it to doubletap this object together with the previous one and get perfect judgement in range from 0 to 1
+        /// <remarks>https://www.desmos.com/calculator/vqnok2jta7</remarks>
         /// </summary>
-        public double CalculateDoubleTapFeasibility(OsuDifficultyHitObject? nextObj)
+        public double CalculateDoubleTapFeasibility()
         {
-            if (nextObj == null) return 0;
+            var prevObj = Previous();
+            if (prevObj == null)
+                return 0;
 
             double currDeltaTime = Math.Max(1, DeltaTime);
-            double nextDeltaTime = Math.Max(1, nextObj.DeltaTime);
+            double prevDeltaTime = Math.Max(1, prevObj.DeltaTime);
 
-            double deltaDifference = Math.Abs(nextDeltaTime - currDeltaTime);
-
-            double speedRatio = currDeltaTime / Math.Max(currDeltaTime, deltaDifference);
-            double windowRatio = DiffUtils.Pow(Math.Min(1, currDeltaTime / HitWindowGreat), 5);
+            double windowRatio = DiffUtils.Pow(Math.Min(1, currDeltaTime / HitWindowGreat), 3);
 
             // Can't doubletap if circles don't intersect
-            double distanceFactor = DiffUtils.Pow(DiffUtils.ReverseLerp(LazyJumpDistance, NORMALISED_DIAMETER, NORMALISED_RADIUS), 2);
+            double distanceFactor = DiffUtils.ReverseLerp(LazyJumpDistance, NORMALISED_DIAMETER, NORMALISED_RADIUS);
 
-            return 1.0 - DiffUtils.Pow(speedRatio, distanceFactor * (1 - windowRatio));
+            // Threshold under which doubletappable patterns begin. Most of the time equals HitWindowGreat
+            double deltaThreshold = Math.Min(prevDeltaTime, HitWindowGreat);
+
+            // The bigger the distance the less doubletappable the pattern is. At distances <radius any delta below half of the hitwindow is considered 100% doubletappable.
+            double doubletapFeasibility = DiffUtils.ReverseLerp(currDeltaTime, deltaThreshold / 2 * distanceFactor, deltaThreshold);
+
+            return 1.0 - DiffUtils.Pow(doubletapFeasibility, distanceFactor * (1 - windowRatio));
         }
 
-        private void setDistances(double clockRate)
+        private void setDistances()
         {
-            if (BaseObject is Slider currentSlider)
-            {
-                // Bonus for repeat sliders until a better per nested object strain system can be achieved.
-                TravelDistance = LazyTravelDistance * Math.Max(1, DiffUtils.Pow(currentSlider.RepeatCount, 0.3));
-                TravelTime = Math.Max(LazyTravelTime / clockRate, MIN_DELTA_TIME);
-            }
-
             MinimumJumpTime = AdjustedDeltaTime;
-
-            // Skip angle/distance calculation for instant spinners
-            if ((BaseObject is Spinner currSpinner && currSpinner.SpinsRequired <= 0) ||
-                (LastObject is Spinner lastSpinner && lastSpinner.SpinsRequired <= 0))
-                return;
 
             // We will scale distances by this factor, so we can assume a uniform CircleSize among beatmaps.
             float scalingFactor = NORMALISED_RADIUS / (float)BaseObject.Radius;
@@ -225,7 +212,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
 
             if (LastObject is Slider lastSlider && lastDifficultyObject != null)
             {
-                double lastTravelTime = Math.Max(lastDifficultyObject.LazyTravelTime / clockRate, MIN_DELTA_TIME);
+                double lastTravelTime = Math.Max(lastDifficultyObject.LazyTravelTime, MIN_DELTA_TIME);
                 MinimumJumpTime = Math.Max(AdjustedDeltaTime - lastTravelTime, MIN_DELTA_TIME);
 
                 //
@@ -256,7 +243,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
 
             if (lastLastDifficultyObject != null)
             {
-                if (lastDifficultyObject!.BaseObject is Slider prevSlider && lastDifficultyObject.TravelDistance > 0)
+                if (lastDifficultyObject!.BaseObject is Slider prevSlider && lastDifficultyObject.LazyTravelDistance > 0)
                     lastCursorPosition = prevSlider.HeadCircle.StackedPosition;
 
                 Vector2 lastLastCursorPosition = getEndCursorPosition(lastLastDifficultyObject);
@@ -271,7 +258,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
             }
         }
 
-        private void computeSliderCursorPosition()
+        private void computeSliderCursorPosition(double clockRate)
         {
             if (BaseObject is not Slider slider)
                 return;
@@ -323,13 +310,15 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
                 nestedObjects = reordered;
             }
 
-            LazyTravelTime = trackingEndTime - slider.StartTime;
+            double travelTime = trackingEndTime - slider.StartTime;
 
-            double endTimeMin = LazyTravelTime / slider.SpanDuration;
+            double endTimeMin = travelTime / slider.SpanDuration;
             if (endTimeMin % 2 >= 1)
                 endTimeMin = 1 - endTimeMin % 1;
             else
                 endTimeMin %= 1;
+
+            LazyTravelTime = Math.Max(travelTime / clockRate, MIN_DELTA_TIME);
 
             LazyEndPosition = slider.StackedPosition + slider.Path.PositionAt(endTimeMin); // temporary lazy end position until a real result can be derived.
 
@@ -383,7 +372,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
         {
             Vector2 lastCursorPosition = getEndCursorPosition(lastDifficultyObject);
 
-            if (lastDifficultyObject.BaseObject is Slider prevSlider && lastDifficultyObject.TravelDistance > 0)
+            if (lastDifficultyObject.BaseObject is Slider prevSlider && lastDifficultyObject.LazyTravelDistance > 0)
             {
                 OsuHitObject secondLastNestedObject = (OsuHitObject)prevSlider.NestedHitObjects[^2];
                 lastLastCursorPosition = secondLastNestedObject.StackedPosition;
