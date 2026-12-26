@@ -57,9 +57,9 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
 
         private double calculateAdjustedDifficulty(DifficultyHitObject current)
         {
-            const double skill_multiplier_snap = 83.5;
+            const double skill_multiplier_snap = 84.1;
             const double skill_multiplier_agility = 29.5;
-            const double skill_multiplier_flow = 261.0;
+            const double skill_multiplier_flow = 262.7;
             const double skill_multiplier_spinner = 30.0;
 
             if (current.BaseObject is Spinner)
@@ -84,7 +84,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
 
         private double calculateTotalValue(double snapDifficulty, double agilityDifficulty, double flowDifficulty)
         {
-            const double skill_multiplier_total = 1.18;
+            const double skill_multiplier_total = 1.172;
             const double combined_snap_norm_exponent = 1.5;
 
             // We compare flow to combined snap and agility because snap by itself doesn't have enough difficulty to be above flow on streams
