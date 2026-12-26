@@ -168,24 +168,30 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
         }
 
         /// <summary>
-        /// Returns how possible is it to doubletap this object together with the next one and get perfect judgement in range from 0 to 1
+        /// Returns how possible is it to doubletap this object together with the previous one and get perfect judgement in range from 0 to 1
+        /// <remarks>https://www.desmos.com/calculator/vqnok2jta7</remarks>
         /// </summary>
-        public double CalculateDoubleTapFeasibility(OsuDifficultyHitObject? nextObj)
+        public double CalculateDoubleTapFeasibility()
         {
-            if (nextObj == null) return 0;
+            var prevObj = Previous();
+            if (prevObj == null)
+                return 0;
 
             double currDeltaTime = Math.Max(1, DeltaTime);
-            double nextDeltaTime = Math.Max(1, nextObj.DeltaTime);
+            double prevDeltaTime = Math.Max(1, prevObj.DeltaTime);
 
-            double deltaDifference = Math.Abs(nextDeltaTime - currDeltaTime);
-
-            double speedRatio = currDeltaTime / Math.Max(currDeltaTime, deltaDifference);
-            double windowRatio = DiffUtils.Pow(Math.Min(1, currDeltaTime / HitWindowGreat), 5);
+            double windowRatio = DiffUtils.Pow(Math.Min(1, currDeltaTime / HitWindowGreat), 3);
 
             // Can't doubletap if circles don't intersect
-            double distanceFactor = DiffUtils.Pow(DiffUtils.ReverseLerp(LazyJumpDistance, NORMALISED_DIAMETER, NORMALISED_RADIUS), 2);
+            double distanceFactor = DiffUtils.ReverseLerp(LazyJumpDistance, NORMALISED_DIAMETER, NORMALISED_RADIUS);
 
-            return 1.0 - DiffUtils.Pow(speedRatio, distanceFactor * (1 - windowRatio));
+            // Threshold under which doubletappable patterns begin. Most of the time equals HitWindowGreat
+            double deltaThreshold = Math.Min(prevDeltaTime, HitWindowGreat);
+
+            // The bigger the distance the less doubletappable the pattern is. At distances <radius any delta below half of the hitwindow is considered 100% doubletappable.
+            double doubletapFeasibility = DiffUtils.ReverseLerp(currDeltaTime, deltaThreshold / 2 * distanceFactor, deltaThreshold);
+
+            return 1.0 - DiffUtils.Pow(doubletapFeasibility, distanceFactor * (1 - windowRatio));
         }
 
         private void setDistances()

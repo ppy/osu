@@ -15,18 +15,18 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
                 return 0;
 
             var osuCurrObj = (OsuDifficultyHitObject)current;
-            var osuNextObj = (OsuDifficultyHitObject?)osuCurrObj.Next();
+            var osuPrevObj = (OsuDifficultyHitObject?)osuCurrObj.Previous();
 
             double deltaTime = osuCurrObj.AdjustedDeltaTime;
 
-            if (osuNextObj != null)
+            if (osuPrevObj != null)
             {
                 const double next_delta_influence_on_doubletaps = 1;
 
-                // If the current and next object are a doubletappable double then we want to partially combine their delta times to treat it as a single press
-                double doubleTapFeasibility = osuCurrObj.CalculateDoubleTapFeasibility(osuNextObj);
+                // If the current and prev object are a doubletappable double then we want to partially combine their delta times to treat it as a single press
+                double doubleTapFeasibility = osuCurrObj.CalculateDoubleTapFeasibility();
 
-                deltaTime += osuNextObj.AdjustedDeltaTime *
+                deltaTime += osuPrevObj.AdjustedDeltaTime *
                              doubleTapFeasibility *
                              next_delta_influence_on_doubletaps;
             }
