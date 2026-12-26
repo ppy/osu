@@ -41,7 +41,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
 
             double wideAngleBonus = calculateWideAngleBonus(osuCurrObj, osuPrevObj);
 
-            double agilityDifficulty = (1 + wideAngleBonus) * 20_000_000 / DiffUtils.Pow(combinedDelta, 3.3);
+            double agilityDifficulty = (1 + wideAngleBonus) * 30_000_000 / DiffUtils.Pow(combinedDelta, 3.35);
 
             agilityDifficulty += osuCurrObj.SmallCircleBonus * 5.0;
 
@@ -50,7 +50,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
 
         private static double calculateWideAngleBonus(OsuDifficultyHitObject osuCurrObj, OsuDifficultyHitObject? osuPrevObj)
         {
-            const double wide_bonus_multiplier = 2.5;
+            const double wide_bonus_multiplier = 2.7;
 
             if (osuCurrObj.Angle == null || osuPrevObj?.Angle == null)
                 return 0;
