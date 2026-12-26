@@ -48,7 +48,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
             }
 
             // Apply high circle size bonus
-            snapDifficulty += osuCurrObj.SmallCircleBonus * 3.25;
+            snapDifficulty += osuCurrObj.SmallCircleBonus * 2.3;
 
             snapDifficulty *= highBpmBonus(osuCurrObj.AdjustedDeltaTime);
 
@@ -88,11 +88,16 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
                 var lastBaseObject = (OsuHitObject)osuLastObj.BaseObject;
                 var last2BaseObject = (OsuHitObject)osuLast2Obj.BaseObject;
 
-                float distance = (last2BaseObject.StackedPosition - lastBaseObject.StackedPosition).Length;
+                float scalingFactor = OsuDifficultyHitObject.NORMALISED_RADIUS / (float)lastBaseObject.Radius;
+                float distance = (last2BaseObject.StackedPosition - lastBaseObject.StackedPosition).Length * scalingFactor;
 
-                if (distance < 1)
+                if (distance < OsuDifficultyHitObject.NORMALISED_RADIUS)
                 {
-                    wideAngleBonus *= 1 - 0.55 * (1 - distance);
+                    const double wide_angle_object_repetition_nerf = 0.55;
+
+                    wideAngleBonus *= 1 - wide_angle_object_repetition_nerf
+                        * DiffUtils.Smootherstep(distance, OsuDifficultyHitObject.NORMALISED_RADIUS, 0)
+                        * DiffUtils.ReverseLerp(osuCurrObj.LazyJumpDistance, OsuDifficultyHitObject.NORMALISED_RADIUS, OsuDifficultyHitObject.NORMALISED_DIAMETER * 1.5);
                 }
             }
 
@@ -102,7 +107,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
         private static double calculateVelocityChangeBonus(bool withSliderTravelDistance, double prevVelocity, double currVelocity,
                                                            double currDistance, OsuDifficultyHitObject osuCurrObj, OsuDifficultyHitObject osuLastObj)
         {
-            const double velocity_change_multiplier = 0.9;
+            const double velocity_change_multiplier = 0.85;
 
             if (Math.Max(prevVelocity, currVelocity) == 0)
                 return 0;
@@ -133,7 +138,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
 
         private static double calculateSliderBonus(OsuDifficultyHitObject osuCurrObj, Slider slider)
         {
-            const double slider_multiplier = 1.35;
+            const double slider_multiplier = 1.3;
 
             // Bonus for repeat sliders until a better per nested object strain system can be achieved.
             double adjustedTravelDistance = osuCurrObj.LazyTravelDistance * Math.Max(1, DiffUtils.Pow(slider.RepeatCount, 0.3));
@@ -208,6 +213,6 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
             return DiffUtils.Pow(baseNerf + (1 - baseNerf) * vectorRepetition * maximum_vector_influence * stackFactor, 2);
         }
 
-        private static double highBpmBonus(double ms) => 1 / (1 - DiffUtils.Pow(0.03, DiffUtils.Pow(ms / 1000, 0.65)));
+        private static double highBpmBonus(double ms) => 1 / (1 - DiffUtils.Pow(0.03, DiffUtils.Pow(ms / 1000, 0.6)));
     }
 }
