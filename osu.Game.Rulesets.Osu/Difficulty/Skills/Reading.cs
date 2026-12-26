@@ -71,8 +71,8 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
                 difficulty *= 1.0 - magnetisedStrength;
             }
 
-            if (Mods.Any(m => m is OsuModRelax))
-                difficulty *= 0.4;
+            if (Mods.OfType<OsuModRelax>().FirstOrDefault() is { } relax)
+                difficulty *= relax.PerfectTiming.Value ? 0.8 : 0.4;
 
             if (Mods.Any(m => m is OsuModAutopilot))
                 difficulty *= 0.1;
