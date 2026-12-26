@@ -24,7 +24,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
                 const double next_delta_influence_on_doubletaps = 1;
 
                 // If the current and prev object are a doubletappable double then we want to partially combine their delta times to treat it as a single press
-                double doubleTapFeasibility = osuCurrObj.CalculateDoubleTapFeasibility(osuPrevObj);
+                double doubleTapFeasibility = osuCurrObj.CalculateDoubleTapFeasibility();
 
                 deltaTime += osuPrevObj.AdjustedDeltaTime *
                              doubleTapFeasibility *
