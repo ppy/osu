@@ -41,12 +41,13 @@ namespace osu.Game.Rulesets.Taiko.Difficulty.Skills
 
         protected override double StrainValueAt(DifficultyHitObject current)
         {
+            TaikoDifficultyHitObject taikoCurrent = (TaikoDifficultyHitObject)current;
+
             currentStrain *= strainDecay(current.DeltaTime);
-            double staminaDifficulty = StaminaEvaluator.EvaluateDifficultyOf(current) * skill_multiplier;
+            double staminaDifficulty = StaminaEvaluator.EvaluateDifficultyOf(taikoCurrent) * skill_multiplier;
 
             // Safely prevents previous strains from shifting as new notes are added.
-            var currentObject = current as TaikoDifficultyHitObject;
-            int index = currentObject?.ColourData.MonoStreak?.HitObjects.IndexOf(currentObject) ?? 0;
+            int index = taikoCurrent.ColourData.MonoStreak?.HitObjects.IndexOf(taikoCurrent) ?? 0;
 
             double monoLengthBonus = isConvert ? 1.0 : 1.0 + 0.5 * DiffUtils.ReverseLerp(index, 5, 20);
 

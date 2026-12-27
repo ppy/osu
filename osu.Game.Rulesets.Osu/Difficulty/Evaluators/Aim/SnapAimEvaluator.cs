@@ -2,7 +2,6 @@
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
-using osu.Game.Rulesets.Difficulty.Preprocessing;
 using osu.Game.Rulesets.Difficulty.Utils;
 using osu.Game.Rulesets.Osu.Difficulty.Preprocessing;
 using osu.Game.Rulesets.Osu.Difficulty.Utils;
@@ -21,75 +20,74 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
         /// <item><description>and slider difficulty.</description></item>
         /// </list>
         /// </summary>
-        public static double EvaluateDifficultyOf(DifficultyHitObject current, bool withSliderTravelDistance)
+        public static double EvaluateDifficultyOf(OsuDifficultyHitObject current, bool withSliderTravelDistance)
         {
-            var osuCurrObj = (OsuDifficultyHitObject)current;
-            var osuLastObj = (OsuDifficultyHitObject?)current.Previous();
+            var last = (OsuDifficultyHitObject?)current.Previous();
 
-            if (current.BaseObject is Spinner || osuLastObj == null)
+            if (current.BaseObject is Spinner || last == null)
                 return 0;
 
-            double currDistance = withSliderTravelDistance ? osuCurrObj.LazyJumpDistance : osuCurrObj.JumpDistance;
-            double currVelocity = calculateCurrentVelocity(osuCurrObj, osuLastObj, currDistance, withSliderTravelDistance);
+            double currDistance = withSliderTravelDistance ? current.LazyJumpDistance : current.JumpDistance;
+            double currVelocity = calculateCurrentVelocity(current, last, currDistance, withSliderTravelDistance);
 
-            double prevDistance = withSliderTravelDistance ? osuLastObj.LazyJumpDistance : osuLastObj.JumpDistance;
-            double prevVelocity = prevDistance / osuLastObj.AdjustedDeltaTime;
+            double prevDistance = withSliderTravelDistance ? last.LazyJumpDistance : last.JumpDistance;
+            double prevVelocity = prevDistance / last.AdjustedDeltaTime;
 
             double snapDifficulty = currVelocity; // Start difficulty with regular velocity.
 
             // Penalize angle repetition.
-            snapDifficulty *= vectorAngleRepetition(osuCurrObj, osuLastObj);
-            snapDifficulty += calculateWideAngleBonus(osuCurrObj, osuLastObj, currDistance, prevDistance, withSliderTravelDistance);
-            snapDifficulty += calculateVelocityChangeBonus(withSliderTravelDistance, prevVelocity, currVelocity, currDistance, osuCurrObj, osuLastObj);
+            snapDifficulty *= vectorAngleRepetition(current, last);
+            snapDifficulty += calculateWideAngleBonus(current, last, currDistance, prevDistance, withSliderTravelDistance);
+            snapDifficulty += calculateVelocityChangeBonus(withSliderTravelDistance, prevVelocity, currVelocity, currDistance, current, last);
 
-            if (osuCurrObj.BaseObject is Slider slider && withSliderTravelDistance)
+            if (current.BaseObject is Slider slider && withSliderTravelDistance)
             {
-                snapDifficulty += calculateSliderBonus(osuCurrObj, slider);
+                snapDifficulty += calculateSliderBonus(current, slider);
             }
 
             // Apply high circle size bonus
-            snapDifficulty += osuCurrObj.SmallCircleBonus * 2.3;
+            snapDifficulty += current.SmallCircleBonus * 2.3;
 
-            snapDifficulty *= highBpmBonus(osuCurrObj.AdjustedDeltaTime);
+            snapDifficulty *= highBpmBonus(current.AdjustedDeltaTime);
 
             return snapDifficulty;
         }
 
-        private static double calculateWideAngleBonus(OsuDifficultyHitObject osuCurrObj, OsuDifficultyHitObject osuLastObj,
+        private static double calculateWideAngleBonus(OsuDifficultyHitObject current, OsuDifficultyHitObject last,
                                                       double currDistance, double prevDistance, bool withSliderTravelDistance)
         {
             const double wide_angle_multiplier = 2.1;
 
-            if (osuCurrObj.Angle == null || osuLastObj.Angle == null)
+            if (current.Angle == null || last.Angle == null)
                 return 0;
 
-            double wideAngleBonus = AngleUtils.CalculateWideness(osuCurrObj.Angle.Value);
+            double wideAngleBonus = AngleUtils.CalculateWideness(current.Angle.Value);
 
             // Penalize angle repetition. It is important to do it _before_ multiplying by velocity because we compare raw wideness here
-            wideAngleBonus *= 0.25 + 0.75 * (1 - Math.Min(wideAngleBonus, DiffUtils.Pow(AngleUtils.CalculateWideness(osuLastObj.Angle.Value), 3)));
+            wideAngleBonus *= 0.25 + 0.75 * (1 - Math.Min(wideAngleBonus, DiffUtils.Pow(AngleUtils.CalculateWideness(last.Angle.Value), 3)));
 
             // Rescaling velocity for the wide angle bonus
             const double wide_angle_time_scale = 1.2;
 
-            double currRescaledVelocity = currDistance / DiffUtils.Pow(osuCurrObj.AdjustedDeltaTime, wide_angle_time_scale);
-            double prevRescaledVelocity = prevDistance / DiffUtils.Pow(osuLastObj.AdjustedDeltaTime, wide_angle_time_scale);
+            double currRescaledVelocity = currDistance / DiffUtils.Pow(current.AdjustedDeltaTime, wide_angle_time_scale);
+            double prevRescaledVelocity = prevDistance / DiffUtils.Pow(last.AdjustedDeltaTime, wide_angle_time_scale);
 
-            if (osuLastObj.BaseObject is Slider && withSliderTravelDistance)
+            if (last.BaseObject is Slider && withSliderTravelDistance)
             {
-                double sliderDistance = osuLastObj.LazyTravelDistance + osuCurrObj.LazyJumpDistance;
-                currRescaledVelocity = Math.Max(currRescaledVelocity, sliderDistance / DiffUtils.Pow(osuCurrObj.AdjustedDeltaTime, wide_angle_time_scale));
+                double sliderDistance = last.LazyTravelDistance + current.LazyJumpDistance;
+                currRescaledVelocity = Math.Max(currRescaledVelocity, sliderDistance / DiffUtils.Pow(current.AdjustedDeltaTime, wide_angle_time_scale));
             }
 
             wideAngleBonus *= Math.Min(currRescaledVelocity, prevRescaledVelocity);
 
-            var osuLast2Obj = (OsuDifficultyHitObject?)osuCurrObj.Previous(2);
+            var last2Obj = (OsuDifficultyHitObject?)current.Previous(2);
 
-            if (osuLast2Obj != null)
+            if (last2Obj != null)
             {
                 // If objects just go back and forth through a middle point - don't give as much wide bonus
                 // Use Previous(2) and Previous(0) because angles calculation is done prevprev-prev-curr, so any object's angle's center point is always the previous object
-                var lastBaseObject = (OsuHitObject)osuLastObj.BaseObject;
-                var last2BaseObject = (OsuHitObject)osuLast2Obj.BaseObject;
+                var lastBaseObject = (OsuHitObject)last.BaseObject;
+                var last2BaseObject = (OsuHitObject)last2Obj.BaseObject;
 
                 float scalingFactor = OsuDifficultyHitObject.NORMALISED_RADIUS / (float)lastBaseObject.Radius;
                 float distance = (last2BaseObject.StackedPosition - lastBaseObject.StackedPosition).Length * scalingFactor;
@@ -100,7 +98,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
 
                     wideAngleBonus *= 1 - wide_angle_object_repetition_nerf
                         * DiffUtils.Smootherstep(distance, OsuDifficultyHitObject.NORMALISED_RADIUS, 0)
-                        * DiffUtils.ReverseLerp(osuCurrObj.LazyJumpDistance, OsuDifficultyHitObject.NORMALISED_RADIUS, OsuDifficultyHitObject.NORMALISED_DIAMETER * 1.5);
+                        * DiffUtils.ReverseLerp(current.LazyJumpDistance, OsuDifficultyHitObject.NORMALISED_RADIUS, OsuDifficultyHitObject.NORMALISED_DIAMETER * 1.5);
                 }
             }
 
@@ -108,7 +106,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
         }
 
         private static double calculateVelocityChangeBonus(bool withSliderTravelDistance, double prevVelocity, double currVelocity,
-                                                           double currDistance, OsuDifficultyHitObject osuCurrObj, OsuDifficultyHitObject osuLastObj)
+                                                           double currDistance, OsuDifficultyHitObject current, OsuDifficultyHitObject last)
         {
             const double velocity_change_multiplier = 0.8;
 
@@ -118,50 +116,50 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
             if (withSliderTravelDistance)
             {
                 // We want to use just the object jump without slider velocity when awarding differences
-                currVelocity = currDistance / osuCurrObj.AdjustedDeltaTime;
+                currVelocity = currDistance / current.AdjustedDeltaTime;
             }
 
             // cap velocity to at least 1 radius distance to only award snap patterns
-            currVelocity = Math.Max(currVelocity, OsuDifficultyHitObject.NORMALISED_DIAMETER / osuCurrObj.AdjustedDeltaTime);
-            prevVelocity = Math.Max(prevVelocity, OsuDifficultyHitObject.NORMALISED_DIAMETER / osuLastObj.AdjustedDeltaTime);
+            currVelocity = Math.Max(currVelocity, OsuDifficultyHitObject.NORMALISED_DIAMETER / current.AdjustedDeltaTime);
+            prevVelocity = Math.Max(prevVelocity, OsuDifficultyHitObject.NORMALISED_DIAMETER / last.AdjustedDeltaTime);
 
             // Scale with ratio of difference compared to 0.5 * max dist.
             double distRatio = DiffUtils.Smoothstep(Math.Abs(prevVelocity - currVelocity) / Math.Max(prevVelocity, currVelocity), 0, 1);
 
             // Reward for % distance up to 125 / strainTime for overlaps where velocity is still changing.
-            double overlapVelocityBuff = Math.Min(OsuDifficultyHitObject.NORMALISED_DIAMETER * 1.25 / Math.Min(osuCurrObj.AdjustedDeltaTime, osuLastObj.AdjustedDeltaTime), Math.Abs(prevVelocity - currVelocity));
+            double overlapVelocityBuff = Math.Min(OsuDifficultyHitObject.NORMALISED_DIAMETER * 1.25 / Math.Min(current.AdjustedDeltaTime, last.AdjustedDeltaTime), Math.Abs(prevVelocity - currVelocity));
 
             double velocityChangeBonus = overlapVelocityBuff * distRatio;
 
             // Penalize for rhythm changes.
-            velocityChangeBonus *= DiffUtils.Pow(Math.Min(osuCurrObj.AdjustedDeltaTime, osuLastObj.AdjustedDeltaTime) / Math.Max(osuCurrObj.AdjustedDeltaTime, osuLastObj.AdjustedDeltaTime), 3);
+            velocityChangeBonus *= DiffUtils.Pow(Math.Min(current.AdjustedDeltaTime, last.AdjustedDeltaTime) / Math.Max(current.AdjustedDeltaTime, last.AdjustedDeltaTime), 3);
 
             return velocityChangeBonus * velocity_change_multiplier;
         }
 
-        private static double calculateSliderBonus(OsuDifficultyHitObject osuCurrObj, Slider slider)
+        private static double calculateSliderBonus(OsuDifficultyHitObject current, Slider slider)
         {
             const double slider_multiplier = 1.3;
 
             // Bonus for repeat sliders until a better per nested object strain system can be achieved.
-            double adjustedTravelDistance = osuCurrObj.LazyTravelDistance * Math.Max(1, DiffUtils.Pow(slider.RepeatCount, 0.3));
+            double adjustedTravelDistance = current.LazyTravelDistance * Math.Max(1, DiffUtils.Pow(slider.RepeatCount, 0.3));
 
             // Reward sliders based on velocity.
-            double sliderBonus = adjustedTravelDistance / osuCurrObj.LazyTravelTime;
+            double sliderBonus = adjustedTravelDistance / current.LazyTravelTime;
             double rescaledSliderBonus = sliderBonus < 1 ? sliderBonus : DiffUtils.Pow(sliderBonus, 0.75);
 
             return rescaledSliderBonus * slider_multiplier;
         }
 
-        private static double calculateCurrentVelocity(OsuDifficultyHitObject osuCurrObj, OsuDifficultyHitObject osuLastObj, double currDistance, bool withSliderTravelDistance)
+        private static double calculateCurrentVelocity(OsuDifficultyHitObject current, OsuDifficultyHitObject last, double currDistance, bool withSliderTravelDistance)
         {
-            double currVelocity = currDistance / osuCurrObj.AdjustedDeltaTime;
+            double currVelocity = currDistance / current.AdjustedDeltaTime;
 
             // If the last object is a slider, then we extend the travel velocity through the slider into the current object.
-            if (osuLastObj.BaseObject is Slider && withSliderTravelDistance)
+            if (last.BaseObject is Slider && withSliderTravelDistance)
             {
-                double sliderDistance = osuLastObj.LazyTravelDistance + osuCurrObj.LazyJumpDistance;
-                currVelocity = Math.Max(currVelocity, sliderDistance / osuCurrObj.AdjustedDeltaTime);
+                double sliderDistance = last.LazyTravelDistance + current.LazyJumpDistance;
+                currVelocity = Math.Max(currVelocity, sliderDistance / current.AdjustedDeltaTime);
             }
 
             return currVelocity;

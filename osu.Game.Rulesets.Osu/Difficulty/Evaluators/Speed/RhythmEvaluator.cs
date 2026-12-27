@@ -4,7 +4,6 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
-using osu.Game.Rulesets.Difficulty.Preprocessing;
 using osu.Game.Rulesets.Difficulty.Utils;
 using osu.Game.Rulesets.Osu.Difficulty.Preprocessing;
 using osu.Game.Rulesets.Osu.Objects;
@@ -16,7 +15,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
         /// <summary>
         /// Calculates a rhythm multiplier for the difficulty of the tap associated with historic data of the current <see cref="OsuDifficultyHitObject"/>.
         /// </summary>
-        public static double EvaluateDifficultyOf(DifficultyHitObject current)
+        public static double EvaluateDifficultyOf(OsuDifficultyHitObject current)
         {
             if (current.BaseObject is Spinner)
                 return 0;
@@ -27,7 +26,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
 
             double rhythmComplexitySum = 0;
 
-            double deltaDifferenceEpsilon = ((OsuDifficultyHitObject)current).HitWindowGreat * 0.3;
+            double deltaDifferenceEpsilon = current.HitWindowGreat * 0.3;
 
             var island = new Island(int.MaxValue);
             var previousIsland = new Island(int.MaxValue);
@@ -202,7 +201,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
             rhythmComplexitySum *= DiffUtils.ReverseLerp(island.DeltaCount, 22, 3);
 
             // Scale down the difficulty if the object is double-tappable. This is done outside the rhythm loop because doubletaps are usually contained in 1-note islands
-            rhythmComplexitySum *= 1 - ((OsuDifficultyHitObject)current).CalculateDoubleTapFeasibility();
+            rhythmComplexitySum *= 1 - current.CalculateDoubleTapFeasibility();
 
             return Math.Sqrt(4 + rhythmComplexitySum * rhythm_overall_multiplier) / 2.0; // produces multiplier that can be applied to strain. range [1, infinity) (not really though)
         }

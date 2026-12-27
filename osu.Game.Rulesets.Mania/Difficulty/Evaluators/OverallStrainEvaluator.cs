@@ -3,7 +3,6 @@
 
 using System;
 using osu.Framework.Utils;
-using osu.Game.Rulesets.Difficulty.Preprocessing;
 using osu.Game.Rulesets.Difficulty.Utils;
 using osu.Game.Rulesets.Mania.Difficulty.Preprocessing;
 
@@ -13,33 +12,32 @@ namespace osu.Game.Rulesets.Mania.Difficulty.Evaluators
     {
         private const double release_threshold = 30;
 
-        public static double EvaluateDifficultyOf(DifficultyHitObject current)
+        public static double EvaluateDifficultyOf(ManiaDifficultyHitObject current)
         {
-            var maniaCurrent = (ManiaDifficultyHitObject)current;
-            double startTime = maniaCurrent.StartTime;
-            double endTime = maniaCurrent.EndTime;
+            double startTime = current.StartTime;
+            double endTime = current.EndTime;
             bool isOverlapping = false;
 
             double closestEndTime = Math.Abs(endTime - startTime); // Lowest value we can assume with the current information
             double holdFactor = 1.0; // Factor to all additional strains in case something else is held
             double holdAddition = 0; // Addition to the current note in case it's a hold and has to be released awkwardly
 
-            foreach (var maniaPrevious in maniaCurrent.PreviousHitObjects)
+            foreach (var previous in current.PreviousHitObjects)
             {
-                if (maniaPrevious is null)
+                if (previous is null)
                     continue;
 
                 // The current note is overlapped if a previous note or end is overlapping the current note body
-                isOverlapping |= Precision.DefinitelyBigger(maniaPrevious.EndTime, startTime, 1) &&
-                                 Precision.DefinitelyBigger(endTime, maniaPrevious.EndTime, 1) &&
-                                 Precision.DefinitelyBigger(startTime, maniaPrevious.StartTime, 1);
+                isOverlapping |= Precision.DefinitelyBigger(previous.EndTime, startTime, 1) &&
+                                 Precision.DefinitelyBigger(endTime, previous.EndTime, 1) &&
+                                 Precision.DefinitelyBigger(startTime, previous.StartTime, 1);
 
                 // We give a slight bonus to everything if something is held meanwhile
-                if (Precision.DefinitelyBigger(maniaPrevious.EndTime, endTime, 1) &&
-                    Precision.DefinitelyBigger(startTime, maniaPrevious.StartTime, 1))
+                if (Precision.DefinitelyBigger(previous.EndTime, endTime, 1) &&
+                    Precision.DefinitelyBigger(startTime, previous.StartTime, 1))
                     holdFactor = 1.25;
 
-                closestEndTime = Math.Min(closestEndTime, Math.Abs(endTime - maniaPrevious.EndTime));
+                closestEndTime = Math.Min(closestEndTime, Math.Abs(endTime - previous.EndTime));
             }
 
             // The hold addition is given if there was an overlap, however it is only valid if there are no other note with a similar ending.

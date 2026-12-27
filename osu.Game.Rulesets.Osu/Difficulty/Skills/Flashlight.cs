@@ -40,12 +40,12 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
                 return 0;
 
             currentStrain *= strainDecay(current.DeltaTime);
-            currentStrain += calculateAdjustedDifficulty(current) * skill_multiplier;
+            currentStrain += calculateAdjustedDifficulty((OsuDifficultyHitObject)current) * skill_multiplier;
 
             return currentStrain;
         }
 
-        private double calculateAdjustedDifficulty(DifficultyHitObject current)
+        private double calculateAdjustedDifficulty(OsuDifficultyHitObject current)
         {
             double difficulty = FlashlightEvaluator.EvaluateDifficultyOf(current, Mods);
 
