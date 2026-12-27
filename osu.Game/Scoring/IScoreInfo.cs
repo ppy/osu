@@ -92,5 +92,12 @@ namespace osu.Game.Scoring
         /// The maximum possible statistics achievable given the <see cref="Beatmap"/>, <see cref="Ruleset"/>, and <see cref="Mods"/>.
         /// </summary>
         IReadOnlyDictionary<HitResult, int> MaximumStatistics { get; }
+
+        /// <summary>
+        /// Whether a replay can be procured for this score.
+        /// For local scores, this will generally mean the score is immediately available.
+        /// For online scores, this means that a download may be necessary.
+        /// </summary>
+        bool IsReplayAvailable { get; }
     }
 }

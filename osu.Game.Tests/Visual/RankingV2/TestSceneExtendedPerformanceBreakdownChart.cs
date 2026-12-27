@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using NUnit.Framework;
 using osu.Framework.Allocation;
+using osu.Framework.Bindables;
 using osu.Framework.Extensions.ObjectExtensions;
 using osu.Framework.Graphics;
 using osu.Framework.Utils;
@@ -15,14 +16,16 @@ using osu.Game.Rulesets.Mania.Difficulty;
 using osu.Game.Rulesets.Osu.Difficulty;
 using osu.Game.Rulesets.Taiko.Difficulty;
 using osu.Game.Screens.RankingV2.Extended;
-using osu.Game.Tests.Resources;
 
 namespace osu.Game.Tests.Visual.RankingV2
 {
     public partial class TestSceneExtendedPerformanceBreakdownChart : OsuTestScene
     {
         [Cached]
-        private OverlayColourProvider colourProvider = new OverlayColourProvider(OverlayColourScheme.Blue);
+        private readonly OverlayColourProvider colourProvider = new OverlayColourProvider(OverlayColourScheme.Blue);
+
+        [Cached(typeof(IBindable<PerformanceBreakdown?>))]
+        private readonly Bindable<PerformanceBreakdown?> breakdown = new Bindable<PerformanceBreakdown?>();
 
         private int count = 6;
 
@@ -56,7 +59,7 @@ namespace osu.Game.Tests.Visual.RankingV2
                     Reading = 5,
                     Total = 5,
                 };
-                chart.SetPerformance(new PerformanceBreakdown(performance, perfectPerformance));
+                breakdown.Value = new PerformanceBreakdown(performance, perfectPerformance);
             });
             AddStep("taiko example", () =>
             {
@@ -72,7 +75,7 @@ namespace osu.Game.Tests.Visual.RankingV2
                     Accuracy = 5,
                     Total = 5,
                 };
-                chart.SetPerformance(new PerformanceBreakdown(performance, perfectPerformance));
+                breakdown.Value = new PerformanceBreakdown(performance, perfectPerformance);
             });
             AddStep("catch example", () =>
             {
@@ -84,7 +87,7 @@ namespace osu.Game.Tests.Visual.RankingV2
                 {
                     Total = 5,
                 };
-                chart.SetPerformance(new PerformanceBreakdown(performance, perfectPerformance));
+                breakdown.Value = new PerformanceBreakdown(performance, perfectPerformance);
             });
             AddStep("mania example", () =>
             {
@@ -98,7 +101,7 @@ namespace osu.Game.Tests.Visual.RankingV2
                     Difficulty = 5,
                     Total = 5,
                 };
-                chart.SetPerformance(new PerformanceBreakdown(performance, perfectPerformance));
+                breakdown.Value = new PerformanceBreakdown(performance, perfectPerformance);
             });
 
             AddSliderStep("pie count", 0, 10, 6, count =>
@@ -109,7 +112,7 @@ namespace osu.Game.Tests.Visual.RankingV2
                 {
                     var performance = new TestPerformanceAttributes(count, RNG.NextDouble);
                     var perfectPerformance = new TestPerformanceAttributes(count, () => 1);
-                    chart.SetPerformance(new PerformanceBreakdown(performance, perfectPerformance));
+                    breakdown.Value = new PerformanceBreakdown(performance, perfectPerformance);
                 }
             });
 
@@ -119,15 +122,16 @@ namespace osu.Game.Tests.Visual.RankingV2
                 {
                     var performance = new TestPerformanceAttributes(count, () => val);
                     var perfectPerformance = new TestPerformanceAttributes(count, () => 1);
-                    chart.SetPerformance(new PerformanceBreakdown(performance, perfectPerformance));
+                    breakdown.Value = new PerformanceBreakdown(performance, perfectPerformance);
                 }
             });
+
+            AddStep("loading state", () => breakdown.Value = null);
         }
 
         private partial class TestPerformanceBreakdownChartV2 : PerformanceBreakdownChartV2
         {
             public TestPerformanceBreakdownChartV2()
-                : base(TestResources.CreateTestScoreInfo())
             {
                 Anchor = Anchor.Centre;
                 Origin = Anchor.Centre;

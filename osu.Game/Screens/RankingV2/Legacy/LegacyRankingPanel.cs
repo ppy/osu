@@ -152,19 +152,19 @@ namespace osu.Game.Screens.RankingV2.Legacy
                         new LegacyRankingElement
                         {
                             ElementName = @"hit300",
-                            ScoreText = $@"{score.Value.GetCount300()}x",
+                            ScoreText = $@"{score.Value.GetCount300() ?? 0}x",
                             Position = (new Vector2(img_x1, row1) - baselinePosition) * LegacySkin.STABLE_MAGIC_SCALE_FACTOR,
                         },
                         new LegacyRankingElement
                         {
                             ElementName = @"hit100",
-                            ScoreText = $@"{score.Value.GetCount100()}x",
+                            ScoreText = $@"{score.Value.GetCount100() ?? 0}x",
                             Position = (new Vector2(img_x1, row2) - baselinePosition) * LegacySkin.STABLE_MAGIC_SCALE_FACTOR,
                         },
                         new LegacyRankingElement
                         {
                             ElementName = @"hit50",
-                            ScoreText = $@"{score.Value.GetCount50()}x",
+                            ScoreText = $@"{score.Value.GetCount50() ?? 0}x",
                             Position = (new Vector2(img_x1, row3) - baselinePosition) * LegacySkin.STABLE_MAGIC_SCALE_FACTOR,
                         },
                         // Geki count is not available.
@@ -172,7 +172,7 @@ namespace osu.Game.Screens.RankingV2.Legacy
                         new LegacyRankingElement
                         {
                             ElementName = @"hit0",
-                            ScoreText = $@"{score.Value.GetCountMiss()}x",
+                            ScoreText = $@"{score.Value.GetCountMiss() ?? 0}x",
                             Position = (new Vector2(img_x2, row3) - baselinePosition) * LegacySkin.STABLE_MAGIC_SCALE_FACTOR,
                         },
                     ]);
@@ -184,25 +184,25 @@ namespace osu.Game.Screens.RankingV2.Legacy
                         new LegacyRankingElement
                         {
                             ElementName = @"taiko-hit300",
-                            ScoreText = $@"{score.Value.GetCount300()}x",
+                            ScoreText = $@"{score.Value.GetCount300() ?? 0}x",
                             Position = (new Vector2(img_x1, row1) - baselinePosition) * LegacySkin.STABLE_MAGIC_SCALE_FACTOR,
                         },
                         new LegacyRankingElement
                         {
                             ElementName = @"taiko-hit100",
-                            ScoreText = $@"{score.Value.GetCount100()}x",
+                            ScoreText = $@"{score.Value.GetCount100() ?? 0}x",
                             Position = (new Vector2(img_x1, row2) - baselinePosition) * LegacySkin.STABLE_MAGIC_SCALE_FACTOR,
                         },
                         new LegacyRankingElement
                         {
                             ElementName = @"taiko-hit0",
-                            ScoreText = $@"{score.Value.GetCountMiss()}x",
+                            ScoreText = $@"{score.Value.GetCountMiss() ?? 0}x",
                             Position = (new Vector2(img_x1, row3) - baselinePosition) * LegacySkin.STABLE_MAGIC_SCALE_FACTOR,
                         },
                         new LegacyRankingElement
                         {
                             ElementName = @"taiko-hit300g",
-                            ScoreText = $@"{score.Value.GetCountGeki()}x",
+                            ScoreText = $@"{score.Value.GetCountGeki() ?? 0}x",
                             Position = (new Vector2(img_x2, row1) - baselinePosition) * LegacySkin.STABLE_MAGIC_SCALE_FACTOR,
                         },
                         // Katu count is not available. lazer merges geki and katu into `LargeBonus` (second hit on strong notes).
@@ -222,7 +222,7 @@ namespace osu.Game.Screens.RankingV2.Legacy
                         {
                             ElementName = @"fruit-orange",
                             ElementColour = Colour4.Orange,
-                            ScoreText = $@"{score.Value.GetCount300()}x",
+                            ScoreText = $@"{score.Value.GetCount300() ?? 0}x",
                             Position = (new Vector2(img_x1, row1) - baselinePosition) * LegacySkin.STABLE_MAGIC_SCALE_FACTOR,
                         },
                         new LegacyRankingElement
@@ -231,7 +231,7 @@ namespace osu.Game.Screens.RankingV2.Legacy
                             ElementColour = Colour4.YellowGreen,
                             InitialElementScale = new Vector2(1),
                             FinalElementScale = new Vector2(0.6f),
-                            ScoreText = $@"{score.Value.GetCount100()}x",
+                            ScoreText = $@"{score.Value.GetCount100() ?? 0}x",
                             Position = (new Vector2(img_x1, row2) - baselinePosition) * LegacySkin.STABLE_MAGIC_SCALE_FACTOR,
                         },
                         new LegacyRankingElement
@@ -241,7 +241,7 @@ namespace osu.Game.Screens.RankingV2.Legacy
                             InitialElementScale = new Vector2(1),
                             FinalElementScale = new Vector2(0.4f),
                             ElementRotation = 4f,
-                            ScoreText = $@"{score.Value.GetCount50()}x",
+                            ScoreText = $@"{score.Value.GetCount50() ?? 0}x",
                             Position = (new Vector2(img_x1, row3) - baselinePosition) * LegacySkin.STABLE_MAGIC_SCALE_FACTOR,
                         },
                         new LegacyRankingElement
@@ -264,7 +264,7 @@ namespace osu.Game.Screens.RankingV2.Legacy
                             ElementName = @"fruit-orange",
                             ElementColour = Colour4.LightGray,
                             ElementRotation = 0.8f,
-                            ScoreText = $@"{score.Value.GetCountMiss()}x",
+                            ScoreText = $@"{score.Value.GetCountMiss() ?? 0}x",
                             Position = (new Vector2(img_x2, row1) - baselinePosition) * LegacySkin.STABLE_MAGIC_SCALE_FACTOR,
                         },
                     ]);
@@ -275,38 +275,38 @@ namespace osu.Game.Screens.RankingV2.Legacy
                         new LegacyRankingElement
                         {
                             ElementName = @"mania-hit300",
-                            ScoreText = $@"{score.Value.GetCount300()}x",
+                            ScoreText = $@"{score.Value.GetCount300() ?? 0}x",
                             Position = (new Vector2(img_x1, row1) - baselinePosition) * LegacySkin.STABLE_MAGIC_SCALE_FACTOR,
                         },
                         new LegacyRankingElement
                         {
                             ElementName = @"mania-hit200",
-                            ScoreText = $@"{score.Value.GetCountKatu()}x",
+                            ScoreText = $@"{score.Value.GetCountKatu() ?? 0}x",
                             Position = (new Vector2(img_x1, row2) - baselinePosition) * LegacySkin.STABLE_MAGIC_SCALE_FACTOR,
                         },
                         new LegacyRankingElement
                         {
                             ElementName = @"mania-hit50",
                             ElementColour = Colour4.LightBlue,
-                            ScoreText = $@"{score.Value.GetCount50()}x",
+                            ScoreText = $@"{score.Value.GetCount50() ?? 0}x",
                             Position = (new Vector2(img_x1, row3) - baselinePosition) * LegacySkin.STABLE_MAGIC_SCALE_FACTOR,
                         },
                         new LegacyRankingElement
                         {
                             ElementName = @"mania-hit300g",
-                            ScoreText = $@"{score.Value.GetCountGeki()}x",
+                            ScoreText = $@"{score.Value.GetCountGeki() ?? 0}x",
                             Position = (new Vector2(img_x2, row1) - baselinePosition) * LegacySkin.STABLE_MAGIC_SCALE_FACTOR,
                         },
                         new LegacyRankingElement
                         {
                             ElementName = @"mania-hit100",
-                            ScoreText = $@"{score.Value.GetCount100()}x",
+                            ScoreText = $@"{score.Value.GetCount100() ?? 0}x",
                             Position = (new Vector2(img_x2, row2) - baselinePosition) * LegacySkin.STABLE_MAGIC_SCALE_FACTOR,
                         },
                         new LegacyRankingElement
                         {
                             ElementName = @"mania-hit0",
-                            ScoreText = $@"{score.Value.GetCountMiss()}x",
+                            ScoreText = $@"{score.Value.GetCountMiss() ?? 0}x",
                             Position = (new Vector2(img_x2, row3) - baselinePosition) * LegacySkin.STABLE_MAGIC_SCALE_FACTOR,
                         },
                     ]);
@@ -403,7 +403,7 @@ namespace osu.Game.Screens.RankingV2.Legacy
 
         #region IAnimatableSkinnable
 
-        [SettingSource(typeof(SkinnableComponentStrings), nameof(SkinnableComponentStrings.AnimationSequence))]
+        [SettingSource(typeof(SkinnableComponentStrings), nameof(SkinnableComponentStrings.ScreenAnimationGroup), nameof(SkinnableComponentStrings.ScreenAnimationGroupDescription))]
         public BindableInt GroupNumber { get; } = new BindableInt
         {
             MinValue = 0,
@@ -489,10 +489,16 @@ namespace osu.Game.Screens.RankingV2.Legacy
 
                 if (!string.IsNullOrEmpty(ElementName))
                 {
+                    // https://github.com/peppy/osu-stable-reference/blob/6b3838c41c4b8005cadf7db0b503ae967776d9f9/osu!/GameModes/Ranking/RankingElement.cs#L32
+                    // the specific method of choosing whether to use the suffix-less sprite or the first frame of animation is pretty convoluted, see
+                    // https://github.com/peppy/osu-stable-reference/blob/fa1197b286f491fbb80653332234675acd705b67/osu!/Graphics/Textures/TextureManager.cs#L285-L295
+                    // this is *probably* close enough until someone reports a skin where that is not the case
+                    var texture = skin.GetTexture(ElementName)
+                                  ?? skin.GetTextures(ElementName, default, default, true, "-", null, out _).FirstOrDefault();
+
                     AddInternal(element = new Sprite
                     {
-                        // https://github.com/peppy/osu-stable-reference/blob/6b3838c41c4b8005cadf7db0b503ae967776d9f9/osu!/GameModes/Ranking/RankingElement.cs#L32
-                        Texture = skin.GetTextures(ElementName, default, default, true, "-", null, out _).FirstOrDefault(),
+                        Texture = texture,
                         Anchor = Anchor.TopLeft,
                         Origin = Origin,
                         Scale = FinalElementScale,

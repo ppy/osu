@@ -1,6 +1,7 @@
 // Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using osu.Framework.Allocation;
@@ -62,14 +63,14 @@ namespace osu.Game.Screens.RankingV2.Extended
                         new OsuSpriteText
                         {
                             Text = 1.ToLocalisableString(@"P0"),
-                            Colour = colours.Green1,
+                            Colour = colours.Yellow,
                             Origin = Anchor.CentreLeft,
                             RelativePositionAxes = Axes.Both,
                         },
                         new OsuSpriteText
                         {
                             Text = 0.5.ToLocalisableString(@"P0"),
-                            Colour = Interpolation.ValueAt(0.5, colours.Green1, colours.Red1, 0, 1),
+                            Colour = Interpolation.ValueAt(0.5, colours.Yellow, colours.Red, 0, 1),
                             Origin = Anchor.CentreLeft,
                             RelativePositionAxes = Axes.Both,
                             Y = 0.5f,
@@ -77,7 +78,7 @@ namespace osu.Game.Screens.RankingV2.Extended
                         new OsuSpriteText
                         {
                             Text = 0.ToLocalisableString(@"P0"),
-                            Colour = colours.Red1,
+                            Colour = colours.Red,
                             Origin = Anchor.CentreLeft,
                             RelativePositionAxes = Axes.Both,
                             Y = 1,
@@ -88,12 +89,12 @@ namespace osu.Game.Screens.RankingV2.Extended
 
             for (int i = 0; i <= 4; ++i)
             {
-                graphContainer.Add(new Box
+                graphContainer.Add(new Circle
                 {
                     RelativeSizeAxes = Axes.X,
-                    Height = i % 2 == 0 ? 2 : 1,
+                    Height = i % 2 == 0 ? 2 : 1.5f,
                     Alpha = i % 2 == 0 ? 0.5f : 0.25f,
-                    Colour = Interpolation.ValueAt((float)i / 4, colours.Green1, colours.Red1, 0, 1),
+                    Colour = Interpolation.ValueAt((float)i / 4, colours.Yellow, colours.Red, 0, 1),
                     RelativePositionAxes = Axes.Y,
                     Y = (float)i / 4,
                 });
@@ -105,11 +106,17 @@ namespace osu.Game.Screens.RankingV2.Extended
 
             double minTime = hpGraph.Min(hv => hv.Time);
             double maxTime = hpGraph.Max(hv => hv.Time);
-            double timeRange = maxTime - minTime;
+            double timeRange = Math.Max(maxTime - minTime, 1);
+
+            double minHealth = hpGraph.Min(hv => hv.Health);
+            double maxHealth = hpGraph.Max(hv => hv.Health);
+
+            Colour4 minHealthColour = Interpolation.ValueAt(minHealth, colours.Red, colours.Yellow, 0, 1);
+            Colour4 maxHealthColour = Interpolation.ValueAt(maxHealth, colours.Red, colours.Yellow, 0, 1);
 
             graphContainer.Add(path = new SmoothPath
             {
-                Colour = ColourInfo.GradientVertical(colours.Green1, colours.Red1),
+                Colour = ColourInfo.GradientVertical(maxHealthColour, minHealthColour),
                 PathRadius = 1.5f,
             });
 

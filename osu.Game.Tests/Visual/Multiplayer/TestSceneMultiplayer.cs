@@ -425,6 +425,32 @@ namespace osu.Game.Tests.Visual.Multiplayer
 
         [Test]
         [FlakyTest] // See above
+        public void TestPlayerLoaderBackButtonDisabled()
+        {
+            createRoom(() =>
+            {
+                return new Room
+                {
+                    Name = "Test Room",
+                    Playlist =
+                    [
+                        new PlaylistItem(beatmaps.GetWorkingBeatmap(importedSet.Beatmaps.First(b => b.Ruleset.OnlineID == 0)).BeatmapInfo)
+                        {
+                            RulesetID = new OsuRuleset().RulesetInfo.OnlineID
+                        }
+                    ]
+                };
+            });
+
+            pressReadyButton();
+
+            AddStep("start match externally", () => MultiplayerClient.StartMatch().WaitSafely());
+
+            AddUntilStep("wait for player loader with back disabled", () => Stack.CurrentScreen is MultiplayerPlayerLoader && !ScreenFooter.BackButton.Enabled.Value);
+        }
+
+        [Test]
+        [FlakyTest] // See above
         public void TestPlayStartsWithCorrectBeatmapWhileAtSongSelect()
         {
             PlaylistItem? item = null;

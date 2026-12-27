@@ -18,6 +18,7 @@ using osu.Framework.Screens;
 using osu.Game.Audio;
 using osu.Game.Beatmaps;
 using osu.Game.Database;
+using osu.Game.Graphics;
 using osu.Game.Graphics.Cursor;
 using osu.Game.Online;
 using osu.Game.Online.API.Requests.Responses;
@@ -144,7 +145,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Match
                             {
                                 Horizontal = HORIZONTAL_OVERFLOW_PADDING,
                             },
-                            Child = new InverseScalingDrawSizePreservingFillContainer
+                            Child = new ScaleRestrainingContainer
                             {
                                 Anchor = Anchor.Centre,
                                 Origin = Anchor.Centre,
@@ -476,7 +477,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Match
                 InternalChild = new OsuContextMenuContainer
                 {
                     RelativeSizeAxes = Axes.Both,
-                    Child = new InverseScalingDrawSizePreservingFillContainer
+                    Child = new ScaleRestrainingContainer
                     {
                         Anchor = Anchor.Centre,
                         Origin = Anchor.Centre,

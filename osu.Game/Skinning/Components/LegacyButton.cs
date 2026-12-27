@@ -11,6 +11,7 @@ using osu.Framework.Localisation;
 using osu.Game.Audio;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Sprites;
+using osu.Game.Graphics.UserInterface;
 using osuTK;
 
 namespace osu.Game.Skinning.Components
@@ -19,8 +20,6 @@ namespace osu.Game.Skinning.Components
     public partial class LegacyButton : CompositeDrawable
     {
         private NineSliceSprite backgroundSprite = null!;
-        private PoolableSkinnableSample hoverSound = null!;
-        private PoolableSkinnableSample clickSound = null!;
 
         public required Colour4 AccentColour { get; init; }
 
@@ -55,10 +54,7 @@ namespace osu.Game.Skinning.Components
                         Right = rightInset,
                     },
                 },
-                // https://github.com/peppy/osu-stable-reference/blob/6b3838c41c4b8005cadf7db0b503ae967776d9f9/osu!/Graphics/UserInterface/pButton.cs#L128
-                hoverSound = new PoolableSkinnableSample(new SampleInfo(@"click-short")),
-                // https://github.com/peppy/osu-stable-reference/blob/6b3838c41c4b8005cadf7db0b503ae967776d9f9/osu!/Graphics/UserInterface/pButton.cs#L113
-                clickSound = new PoolableSkinnableSample(new SampleInfo(@"click-short-confirm")),
+                new LegacyHoverClickSounds(),
                 new OsuSpriteText
                 {
                     Text = Text,
@@ -81,7 +77,6 @@ namespace osu.Game.Skinning.Components
         protected override bool OnHover(HoverEvent e)
         {
             updateState();
-            hoverSound.Play();
             return true;
         }
 
@@ -94,7 +89,6 @@ namespace osu.Game.Skinning.Components
         protected override bool OnClick(ClickEvent e)
         {
             Action?.Invoke();
-            clickSound.Play();
             // https://github.com/peppy/osu-stable-reference/blob/6b3838c41c4b8005cadf7db0b503ae967776d9f9/osu!/Graphics/UserInterface/pButton.cs#L114
             backgroundSprite.FlashColour(Colour4.White, 400);
             return true;
@@ -116,6 +110,32 @@ namespace osu.Game.Skinning.Components
             }
 
             backgroundSprite.Colour = targetColour;
+        }
+
+        private partial class LegacyHoverClickSounds : HoverSampleDebounceComponent
+        {
+            private PoolableSkinnableSample hoverSound = null!;
+            private PoolableSkinnableSample clickSound = null!;
+
+            [BackgroundDependencyLoader]
+            private void load()
+            {
+                InternalChildren =
+                [
+                    // https://github.com/peppy/osu-stable-reference/blob/6b3838c41c4b8005cadf7db0b503ae967776d9f9/osu!/Graphics/UserInterface/pButton.cs#L128
+                    hoverSound = new PoolableSkinnableSample(new SampleInfo(@"click-short")),
+                    // https://github.com/peppy/osu-stable-reference/blob/6b3838c41c4b8005cadf7db0b503ae967776d9f9/osu!/Graphics/UserInterface/pButton.cs#L113
+                    clickSound = new PoolableSkinnableSample(new SampleInfo(@"click-short-confirm")),
+                ];
+            }
+
+            public override void PlayHoverSample() => hoverSound.Play();
+
+            protected override bool OnClick(ClickEvent e)
+            {
+                clickSound.Play();
+                return false;
+            }
         }
     }
 }

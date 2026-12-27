@@ -84,18 +84,38 @@ namespace osu.Game.Tests.Visual.OnlinePlay
                             new APIUserScoreAggregate
                             {
                                 TotalScore = 1000000,
+                                Accuracy = 1,
                                 TotalAttempts = 5,
                                 CompletedBeatmaps = 2,
                                 User = new APIUser { Username = "best user" }
                             },
                             new APIUserScoreAggregate
                             {
+                                TotalScore = 500000,
+                                Accuracy = 0.5f,
+                                TotalAttempts = 2,
+                                CompletedBeatmaps = 2,
+                                User = localUser,
+                                UserID = localUser.Id,
+                            },
+                            new APIUserScoreAggregate
+                            {
                                 TotalScore = 50,
+                                Accuracy = 0.05f,
                                 TotalAttempts = 1,
                                 CompletedBeatmaps = 1,
                                 User = new APIUser { Username = "worst user" }
                             }
-                        }
+                        },
+                        UserScore = new APIUserScoreAggregate
+                        {
+                            Position = 2,
+                            TotalScore = 500000,
+                            TotalAttempts = 2,
+                            CompletedBeatmaps = 2,
+                            User = localUser,
+                            UserID = localUser.Id,
+                        },
                     });
                     return true;
 

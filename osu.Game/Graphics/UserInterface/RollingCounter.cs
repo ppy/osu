@@ -82,7 +82,7 @@ namespace osu.Game.Graphics.UserInterface
             Child = DrawableCount = (Drawable)displayedCountText;
         }
 
-        protected void UpdateDisplay()
+        protected virtual void UpdateDisplay()
         {
             displayedCountText?.Text = FormatCount(DisplayedCount);
         }

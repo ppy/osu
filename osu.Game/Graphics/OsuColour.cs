@@ -109,6 +109,43 @@ namespace osu.Game.Graphics
         }
 
         /// <summary>
+        /// Retrieves the colour for a <see cref="ScoreRank"/>.
+        /// </summary>
+        public static Color4 ForRankClassic(ScoreRank rank)
+        {
+            switch (rank)
+            {
+                case ScoreRank.XH:
+                    return Color4Extensions.FromHex(@"#b6b6b6");
+
+                case ScoreRank.X:
+                    return Color4Extensions.FromHex(@"#ffac12");
+
+                case ScoreRank.SH:
+                    return Color4Extensions.FromHex(@"#848484");
+
+                case ScoreRank.S:
+                    return Color4Extensions.FromHex(@"#ff7930");
+
+                case ScoreRank.A:
+                    return Color4Extensions.FromHex(@"#66d80c");
+
+                case ScoreRank.B:
+                    return Color4Extensions.FromHex(@"#0367ee");
+
+                case ScoreRank.C:
+                    return Color4Extensions.FromHex(@"#c017df");
+
+                case ScoreRank.D:
+                    return Color4Extensions.FromHex(@"#d01");
+
+                case ScoreRank.F:
+                default:
+                    return Color4Extensions.FromHex(@"3f3f3f");
+            }
+        }
+
+        /// <summary>
         /// Retrieves the colour for a <see cref="HitResult"/>.
         /// </summary>
         public Color4 ForHitResult(HitResult result)

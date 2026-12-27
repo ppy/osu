@@ -80,7 +80,7 @@ namespace osu.Game.Tests.Visual.RankingV2
                         GlobalRank = 38000,
                         PP = 2134,
                         RankedScore = 21123849,
-                        Accuracy = 0.985,
+                        Accuracy = 98.5,
                         TotalScore = 128749597,
                         MaxCombo = 1233,
                     }, new UserStatistics
@@ -88,7 +88,7 @@ namespace osu.Game.Tests.Visual.RankingV2
                         GlobalRank = 36000,
                         PP = (decimal)2134.5,
                         RankedScore = 23897015,
-                        Accuracy = 0.984,
+                        Accuracy = 98.4,
                         TotalScore = 132218497,
                         MaxCombo = 1233,
                     });
@@ -103,7 +103,7 @@ namespace osu.Game.Tests.Visual.RankingV2
                         GlobalRank = 38000,
                         PP = 2134,
                         RankedScore = 21123849,
-                        Accuracy = 0.985,
+                        Accuracy = 98.5,
                         TotalScore = 128749597,
                         MaxCombo = 1233,
                     }, new UserStatistics
@@ -111,7 +111,7 @@ namespace osu.Game.Tests.Visual.RankingV2
                         GlobalRank = 33000,
                         PP = 2250,
                         RankedScore = 21145834,
-                        Accuracy = 0.988,
+                        Accuracy = 98.8,
                         TotalScore = 128944531,
                         MaxCombo = 1244,
                     });
@@ -125,7 +125,7 @@ namespace osu.Game.Tests.Visual.RankingV2
                     GlobalRank = 38000,
                     PP = 2134,
                     RankedScore = 21123849,
-                    Accuracy = 0.985,
+                    Accuracy = 98.5,
                     TotalScore = 128749597,
                     MaxCombo = 1233,
                 };
@@ -141,7 +141,7 @@ namespace osu.Game.Tests.Visual.RankingV2
                         GlobalRank = 38000,
                         PP = 2134,
                         RankedScore = 21123849,
-                        Accuracy = 0.985,
+                        Accuracy = 98.5,
                         TotalScore = 128749597,
                         MaxCombo = 1233,
                     }, new UserStatistics
@@ -149,7 +149,7 @@ namespace osu.Game.Tests.Visual.RankingV2
                         GlobalRank = 44000,
                         PP = 2023,
                         RankedScore = 20044352,
-                        Accuracy = 0.943,
+                        Accuracy = 94.3,
                         TotalScore = 123894989,
                         MaxCombo = 130,
                     });
@@ -164,7 +164,7 @@ namespace osu.Game.Tests.Visual.RankingV2
                         GlobalRank = null,
                         PP = null,
                         RankedScore = 21123849,
-                        Accuracy = 0.985,
+                        Accuracy = 98.5,
                         TotalScore = 128749597,
                         MaxCombo = 1233,
                     }, new UserStatistics
@@ -172,7 +172,7 @@ namespace osu.Game.Tests.Visual.RankingV2
                         GlobalRank = 36000,
                         PP = (decimal)2134.5,
                         RankedScore = 23897015,
-                        Accuracy = 0.984,
+                        Accuracy = 98.4,
                         TotalScore = 132218497,
                         MaxCombo = 1233,
                     });
@@ -187,7 +187,7 @@ namespace osu.Game.Tests.Visual.RankingV2
                         GlobalRank = null,
                         PP = null,
                         RankedScore = 21123849,
-                        Accuracy = 0.985,
+                        Accuracy = 98.5,
                         TotalScore = 128749597,
                         MaxCombo = 1233,
                     }, new UserStatistics
@@ -195,7 +195,7 @@ namespace osu.Game.Tests.Visual.RankingV2
                         GlobalRank = null,
                         PP = null,
                         RankedScore = 23897015,
-                        Accuracy = 0.984,
+                        Accuracy = 98.4,
                         TotalScore = 132218497,
                         MaxCombo = 1233,
                     });

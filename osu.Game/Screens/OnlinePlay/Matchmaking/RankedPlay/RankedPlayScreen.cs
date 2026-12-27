@@ -17,6 +17,7 @@ using osu.Framework.Screens;
 using osu.Game.Audio;
 using osu.Game.Beatmaps;
 using osu.Game.Database;
+using osu.Game.Graphics;
 using osu.Game.Graphics.Cursor;
 using osu.Game.Online.API;
 using osu.Game.Online.API.Requests.Responses;
@@ -133,8 +134,10 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.RankedPlay
                 backgroundMusic = new BackgroundMusicManager(),
                 new RankedPlayBeatmapAvailabilityTracker(),
                 new ScrollAdjustsVolume(),
-                content = new InverseScalingDrawSizePreservingFillContainer
+                content = new ScaleRestrainingContainer
                 {
+                    MinScale = 0.9f,
+                    MaxScale = 1.0f, // Would like to go higher than this. Lobby can support 1.1x but results screen cannot.
                     Anchor = Anchor.Centre,
                     Origin = Anchor.Centre,
                     Children = new Drawable[]

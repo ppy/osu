@@ -24,7 +24,6 @@ namespace osu.Game.Overlays.Toolbar
     public partial class Toolbar : OverlayContainer, IKeyBindingHandler<GlobalAction>
     {
         public const float HEIGHT = 40;
-        public const float TOOLTIP_HEIGHT = 30;
 
         /// <summary>
         /// Whether the user hid this <see cref="Toolbar"/> with <see cref="GlobalAction.ToggleToolbar"/>.
@@ -168,7 +167,7 @@ namespace osu.Game.Overlays.Toolbar
                                             new ToolbarRankingsButton(),
                                             new ToolbarBeatmapListingButton(),
                                             new ToolbarChatButton(),
-                                            new ToolbarSocialButton(),
+                                            new ToolbarDashboardButton(),
                                             new ToolbarMusicButton(),
                                             //new ToolbarButton
                                             //{

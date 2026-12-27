@@ -30,6 +30,14 @@ namespace osu.Game.Skinning.Components
         [SettingSource(typeof(SkinnableComponentStrings), nameof(SkinnableComponentStrings.Colour))]
         public BindableColour4 AccentColour { get; } = new BindableColour4(Colour4.White);
 
+        [SettingSource(typeof(SkinnableComponentStrings), nameof(SkinnableComponentStrings.Opacity), SettingControlType = typeof(SettingsPercentageSlider<float>))]
+        public BindableNumber<float> Opacity { get; } = new BindableFloat(1)
+        {
+            MinValue = 0.01f,
+            MaxValue = 1,
+            Precision = 0.01f,
+        };
+
         public BoxElement()
         {
             Size = new Vector2(400, 80);
@@ -51,6 +59,7 @@ namespace osu.Game.Skinning.Components
             base.LoadComplete();
 
             AccentColour.BindValueChanged(_ => Colour = AccentColour.Value, true);
+            Opacity.BindValueChanged(_ => Alpha = Opacity.Value, true);
         }
 
         protected override void Update()

@@ -49,16 +49,6 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
     public partial class PlaylistsRoomSubScreen : OnlinePlaySubScreen, IPreviewTrackOwner
     {
         /// <summary>
-        /// Footer height.
-        /// </summary>
-        private const float footer_height = ScreenFooter.HEIGHT;
-
-        /// <summary>
-        /// Padding between content and footer.
-        /// </summary>
-        private const float footer_padding = 30;
-
-        /// <summary>
         /// Internal padding of the content.
         /// </summary>
         private const float content_padding = 20;
@@ -66,7 +56,7 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
         /// <summary>
         /// Padding between columns of the content.
         /// </summary>
-        private const float column_padding = 10;
+        private const float column_padding = 20;
 
         /// <summary>
         /// Padding between rows of the content.
@@ -131,7 +121,7 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
         private PlaylistsRoomUpdater roomUpdater = null!;
         private PlaylistsRoomSettingsOverlay settingsOverlay = null!;
 
-        private MatchLeaderboard leaderboard = null!;
+        private PlaylistsLeaderboard leaderboard = null!;
         private FillFlowContainer progressSection = null!;
         private DrawableRoomPlaylist drawablePlaylist = null!;
 
@@ -186,11 +176,7 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
                         new Container
                         {
                             RelativeSizeAxes = Axes.Both,
-                            Padding = new MarginPadding
-                            {
-                                Horizontal = 30,
-                                Bottom = footer_height + footer_padding
-                            },
+                            Padding = new MarginPadding(30),
                             Children = new[]
                             {
                                 roomContent = new GridContainer
@@ -235,7 +221,8 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
                                                             new Dimension(),
                                                             new Dimension(GridSizeMode.Absolute, column_padding),
                                                             new Dimension(),
-                                                            new Dimension(GridSizeMode.Absolute, column_padding),
+                                                            // padding between second and third column is handled internally
+                                                            // (it's used to contain the scrollbar for the leaderboard)
                                                             new Dimension(),
                                                         },
                                                         Content = new[]
@@ -287,7 +274,6 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
                                                                     {
                                                                         new Dimension(GridSizeMode.AutoSize),
                                                                         new Dimension(GridSizeMode.AutoSize),
-                                                                        new Dimension(GridSizeMode.AutoSize),
                                                                     },
                                                                     Content = new[]
                                                                     {
@@ -298,6 +284,7 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
                                                                                 RelativeSizeAxes = Axes.X,
                                                                                 AutoSizeAxes = Axes.Y,
                                                                                 Margin = new MarginPadding { Bottom = row_padding },
+                                                                                Padding = new MarginPadding { Right = column_padding },
                                                                                 Alpha = 0,
                                                                                 Children = new Drawable[]
                                                                                 {
@@ -328,18 +315,13 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
                                                                         },
                                                                         new Drawable[]
                                                                         {
-                                                                            new SectionHeader(OnlinePlayStrings.PlaylistLeaderboard)
-                                                                        },
-                                                                        new Drawable[]
-                                                                        {
-                                                                            leaderboard = new MatchLeaderboard(room)
+                                                                            leaderboard = new PlaylistsLeaderboard(room)
                                                                             {
                                                                                 RelativeSizeAxes = Axes.Both
                                                                             },
                                                                         }
                                                                     }
                                                                 },
-                                                                null,
                                                                 new GridContainer
                                                                 {
                                                                     RelativeSizeAxes = Axes.Both,
@@ -608,7 +590,10 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
         /// </summary>
         private void startPlay()
         {
-            if (!this.IsCurrentScreen() || SelectedItem.Value == null)
+            // fallback is to allow this class to operate when there is no parent OnlineScreen (testing purposes).
+            var targetScreen = (Screen?)parentScreen ?? this;
+
+            if (!targetScreen.IsCurrentScreen() || SelectedItem.Value == null)
                 return;
 
             PlaylistItem item = SelectedItem.Value;
@@ -620,8 +605,6 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
 
             sampleStart?.Play();
 
-            // fallback is to allow this class to operate when there is no parent OnlineScreen (testing purposes).
-            var targetScreen = (Screen?)parentScreen ?? this;
             targetScreen.Push(new PlayerLoader(() => new PlaylistsPlayer(room, gameplayItem)
             {
                 Exited = () => leaderboard.RefetchScores()
@@ -871,15 +854,6 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
 
             userModsSelectOverlayRegistration?.Dispose();
             room.PropertyChanged -= onRoomPropertyChanged;
-        }
-
-        private partial class PlayerLoader : Play.PlayerLoader
-        {
-            public PlayerLoader(Func<Player> createPlayer)
-                : base(createPlayer)
-            {
-                FooterContent.Value = ScreenFooterContent.Argon();
-            }
         }
     }
 }

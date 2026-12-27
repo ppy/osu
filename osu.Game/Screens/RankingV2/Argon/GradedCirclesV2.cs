@@ -77,7 +77,7 @@ namespace osu.Game.Screens.RankingV2.Argon
                 Anchor = Anchor.Centre;
                 Origin = Anchor.Centre;
                 RelativeSizeAxes = Axes.Both;
-                InnerRadius = 0.08f;
+                InnerRadius = 0.1f;
                 Rotation = (float)this.startProgress * 360;
                 RoundedCaps = true;
                 Colour = OsuColour.ForRank(scoreRank);

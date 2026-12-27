@@ -47,7 +47,7 @@ namespace osu.Game.Screens.Footer
         private const double transition_duration = 500;
 
         // Disable masking because it breaks due to the height of this container being less than the displayed content.
-        // The height being set as it is is required for transition purposes.
+        // The height being set as it is required for transition purposes.
         public override bool UpdateSubTreeMasking() => false;
 
         private readonly List<OverlayContainer> overlays = new List<OverlayContainer>();
@@ -74,7 +74,7 @@ namespace osu.Game.Screens.Footer
         [Cached]
         private readonly OverlayColourProvider colourProvider = new OverlayColourProvider(OverlayColourScheme.Blue);
 
-        public ScreenFooter(BackReceptor? receptor = null)
+        public ScreenFooter(InputReceptor? receptor = null)
         {
             RelativeSizeAxes = Axes.X;
             Height = HEIGHT;
@@ -82,9 +82,18 @@ namespace osu.Game.Screens.Footer
             Origin = Anchor.BottomLeft;
 
             if (receptor == null)
-                Add(receptor = new BackReceptor());
+                Add(receptor = new InputReceptor());
 
-            receptor.OnBackPressed = () => BackButton.TriggerClick();
+            receptor.OnBackPressed = () => BackButton.TriggerClickWithSound();
+            receptor.OnSelectPressed = () =>
+            {
+                var button = rightButtonsFlow.LastOrDefault();
+                if (button == null)
+                    return false;
+
+                button.TriggerClickWithSound();
+                return true;
+            };
         }
 
         [BackgroundDependencyLoader]
@@ -473,9 +482,33 @@ namespace osu.Game.Screens.Footer
             BackButtonPressed?.Invoke();
         }
 
-        public partial class BackReceptor : Drawable, IKeyBindingHandler<GlobalAction>
+        protected override bool OnClick(ClickEvent e)
+        {
+            var lastRightButton = rightButtonsFlow.LastOrDefault();
+
+            // if the user clicks the gap below and to the right of the last button on the right,
+            // they may have made a sweeping movement vaguely towards that corner
+            // with the expectation of hitting the button.
+            // even if they did not, correct this for them by forcibly hitting button.
+            if (lastRightButton != null)
+            {
+                var mousePosition = e.ScreenSpaceMousePosition;
+                var topLeftCornerPosition = lastRightButton.ScreenSpaceDrawQuad.TopLeft;
+
+                if (mousePosition.X >= topLeftCornerPosition.X && mousePosition.Y >= topLeftCornerPosition.Y)
+                {
+                    lastRightButton.TriggerClickWithSound();
+                    return true;
+                }
+            }
+
+            return base.OnClick(e);
+        }
+
+        public partial class InputReceptor : Drawable, IKeyBindingHandler<GlobalAction>
         {
             public Action? OnBackPressed;
+            public Func<bool>? OnSelectPressed;
 
             public bool OnPressed(KeyBindingPressEvent<GlobalAction> e)
             {
@@ -487,6 +520,9 @@ namespace osu.Game.Screens.Footer
                     case GlobalAction.Back:
                         OnBackPressed?.Invoke();
                         return true;
+
+                    case GlobalAction.Select:
+                        return OnSelectPressed?.Invoke() == true;
                 }
 
                 return false;

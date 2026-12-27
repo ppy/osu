@@ -19,9 +19,11 @@ using osu.Game.Online;
 using osu.Game.Overlays;
 using osu.Game.Rulesets;
 using osu.Game.Rulesets.Catch;
+using osu.Game.Rulesets.Difficulty;
 using osu.Game.Rulesets.Mania;
 using osu.Game.Rulesets.Mods;
 using osu.Game.Rulesets.Osu;
+using osu.Game.Rulesets.Osu.Difficulty;
 using osu.Game.Rulesets.Osu.Mods;
 using osu.Game.Rulesets.Scoring;
 using osu.Game.Rulesets.Taiko;
@@ -45,7 +47,10 @@ namespace osu.Game.Tests.Visual.RankingV2
         private readonly Bindable<IScoreInfo> score = new Bindable<IScoreInfo>();
 
         [Cached(typeof(IBindable<ScoreBasedUserStatisticsUpdate>))]
-        private Bindable<ScoreBasedUserStatisticsUpdate?> statisticsUpdate = new Bindable<ScoreBasedUserStatisticsUpdate?>();
+        private readonly Bindable<ScoreBasedUserStatisticsUpdate?> statisticsUpdate = new Bindable<ScoreBasedUserStatisticsUpdate?>();
+
+        [Cached(typeof(IBindable<PerformanceBreakdown?>))]
+        private readonly Bindable<PerformanceBreakdown?> breakdown = new Bindable<PerformanceBreakdown?>();
 
         [Cached]
         private readonly OverlayColourProvider colourProvider = new OverlayColourProvider(OverlayColourScheme.Blue);
@@ -188,6 +193,16 @@ namespace osu.Game.Tests.Visual.RankingV2
                 new OsuModSynesthesia(),
                 new OsuModTransform(),
             }));
+
+            AddStep("limited range of health", () => setScore(new OsuRuleset().RulesetInfo, s =>
+            {
+                var graph = new List<HealthValue>();
+
+                for (int i = 0; i < 300; ++i)
+                    graph.Add(new HealthValue(1000 * i, RNG.NextDouble(0.3, 0.7)));
+
+                s.HealthGraph = graph;
+            }));
         }
 
         private void setScore(RulesetInfo ruleset, Action<ScoreInfo>? setUp = null)
@@ -240,19 +255,39 @@ namespace osu.Game.Tests.Visual.RankingV2
                 {
                     GlobalRank = 38000,
                     PP = 2134,
-                    RankedScore = 21123849,
-                    Accuracy = 0.985,
-                    TotalScore = 128749597,
+                    RankedScore = 213_123_849_912,
+                    Accuracy = 98.5,
+                    TotalScore = 128_749_597_923,
                     MaxCombo = 1233,
                 }, new UserStatistics
                 {
                     GlobalRank = 36000,
                     PP = (decimal)2134.5,
-                    RankedScore = 23897015,
-                    Accuracy = 0.984,
-                    TotalScore = 132218497,
+                    RankedScore = 268_609_460_849,
+                    Accuracy = 98.4,
+                    TotalScore = 135_563_899_608,
                     MaxCombo = 1233,
                 });
+
+            var performance = new OsuPerformanceAttributes
+            {
+                Aim = 1,
+                Speed = 2,
+                Accuracy = 3,
+                Flashlight = 4,
+                Reading = 5,
+                Total = 3.3,
+            };
+            var perfectPerformance = new OsuPerformanceAttributes
+            {
+                Aim = 5,
+                Speed = 5,
+                Accuracy = 5,
+                Flashlight = 5,
+                Reading = 5,
+                Total = 5,
+            };
+            breakdown.Value = new PerformanceBreakdown(performance, perfectPerformance);
         }
     }
 }

@@ -174,6 +174,7 @@ namespace osu.Game.Online.API.Requests.Responses
         IEnumerable<IConfiguredMod> IScoreInfo.Mods => Mods;
         IReadOnlyDictionary<HitResult, int> IScoreInfo.Statistics => Statistics;
         IReadOnlyDictionary<HitResult, int> IScoreInfo.MaximumStatistics => MaximumStatistics;
+        bool IScoreInfo.IsReplayAvailable => HasReplay;
 
         #endregion
 

@@ -297,7 +297,7 @@ namespace osu.Game.Tests.Visual.UserInterface
                 currentTime.Value = BeatSyncSource.Clock.CurrentTime;
             }
 
-            public Action<int, TimingControlPoint, EffectControlPoint, ChannelAmplitudes> NewBeat;
+            public new Action<int, TimingControlPoint, EffectControlPoint, ChannelAmplitudes> NewBeat;
 
             protected override void OnNewBeat(int beatIndex, TimingControlPoint timingPoint, EffectControlPoint effectPoint, ChannelAmplitudes amplitudes)
             {

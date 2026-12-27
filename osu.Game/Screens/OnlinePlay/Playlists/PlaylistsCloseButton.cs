@@ -4,6 +4,7 @@
 using System;
 using System.ComponentModel;
 using osu.Framework.Allocation;
+using osu.Framework.Graphics;
 using osu.Framework.Localisation;
 using osu.Framework.Threading;
 using osu.Game.Graphics;
@@ -23,7 +24,7 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
         {
             this.room = room;
 
-            Width = 120;
+            AutoSizeAxes = Axes.X;
             Text = OnlinePlayStrings.ClosePlaylist;
         }
 
