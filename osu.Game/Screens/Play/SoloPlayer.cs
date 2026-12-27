@@ -14,6 +14,8 @@ using osu.Game.Online.Rooms;
 using osu.Game.Online.Solo;
 using osu.Game.Scoring;
 using osu.Game.Screens.Play.Leaderboards;
+using osu.Game.Screens.Ranking;
+using osu.Game.Screens.RankingV2;
 
 namespace osu.Game.Screens.Play
 {
@@ -60,6 +62,27 @@ namespace osu.Game.Screens.Play
             Debug.Assert(beatmap.OnlineID > 0);
 
             return new SubmitSoloScoreRequest(score.ScoreInfo, token, beatmap.OnlineID);
+        }
+
+        protected override IOsuScreen CreateResults(ScoreInfo score)
+        {
+            if (UseResultsV2.Value)
+            {
+                var results = new SoloResultsScreenV2(score)
+                {
+                    CanRetry = true,
+                    IsLocalPlay = true,
+                };
+                if (!score.User.IsBot)
+                    results.StartAnimating();
+                return results;
+            }
+
+            return new SoloResultsScreen(score)
+            {
+                AllowRetry = true,
+                IsLocalPlay = true,
+            };
         }
     }
 }

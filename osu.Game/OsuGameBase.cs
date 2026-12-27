@@ -54,6 +54,7 @@ using osu.Game.Online.Chat;
 using osu.Game.Online.Leaderboards;
 using osu.Game.Online.Metadata;
 using osu.Game.Online.Multiplayer;
+using osu.Game.Online.RankedPlay;
 using osu.Game.Online.Spectator;
 using osu.Game.Overlays;
 using osu.Game.Overlays.Settings;
@@ -207,6 +208,7 @@ namespace osu.Game
 
         private BeatmapDifficultyCache difficultyCache;
 
+        private LocalCachedBeatmapMetadataSource localMetadataCache;
         private IBeatmapUpdater beatmapUpdater;
         private OnlineAssetCachingStore onlineAssetStore;
 
@@ -215,6 +217,8 @@ namespace osu.Game
         protected LeaderboardManager LeaderboardManager { get; private set; }
 
         private RulesetConfigCache rulesetConfigCache;
+
+        private RankedPlayDivisionStore rankedPlayDivisionStore;
 
         private SessionAverageHitErrorTracker hitErrorTracker;
 
@@ -339,6 +343,7 @@ namespace osu.Game
             base.Content.Add(difficultyCache);
 
             // TODO: OsuGame or OsuGameBase?
+            dependencies.CacheAs(localMetadataCache = new LocalCachedBeatmapMetadataSource(Storage));
             dependencies.CacheAs(beatmapUpdater = CreateBeatmapUpdater());
             dependencies.CacheAs(SpectatorClient = new OnlineSpectatorClient(endpoints));
             dependencies.CacheAs(MultiplayerClient = new OnlineMultiplayerClient(endpoints));
@@ -355,6 +360,8 @@ namespace osu.Game
             base.Content.Add(beatmapCache);
 
             dependencies.CacheAs<IRulesetConfigCache>(rulesetConfigCache = new RulesetConfigCache(realm, RulesetStore));
+
+            dependencies.CacheAs<IRankedPlayDivisionStore>(rankedPlayDivisionStore = new RankedPlayDivisionStore());
 
             var powerStatus = CreateBatteryInfo();
             if (powerStatus != null)
@@ -390,6 +397,8 @@ namespace osu.Game
             base.Content.Add(metadataClient);
 
             base.Content.Add(rulesetConfigCache);
+
+            base.Content.Add(rankedPlayDivisionStore);
 
             PreviewTrackManager previewTrackManager;
             dependencies.Cache(previewTrackManager = new PreviewTrackManager(BeatmapManager.BeatmapTrackStore));
@@ -505,6 +514,9 @@ namespace osu.Game
             AddFont(Resources, @"Fonts/Venera/Venera-Black");
 
             Fonts.AddStore(new OsuIcon.OsuIconStore(Textures));
+
+            var numericStore = new FontStore(Host.Renderer, new TimedExpiryGlyphStore(Resources, @"Fonts/Torus/Torus-Light-Numeric"), scaleAdjust: 600);
+            Fonts.AddStore(numericStore);
         }
 
         protected override void LoadComplete()
@@ -635,7 +647,7 @@ namespace osu.Game
             }
         }
 
-        protected virtual IBeatmapUpdater CreateBeatmapUpdater() => new BeatmapUpdater(BeatmapManager, difficultyCache, API, Storage);
+        protected virtual IBeatmapUpdater CreateBeatmapUpdater() => new BeatmapUpdater(BeatmapManager, difficultyCache, API, localMetadataCache);
 
         protected override UserInputManager CreateUserInputManager() => new OsuUserInputManager();
 

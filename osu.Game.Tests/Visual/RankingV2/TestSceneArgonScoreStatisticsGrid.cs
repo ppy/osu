@@ -13,6 +13,7 @@ using osu.Game.Beatmaps;
 using osu.Game.Overlays;
 using osu.Game.Rulesets;
 using osu.Game.Rulesets.Catch;
+using osu.Game.Rulesets.Difficulty;
 using osu.Game.Rulesets.Mania;
 using osu.Game.Rulesets.Mods;
 using osu.Game.Rulesets.Osu;
@@ -28,6 +29,9 @@ namespace osu.Game.Tests.Visual.RankingV2
     {
         [Cached(typeof(IBindable<IScoreInfo>))]
         private readonly Bindable<IScoreInfo> score = new Bindable<IScoreInfo>();
+
+        [Cached(typeof(IBindable<PerformanceBreakdown?>))]
+        private readonly Bindable<PerformanceBreakdown?> breakdown = new Bindable<PerformanceBreakdown?>();
 
         [Cached]
         private readonly OverlayColourProvider colourProvider = new OverlayColourProvider(OverlayColourScheme.Blue);
@@ -72,6 +76,31 @@ namespace osu.Game.Tests.Visual.RankingV2
             AddStep("pp on unranked beatmap", () => setScore(new OsuRuleset().RulesetInfo, s => s.BeatmapInfo!.Status = BeatmapOnlineStatus.Pending));
             AddStep("pp with unranked mod", () => setScore(new OsuRuleset().RulesetInfo, s => s.Mods = [new OsuModStrictTracking()]));
             AddStep("pp with failed score", () => setScore(new OsuRuleset().RulesetInfo, s => s.Rank = ScoreRank.F));
+
+            AddStep("almost perfect pp", () =>
+            {
+                setScore(new OsuRuleset().RulesetInfo);
+                breakdown.Value = new PerformanceBreakdown(
+                    new PerformanceAttributes { Total = 998.99999 },
+                    new PerformanceAttributes { Total = 999 }
+                );
+            });
+            AddStep("perfect pp", () =>
+            {
+                setScore(new OsuRuleset().RulesetInfo);
+                breakdown.Value = new PerformanceBreakdown(
+                    new PerformanceAttributes { Total = 999 },
+                    new PerformanceAttributes { Total = 999 }
+                );
+            });
+            AddStep("perfect pp on unranked beatmap", () =>
+            {
+                setScore(new OsuRuleset().RulesetInfo, s => s.BeatmapInfo!.Status = BeatmapOnlineStatus.Pending);
+                breakdown.Value = new PerformanceBreakdown(
+                    new PerformanceAttributes { Total = 999 },
+                    new PerformanceAttributes { Total = 999 }
+                );
+            });
 
             AddStep("osu! ruleset", () => setScore(new OsuRuleset().RulesetInfo));
             AddStep("taiko ruleset", () => setScore(new TaikoRuleset().RulesetInfo, s =>
@@ -187,6 +216,16 @@ namespace osu.Game.Tests.Visual.RankingV2
             setUp?.Invoke(newScore);
 
             score.Value = newScore;
+
+            if (score.Value.PP != null)
+            {
+                breakdown.Value = new PerformanceBreakdown(
+                    new PerformanceAttributes { Total = score.Value.PP.Value },
+                    new PerformanceAttributes { Total = 2 * score.Value.PP.Value }
+                );
+            }
+            else
+                breakdown.Value = null;
         }
     }
 }

@@ -96,6 +96,8 @@ namespace osu.Game.Graphics
         public static IconUsage Wiki => get(OsuIconMapping.Wiki);
         public static IconUsage Add => get(OsuIconMapping.Add);
         public static IconUsage Remove => get(OsuIconMapping.Remove);
+        public static IconUsage Solo => get(OsuIconMapping.Solo);
+        public static IconUsage Multi => get(OsuIconMapping.Multi);
         public static IconUsage EditorHitCircle => get(OsuIconMapping.EditorHitCircle);
         public static IconUsage EditorSlider => get(OsuIconMapping.EditorSlider);
         public static IconUsage EditorSpinner => get(OsuIconMapping.EditorSpinner);
@@ -147,6 +149,7 @@ namespace osu.Game.Graphics
         public static IconUsage ModApproachDifferent => get(OsuIconMapping.ModApproachDifferent);
         public static IconUsage ModAutopilot => get(OsuIconMapping.ModAutopilot);
         public static IconUsage ModAutoplay => get(OsuIconMapping.ModAutoplay);
+        public static IconUsage ModRottenFruits => get(OsuIconMapping.ModRottenFruits);
         public static IconUsage ModBarrelRoll => get(OsuIconMapping.ModBarrelRoll);
         public static IconUsage ModBlinds => get(OsuIconMapping.ModBlinds);
         public static IconUsage ModBloom => get(OsuIconMapping.ModBloom);
@@ -440,6 +443,12 @@ namespace osu.Game.Graphics
             [Description(@"remove")]
             Remove,
 
+            [Description(@"solo")]
+            Solo,
+
+            [Description(@"multi")]
+            Multi,
+
             [Description(@"Editor/hitcircle")]
             EditorHitCircle,
 
@@ -564,6 +573,9 @@ namespace osu.Game.Graphics
 
             [Description(@"Mods/mod-autoplay")]
             ModAutoplay,
+
+            [Description(@"Mods/mod-rotten-fruits")]
+            ModRottenFruits,
 
             [Description(@"Mods/mod-barrel-roll")]
             ModBarrelRoll,

@@ -75,6 +75,21 @@ namespace osu.Game.Localisation
         public static LocalisableString SeasonalBackgrounds => new TranslatableString(getKey(@"seasonal_backgrounds"), @"Seasonal backgrounds");
 
         /// <summary>
+        /// "Multiple times throughout the year, we showcase fanart on the main menu. This setting allows overriding the current seasonal display to always display the last showcase, or never show any."
+        /// </summary>
+        public static LocalisableString SeasonalBackgroundsDescription => new TranslatableString(getKey(@"seasonal_backgrounds_description"), @"Multiple times throughout the year, we showcase fanart on the main menu. This setting allows overriding the current seasonal display to always display the last showcase, or never show any.");
+
+        /// <summary>
+        /// "Festive theming"
+        /// </summary>
+        public static LocalisableString FestiveTheming => new TranslatableString(getKey(@"festive_theming"), @"Festive theming");
+
+        /// <summary>
+        /// "During festive periods, osu! will dress itself up. Disable this if you don&#39;t like fun."
+        /// </summary>
+        public static LocalisableString FestiveThemingDescription => new TranslatableString(getKey(@"festive_theming_description"), @"During festive periods, osu! will dress itself up. Disable this if you don't like fun.");
+
+        /// <summary>
         /// "Changes to this setting will only apply with an active osu!supporter tag."
         /// </summary>
         public static LocalisableString NotSupporterNote => new TranslatableString(getKey(@"not_supporter_note"), @"Changes to this setting will only apply with an active osu!supporter tag.");
@@ -203,6 +218,16 @@ namespace osu.Game.Localisation
         /// "User search"
         /// </summary>
         public static LocalisableString UserSearch => new TranslatableString(getKey(@"user_search"), @"User search");
+
+        /// <summary>
+        /// "Use new results screen"
+        /// </summary>
+        public static LocalisableString UseNewResultsScreen => new TranslatableString(getKey(@"use_new_results_screen"), @"Use new results screen");
+
+        /// <summary>
+        /// "The new results screen is currently only usable in solo play and is not feature-complete yet. Feel free to submit feedback about it [on the forums]({0})!"
+        /// </summary>
+        public static LocalisableString UseNewResultsScreenDisclaimer(string forumThreadUrl) => new TranslatableString(getKey(@"use_new_results_screen_disclaimer"), @"The new results screen is currently only usable in solo play and is not feature-complete yet. Feel free to submit feedback about it [on the forums]({0})!", forumThreadUrl);
 
         private static string getKey(string key) => $@"{prefix}:{key}";
     }

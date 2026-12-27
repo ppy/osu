@@ -139,6 +139,13 @@ namespace osu.Game.Tests.Visual.RankingV2
                     [HitResult.Great] = 1875,
                 };
             }));
+            AddStep("missing values", () => setScore(new OsuRuleset().RulesetInfo, s =>
+            {
+                s.Statistics = new Dictionary<HitResult, int>
+                {
+                    [HitResult.Great] = 500,
+                };
+            }));
             AddSliderStep("change total score", 0L, 1_200_000L, 750_000L, s =>
             {
                 standardisedTotalScore = s;

@@ -34,7 +34,6 @@ using osu.Game.Rulesets.UI;
 using osu.Game.Rulesets.UI.Scrolling;
 using osu.Game.Scoring;
 using osu.Game.Scoring.Legacy;
-using osu.Game.Screens.Ranking;
 using osu.Game.Skinning;
 using osu.Game.Users;
 using osu.Game.Utils;
@@ -115,6 +114,9 @@ namespace osu.Game.Screens.Play
         /// Whether the <see cref="HUDOverlay"/> is currently visible.
         /// </summary>
         public IBindable<bool> ShowingOverlayComponents = new Bindable<bool>();
+
+        protected IBindable<bool> UseResultsV2 => useResultsV2;
+        private readonly Bindable<bool> useResultsV2 = new Bindable<bool>();
 
         /// <summary>
         /// A flag which can be checked to decide whether we are in a state where settings that affect
@@ -433,6 +435,8 @@ namespace osu.Game.Screens.Play
 
             IsBreakTime.BindTo(breakTracker.IsBreakTime);
             IsBreakTime.BindValueChanged(onBreakTimeChanged, true);
+
+            config.BindWith(OsuSetting.UseResultsV2, useResultsV2);
         }
 
         protected virtual GameplayClockContainer CreateGameplayClockContainer(WorkingBeatmap beatmap, double gameplayStart) => new MasterGameplayClockContainer(beatmap, gameplayStart);
@@ -1285,11 +1289,10 @@ namespace osu.Game.Screens.Play
         protected virtual Task PrepareScoreForResultsAsync(Score score) => Task.CompletedTask;
 
         /// <summary>
-        /// Creates the <see cref="ResultsScreen"/> for a <see cref="ScoreInfo"/>.
+        /// Creates the results screen for a <see cref="ScoreInfo"/>.
         /// </summary>
         /// <param name="score">The <see cref="ScoreInfo"/> to be displayed in the results screen.</param>
-        /// <returns>The <see cref="ResultsScreen"/>.</returns>
-        protected abstract ResultsScreen CreateResults(ScoreInfo score);
+        protected abstract IOsuScreen CreateResults(ScoreInfo score);
 
         private void fadeOut()
         {

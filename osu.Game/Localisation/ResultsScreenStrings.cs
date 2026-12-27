@@ -1,7 +1,6 @@
 ﻿// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
-using System;
 using osu.Framework.Localisation;
 
 namespace osu.Game.Localisation
@@ -11,9 +10,9 @@ namespace osu.Game.Localisation
         private const string prefix = @"osu.Game.Resources.Localisation.ResultsScreen";
 
         /// <summary>
-        /// "Achieved on {0:g}"
+        /// "Achieved on {0}"
         /// </summary>
-        public static LocalisableString AchievedOnDate(DateTimeOffset? date) => new TranslatableString(getKey(@"achieved_on_date"), @"Achieved on {0:g}", date);
+        public static LocalisableString AchievedOnDate(LocalisableString? date) => new TranslatableString(getKey(@"achieved_on_date"), @"Achieved on {0}", date);
 
         /// <summary>
         /// "Performance points are not granted for this score because the beatmap is not ranked."
@@ -33,7 +32,12 @@ namespace osu.Game.Localisation
         /// <summary>
         /// "Performance"
         /// </summary>
-        public static LocalisableString PerformancePointsHeader => new TranslatableString(getKey(@"performance_points_header"), "Performance");
+        public static LocalisableString PerformancePointsHeader => new TranslatableString(getKey(@"performance_points_header"), @"Performance");
+
+        /// <summary>
+        /// "Perfect performance"
+        /// </summary>
+        public static LocalisableString PerfectPerformancePointsHeader => new TranslatableString(getKey(@"perfect_performance_points_header"), @"Perfect performance");
 
         /// <summary>
         /// "Personal best"
@@ -83,6 +87,71 @@ Unstable Rate: {2:0.00}", earlyAverage, lateAverage, unstableRate);
         /// "Multiplier"
         /// </summary>
         public static LocalisableString ModScoreMultiplierCaption => new TranslatableString(getKey(@"mod_score_multiplier_caption"), @"Multiplier");
+
+        /// <summary>
+        /// "Extended statistics are only available after watching a replay!"
+        /// </summary>
+        public static LocalisableString NoReplayDataPlaceholder => new TranslatableString(getKey(@"no_replay_data_placeholder"), @"Extended statistics are only available after watching a replay!");
+
+        /// <summary>
+        /// "Overall Ranking"
+        /// </summary>
+        public static LocalisableString GlobalStatisticsUpdatePanelHeader => new TranslatableString(getKey(@"global_statistics_update_panel_header"), @"Overall Ranking");
+
+        /// <summary>
+        /// "Timing"
+        /// </summary>
+        public static LocalisableString TimingStatisticsPanelHeader => new TranslatableString(getKey(@"timing_statistics_panel_header"), @"Timing");
+
+        /// <summary>
+        /// "Timing Distribution"
+        /// </summary>
+        public static LocalisableString TimingDistributionGraphPanelHeader => new TranslatableString(getKey(@"timing_distribution_graph_panel_header"), @"Timing Distribution");
+
+        /// <summary>
+        /// "Health"
+        /// </summary>
+        public static LocalisableString HealthGraphPanelHeader => new TranslatableString(getKey(@"health_graph_panel_header"), @"Health");
+
+        /// <summary>
+        /// "Performance Breakdown"
+        /// </summary>
+        public static LocalisableString PerformanceBreakdownPanelHeader => new TranslatableString(getKey(@"performance_breakdown_panel_header"), @"Performance Breakdown");
+
+        /// <summary>
+        /// "Achieved PP"
+        /// </summary>
+        public static LocalisableString PerformanceBreakdownAchievedPP => new TranslatableString(getKey(@"performance_breakdown_achieved_pp"), @"Achieved PP");
+
+        /// <summary>
+        /// "Rate the beatmap"
+        /// </summary>
+        public static LocalisableString RateBeatmapPanelHeader => new TranslatableString(getKey(@"rate_beatmap_panel_header"), @"Rate the beatmap");
+
+        /// <summary>
+        /// "Like"
+        /// </summary>
+        public static LocalisableString RateBeatmapPanelLike => new TranslatableString(getKey(@"rate_beatmap_panel_like"), @"Like");
+
+        /// <summary>
+        /// "Dislike"
+        /// </summary>
+        public static LocalisableString RateBeatmapPanelDislike => new TranslatableString(getKey(@"rate_beatmap_panel_dislike"), @"Dislike");
+
+        /// <summary>
+        /// "Favourite"
+        /// </summary>
+        public static LocalisableString RateBeatmapPanelFavourite => new TranslatableString(getKey(@"rate_beatmap_panel_favourite"), @"Favourite");
+
+        /// <summary>
+        /// "Cannot rate or favourite beatmaps which are not in a submitted state."
+        /// </summary>
+        public static LocalisableString RateBeatmapPanelCannotRateOffline => new TranslatableString(getKey(@"rate_beatmap_panel_cannot_rate_offline"), @"Cannot rate or favourite beatmaps which are not in a submitted state.");
+
+        /// <summary>
+        /// "There is no available replay for this score."
+        /// </summary>
+        public static LocalisableString NoAvailableReplay => new TranslatableString(getKey(@"no_available_replay"), @"There is no available replay for this score.");
 
         private static string getKey(string key) => $@"{prefix}:{key}";
     }

@@ -77,11 +77,37 @@ namespace osu.Game.Screens.RankingV2.Extended
         public new Axes AutoSizeAxes
         {
             get => base.AutoSizeAxes;
-            set => base.AutoSizeAxes = value;
+            set
+            {
+                base.AutoSizeAxes = value;
+
+                if (IsLoaded)
+                {
+                    contentFlow.AutoSizeAxes = value;
+                    captionSpriteText.RelativeSizeAxes = ~value & Axes.X;
+                }
+            }
+        }
+
+        public new Axes RelativeSizeAxes
+        {
+            get => base.RelativeSizeAxes;
+            set
+            {
+                base.RelativeSizeAxes = value;
+
+                if (IsLoaded)
+                {
+                    contentFlow.RelativeSizeAxes = value;
+                    captionSpriteText.RelativeSizeAxes = value & Axes.X;
+                }
+            }
         }
 
         public Colour4? AccentColour { get; init; }
 
+        private FillFlowContainer contentFlow = null!;
+        private OsuSpriteText captionSpriteText = null!;
         private OsuSpriteText valueSpriteText = null!;
         private OsuSpriteText maxValueSpriteText = null!;
         private OsuSpriteText differenceSpriteText = null!;
@@ -92,22 +118,27 @@ namespace osu.Game.Screens.RankingV2.Extended
         [Resolved]
         private OsuColour colours { get; set; } = null!;
 
+        public StatisticValue()
+        {
+            AutoSizeAxes = Axes.Both;
+        }
+
         [BackgroundDependencyLoader]
         private void load()
         {
-            AutoSizeAxes = Axes.Both;
-
             InternalChildren =
             [
-                new FillFlowContainer
+                contentFlow = new FillFlowContainer
                 {
-                    AutoSizeAxes = Axes.Both,
+                    AutoSizeAxes = AutoSizeAxes,
+                    RelativeSizeAxes = RelativeSizeAxes,
                     Direction = FillDirection.Vertical,
                     Spacing = new Vector2(-2),
                     Children =
                     [
-                        new OsuSpriteText
+                        captionSpriteText = new TruncatingSpriteText
                         {
+                            RelativeSizeAxes = RelativeSizeAxes & Axes.X,
                             Colour = AccentColour ?? colourProvider.Content2,
                             Text = Caption.ToUpper(),
                             Font = OsuFont.Style.Body.With(weight: FontWeight.Bold),

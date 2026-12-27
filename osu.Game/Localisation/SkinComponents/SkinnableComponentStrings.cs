@@ -40,6 +40,16 @@ namespace osu.Game.Localisation.SkinComponents
         public static LocalisableString ShowLabel => new TranslatableString(getKey(@"show_label"), @"Show label");
 
         /// <summary>
+        /// "Show labels"
+        /// </summary>
+        public static LocalisableString ShowLabels => new TranslatableString(getKey(@"show_labels"), @"Show labels");
+
+        /// <summary>
+        /// "Visible time range"
+        /// </summary>
+        public static LocalisableString VisibleTimeRange => new TranslatableString(getKey(@"visible_range"), @"Visible time range");
+
+        /// <summary>
         /// "Colour"
         /// </summary>
         public static LocalisableString Colour => new TranslatableString(getKey(@"colour"), @"Colour");
@@ -67,8 +77,7 @@ namespace osu.Game.Localisation.SkinComponents
         /// <summary>
         /// "If enabled, the leaderboard will become more compact during active gameplay."
         /// </summary>
-        public static LocalisableString CollapseDuringGameplayDescription =>
-            new TranslatableString(getKey(@"if_enabled_the_leaderboard_will"), @"If enabled, the leaderboard will become more compact during active gameplay.");
+        public static LocalisableString CollapseDuringGameplayDescription => new TranslatableString(getKey(@"if_enabled_the_leaderboard_will"), @"If enabled, the leaderboard will become more compact during active gameplay.");
 
         /// <summary>
         /// "Opacity"
@@ -76,9 +85,44 @@ namespace osu.Game.Localisation.SkinComponents
         public static LocalisableString Opacity => new TranslatableString(getKey(@"opacity"), @"Opacity");
 
         /// <summary>
-        /// "Animation sequence"
+        /// "Screen animation group"
         /// </summary>
-        public static LocalisableString AnimationSequence => new TranslatableString(getKey(@"animation_sequence"), @"Animation sequence");
+        public static LocalisableString ScreenAnimationGroup => new TranslatableString(getKey(@"screen_animation_sequence"), @"Screen animation group");
+
+        /// <summary>
+        /// "This screen supports reordering the sequence of individual components appearing. Earlier group numbers play before later ones. Using the same group for more than one component makes them appear together."
+        /// </summary>
+        public static LocalisableString ScreenAnimationGroupDescription => new TranslatableString(getKey(@"screen_animation_sequence_description"), @"This screen supports reordering the sequence of individual components appearing. Earlier group numbers play before later ones. Using the same group for more than one component makes them appear together.");
+
+        /// <summary>
+        /// "Wireframe opacity"
+        /// </summary>
+        public static LocalisableString WireframeOpacity => new TranslatableString(getKey(@"wireframe_opacity"), @"Wireframe opacity");
+
+        /// <summary>
+        /// "Controls the opacity of the wireframes behind the digits."
+        /// </summary>
+        public static LocalisableString WireframeOpacityDescription => new TranslatableString(getKey(@"wireframe_opacity_description"), @"Controls the opacity of the wireframes behind the digits.");
+
+        /// <summary>
+        /// "Inverted shear"
+        /// </summary>
+        public static LocalisableString InvertedShear => new TranslatableString(getKey(@"inverted_shear"), @"Inverted shear");
+
+        /// <summary>
+        /// "Text animation"
+        /// </summary>
+        public static LocalisableString TextAnimation => new TranslatableString(getKey(@"text_animation"), @"Text animation");
+
+        /// <summary>
+        /// "Some components have a built-in text animation. Toggling this off will make the text static"
+        /// </summary>
+        public static LocalisableString TextAnimationDescription => new TranslatableString(getKey(@"text_animation_description"), @"Some components have a built-in text animation. Toggling this off will make the text static");
+
+        /// <summary>
+        /// "Bar height"
+        /// </summary>
+        public static LocalisableString BarHeight => new TranslatableString(getKey(@"bar_height"), @"Bar height");
 
         private static string getKey(string key) => $@"{prefix}:{key}";
     }

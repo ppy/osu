@@ -8,12 +8,12 @@ using System.Threading;
 using System.Threading.Tasks;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
-using osu.Framework.Extensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Colour;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
 using osu.Framework.Localisation;
+using osu.Framework.Utils;
 using osu.Game.Beatmaps;
 using osu.Game.Beatmaps.Drawables;
 using osu.Game.Graphics;
@@ -32,7 +32,6 @@ namespace osu.Game.Screens.RankingV2.Extended
         private BeatmapSetOnlineStatusPill statusPill = null!;
         private TruncatingSpriteText titleText = null!;
         private TruncatingSpriteText authorText = null!;
-        private Container statsContainer = null!;
         private StarRatingDisplay starRatingDisplay = null!;
         private OsuTextFlowContainer difficultyNameFlow = null!;
         private FillFlowContainer<BeatmapTitleWedge.StatisticDifficulty> statisticsFlow = null!;
@@ -44,12 +43,14 @@ namespace osu.Game.Screens.RankingV2.Extended
         private IBindable<IScoreInfo> score { get; set; } = null!;
 
         [Resolved]
-        private BeatmapDifficultyCache difficultyCache { get; set; } = null!;
+        private IBindable<StarDifficulty> starDifficulty { get; set; } = null!;
+
+        private IBindable<LocalisationParameters>? localisationParameters;
 
         private CancellationTokenSource? cancellationTokenSource;
 
         [BackgroundDependencyLoader]
-        private void load(OverlayColourProvider colourProvider)
+        private void load(OverlayColourProvider colourProvider, LocalisationManager? localisations)
         {
             RelativeSizeAxes = Axes.X;
             Height = 85;
@@ -111,7 +112,7 @@ namespace osu.Game.Screens.RankingV2.Extended
                                     },
                                 ],
                             },
-                            statsContainer = new Container
+                            new Container
                             {
                                 AutoSizeAxes = Axes.X,
                                 RelativeSizeAxes = Axes.Y,
@@ -143,6 +144,7 @@ namespace osu.Game.Screens.RankingV2.Extended
                                             {
                                                 Anchor = Anchor.CentreLeft,
                                                 Origin = Anchor.CentreLeft,
+                                                Current = { BindTarget = starDifficulty },
                                             },
                                             difficultyNameFlow = new OsuTextFlowContainer
                                             {
@@ -171,6 +173,8 @@ namespace osu.Game.Screens.RankingV2.Extended
                     },
                 },
             ];
+
+            localisationParameters = localisations?.CurrentParameters.GetBoundCopy();
         }
 
         protected override void LoadComplete()
@@ -178,6 +182,7 @@ namespace osu.Game.Screens.RankingV2.Extended
             base.LoadComplete();
 
             score.BindValueChanged(_ => updateState(), true);
+            localisationParameters?.BindValueChanged(_ => SchedulerAfterChildren.AddOnce(updateStatisticsSizing));
         }
 
         private void updateState()
@@ -195,17 +200,6 @@ namespace osu.Game.Screens.RankingV2.Extended
 
             var rulesetInstance = score.Value.Ruleset.CreateInstance();
             var mods = score.Value.Mods.Select(m => m.ToMod(rulesetInstance)).ToArray();
-
-            difficultyCache.GetDifficultyAsync(score.Value.Beatmap, score.Value.Ruleset, mods, cancellationTokenSource.Token)
-                           .ContinueWith(t =>
-                           {
-                               var difficulty = t.GetResultSafely() ?? new StarDifficulty(score.Value.Beatmap.StarRating, 0);
-                               Schedule(() =>
-                               {
-                                   starRatingDisplay.Current.Value = difficulty;
-                                   applyStarRatingColour();
-                               });
-                           }, TaskContinuationOptions.OnlyOnRanToCompletion);
 
             Task.Run(() =>
             {
@@ -231,8 +225,6 @@ namespace osu.Game.Screens.RankingV2.Extended
                     if (token.IsCancellationRequested)
                         return;
 
-                    statsContainer.FadeOut();
-
                     difficultyNameFlow.Clear();
                     difficultyNameFlow.AddText(score.Value.Beatmap.DifficultyName, t => t.Font = OsuFont.Style.Heading2);
                     difficultyNameFlow.AddText(" mapped by ");
@@ -242,24 +234,36 @@ namespace osu.Game.Screens.RankingV2.Extended
                     statisticsFlow.AddRange(hitObjectCounts);
                     statisticsFlow.AddRange(difficultyStats);
 
-                    applyStarRatingColour();
-
-                    ScheduleAfterChildren(() =>
-                    {
-                        float statisticWidth = Math.Max(65, statisticsFlow.Max(s => s.LabelWidth));
-
-                        foreach (var statistic in statisticsFlow)
-                            statistic.Width = statisticWidth;
-
-                        // fade-in hides a one-frame autosize issue
-                        statsContainer.FadeIn(100, Easing.OutQuint);
-                    });
+                    SchedulerAfterChildren.AddOnce(updateStatisticsSizing);
                 });
             }, cancellationTokenSource.Token);
         }
 
-        private void applyStarRatingColour()
+        private void updateStatisticsSizing()
         {
+            if (statisticsFlow.Count == 0)
+                return;
+
+            float maxLabelWidth = statisticsFlow.Max(s => s.LabelWidth);
+
+            // if the labels do not look to have calculated their widths properly yet,
+            // try again next frame.
+            if (Precision.AlmostEquals(maxLabelWidth, 0))
+            {
+                SchedulerAfterChildren.AddOnce(updateStatisticsSizing);
+                return;
+            }
+
+            float statisticWidth = Math.Max(65, maxLabelWidth);
+
+            foreach (var statistic in statisticsFlow)
+                statistic.Width = statisticWidth;
+        }
+
+        protected override void Update()
+        {
+            base.Update();
+
             var col = starRatingDisplay.ForegroundTextColour;
             difficultyNameFlow.Colour = col;
             foreach (var statistic in statisticsFlow.OfType<BeatmapTitleWedge.StatisticDifficulty>())

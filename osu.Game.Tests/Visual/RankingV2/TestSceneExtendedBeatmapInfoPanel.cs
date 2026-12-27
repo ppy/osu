@@ -26,6 +26,9 @@ namespace osu.Game.Tests.Visual.RankingV2
         [Cached(typeof(IBindable<IScoreInfo>))]
         private readonly Bindable<IScoreInfo> score = new Bindable<IScoreInfo>();
 
+        [Cached(typeof(IBindable<StarDifficulty>))]
+        private readonly Bindable<StarDifficulty> starDifficulty = new Bindable<StarDifficulty>(new StarDifficulty(5.55, 0));
+
         [Cached]
         private readonly OverlayColourProvider colourProvider = new OverlayColourProvider(OverlayColourScheme.Blue);
 
@@ -100,6 +103,11 @@ namespace osu.Game.Tests.Visual.RankingV2
                     BeatmapInfo = beatmap,
                     Ruleset = beatmap.Ruleset,
                 };
+            });
+
+            AddSliderStep("change star rating", 0f, 15f, 5.55f, stars =>
+            {
+                starDifficulty.Value = new StarDifficulty(stars, maxCombo: 1234);
             });
         }
 
