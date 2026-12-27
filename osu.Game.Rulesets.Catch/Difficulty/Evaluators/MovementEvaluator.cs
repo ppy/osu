@@ -24,9 +24,10 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
             double shiftedStrainTime = catchCurrent.StrainTime + time_shift;
 
             const double distance_multiplier = 0.002;
+            const double distance_power = 1.3;
 
             double distanceMoved = catchCurrent.DistanceMoved;
-            double distanceAddition = DiffUtils.Pow(Math.Abs(distanceMoved), 1.3) * distance_multiplier;
+            double distanceAddition = DiffUtils.Pow(Math.Abs(distanceMoved), distance_power) * distance_multiplier;
 
             // Base bonus for every object.
             const double base_distance_bonus = 4.2;
