@@ -35,28 +35,7 @@ namespace osu.Game.Rulesets.Difficulty.Skills
         private double currentSectionBegin;
         private double currentSectionEnd;
 
-        /// <summary>
-        /// Whether to use code optimisations specific to difficulty calculation with a geometric sum.
-        /// </summary>
-        /// <remarks>
-        /// The optimisations remove strain peaks which are too deep to contribute to difficulty with a geometric sum.
-        /// Set this to false if all strain peaks are required (e.g. harmonic sum).
-        /// </remarks>
-        protected readonly bool UseGeometricSumOptimisations;
-
-        /// <summary>
-        /// The number of `MaxSectionLength` sections calculated such that enough of the difficulty value is preserved.
-        /// </summary>
-        /// <remarks>
-        /// Used only if <see cref="UseGeometricSumOptimisations"/> is set to true.
-        /// This variable operates under the assumption that final difficulty calculation uses a standard geometric sum,
-        /// and that <see cref="strainPeaks"/> is not required for any other purpose.
-        /// </remarks>
-        private readonly double maxStoredLength;
-
         private readonly List<StrainPeak> strainPeaks = new List<StrainPeak>();
-
-        private double totalLength;
 
         /// <summary>
         /// Stores previous strains so that, if a high difficulty hit object is followed by a lower
@@ -70,15 +49,11 @@ namespace osu.Game.Rulesets.Difficulty.Skills
         /// <param name="mods">The mods.</param>
         /// <param name="decayWeight">The weight by which each strain value decays.</param>
         /// <param name="maxSectionLength">The maximum length of each strain section.</param>
-        /// <param name="useGeometricSumOptimisations">Whether to use code optimisations specific to difficulty calculation with a geometric sum.</param>>
-        protected VariableLengthStrainSkill(Mod[] mods, double decayWeight = 0.9, int maxSectionLength = 400, bool useGeometricSumOptimisations = true)
+        protected VariableLengthStrainSkill(Mod[] mods, double decayWeight = 0.9, int maxSectionLength = 400)
             : base(mods)
         {
             DecayWeight = decayWeight;
             MaxSectionLength = maxSectionLength;
-            UseGeometricSumOptimisations = useGeometricSumOptimisations;
-
-            maxStoredLength = 11 / Math.Log(1 / DecayWeight);
         }
 
         /// <summary>
@@ -191,22 +166,6 @@ namespace osu.Game.Rulesets.Difficulty.Skills
             StrainPeak peak = new StrainPeak(currentSectionPeak, sectionLength);
 
             strainPeaks.AddInPlace(peak);
-
-            if (UseGeometricSumOptimisations)
-                applyGeometricSumOptimisations(sectionLength);
-        }
-
-        private void applyGeometricSumOptimisations(double sectionLength)
-        {
-            totalLength += sectionLength;
-
-            // Remove from the back of our strain peaks if there's any which are too deep to contribute to difficulty.
-            // `maxStoredLength` dictates for us how many sections will preserve at least 99.999% of the difficulty value.
-            while (totalLength > maxStoredLength * MaxSectionLength)
-            {
-                totalLength -= strainPeaks[^1].SectionLength;
-                strainPeaks.RemoveAt(strainPeaks.Count - 1);
-            }
         }
 
         /// <summary>
