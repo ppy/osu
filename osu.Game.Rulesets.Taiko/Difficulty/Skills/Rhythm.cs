@@ -7,6 +7,7 @@ using osu.Game.Rulesets.Difficulty.Skills;
 using osu.Game.Rulesets.Difficulty.Utils;
 using osu.Game.Rulesets.Mods;
 using osu.Game.Rulesets.Taiko.Difficulty.Evaluators;
+using osu.Game.Rulesets.Taiko.Difficulty.Preprocessing;
 
 namespace osu.Game.Rulesets.Taiko.Difficulty.Skills
 {
@@ -25,10 +26,12 @@ namespace osu.Game.Rulesets.Taiko.Difficulty.Skills
 
         protected override double StrainValueOf(DifficultyHitObject current)
         {
-            double difficulty = RhythmEvaluator.EvaluateDifficultyOf(current);
+            TaikoDifficultyHitObject taikoCurrent = (TaikoDifficultyHitObject)current;
+
+            double difficulty = RhythmEvaluator.EvaluateDifficultyOf(taikoCurrent);
 
             // To prevent abuse of exceedingly long intervals between awkward rhythms, we penalise its difficulty.
-            double staminaDifficulty = StaminaEvaluator.EvaluateDifficultyOf(current) - 0.5; // Remove base strain
+            double staminaDifficulty = StaminaEvaluator.EvaluateDifficultyOf(taikoCurrent) - 0.5; // Remove base strain
             difficulty *= DiffUtils.Logistic(staminaDifficulty, 1 / 15.0, 50.0);
 
             return difficulty;

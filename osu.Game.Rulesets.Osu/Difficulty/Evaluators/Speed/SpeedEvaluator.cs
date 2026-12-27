@@ -1,7 +1,6 @@
 ﻿// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
-using osu.Game.Rulesets.Difficulty.Preprocessing;
 using osu.Game.Rulesets.Difficulty.Utils;
 using osu.Game.Rulesets.Osu.Difficulty.Preprocessing;
 
@@ -16,21 +15,20 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
         /// <item><description>and how easily they can be cheesed.</description></item>
         /// </list>
         /// </summary>
-        public static double EvaluateDifficultyOf(DifficultyHitObject current)
+        public static double EvaluateDifficultyOf(OsuDifficultyHitObject current)
         {
-            var osuCurrObj = (OsuDifficultyHitObject)current;
-            var osuPrevObj = (OsuDifficultyHitObject?)osuCurrObj.Previous();
+            var previous = (OsuDifficultyHitObject?)current.Previous();
 
-            double deltaTime = osuCurrObj.AdjustedDeltaTime;
+            double deltaTime = current.AdjustedDeltaTime;
 
-            if (osuPrevObj != null)
+            if (previous != null)
             {
                 const double next_delta_influence_on_doubletaps = 0.65;
 
                 // If the current and prev object are a doubletappable double then we want to partially combine their delta times to treat it as a single press
-                double doubleTapFeasibility = osuCurrObj.CalculateDoubleTapFeasibility();
+                double doubleTapFeasibility = current.CalculateDoubleTapFeasibility();
 
-                deltaTime += osuPrevObj.AdjustedDeltaTime *
+                deltaTime += previous.AdjustedDeltaTime *
                              doubleTapFeasibility *
                              next_delta_influence_on_doubletaps;
             }

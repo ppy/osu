@@ -40,12 +40,12 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
                 return 0;
 
             currentStrain *= strainDecay(current.DeltaTime);
-            currentStrain += calculateAdjustedDifficulty(current) * skill_multiplier;
+            currentStrain += calculateAdjustedDifficulty((OsuDifficultyHitObject)current) * skill_multiplier;
 
             return currentStrain;
         }
 
-        private double calculateAdjustedDifficulty(DifficultyHitObject current)
+        private double calculateAdjustedDifficulty(OsuDifficultyHitObject current)
         {
             double difficulty = FlashlightEvaluator.EvaluateDifficultyOf(current, Mods);
 
@@ -70,7 +70,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
             if (Mods.Any(m => m is OsuModAutopilot))
                 difficulty *= 0.4;
 
-            difficulty *= 0.985 + DiffUtils.Pow(Math.Max(0, ((OsuDifficultyHitObject)current).OverallDifficulty), 2) / 4000;
+            difficulty *= 0.985 + DiffUtils.Pow(Math.Max(0, current.OverallDifficulty), 2) / 4000;
 
             return difficulty;
         }

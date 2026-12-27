@@ -4,7 +4,6 @@
 using System;
 using osu.Framework.Utils;
 using osu.Game.Rulesets.Catch.Difficulty.Preprocessing;
-using osu.Game.Rulesets.Difficulty.Preprocessing;
 using osu.Game.Rulesets.Difficulty.Utils;
 
 namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
@@ -13,55 +12,54 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
     {
         private const double direction_change_bonus = 21.0;
 
-        public static double EvaluateDifficultyOf(DifficultyHitObject current, double circleSize)
+        public static double EvaluateDifficultyOf(CatchDifficultyHitObject current, double circleSize)
         {
-            var catchCurrent = (CatchDifficultyHitObject)current;
-            var catchLast = (CatchDifficultyHitObject?)current.Previous();
-            var catchLastLast = (CatchDifficultyHitObject?)current.Previous(1);
+            var last = (CatchDifficultyHitObject?)current.Previous();
+            var lastLast = (CatchDifficultyHitObject?)current.Previous(1);
 
             // In catch, clockrate adjustments do not only affect the timings of hitobjects,
             // but also the speed of the player's catcher, which has an impact on difficulty
             double clockRate = current.ClockRate;
 
-            double weightedStrainTime = catchCurrent.StrainTime + 16 / clockRate;
+            double weightedStrainTime = current.StrainTime + 16 / clockRate;
 
-            double distanceAddition = (DiffUtils.Pow(Math.Abs(catchCurrent.DistanceMoved), 1.3) / 510);
+            double distanceAddition = (DiffUtils.Pow(Math.Abs(current.DistanceMoved), 1.3) / 510);
             double sqrtStrain = Math.Sqrt(weightedStrainTime);
 
             // Direction change bonus.
-            if (Math.Abs(catchCurrent.DistanceMoved) > 0.1)
+            if (Math.Abs(current.DistanceMoved) > 0.1)
             {
-                if (catchLast != null && Math.Abs(catchLast.DistanceMoved) > 0.1 && catchCurrent.MovementDirection != catchLast.MovementDirection)
+                if (last != null && Math.Abs(last.DistanceMoved) > 0.1 && current.MovementDirection != last.MovementDirection)
                 {
-                    double bonusFactor = Math.Min(50, Math.Abs(catchCurrent.DistanceMoved)) / 50;
-                    double antiflowFactor = Math.Max(Math.Min(70, Math.Abs(catchLast.DistanceMoved)) / 70, 0.38);
+                    double bonusFactor = Math.Min(50, Math.Abs(current.DistanceMoved)) / 50;
+                    double antiflowFactor = Math.Max(Math.Min(70, Math.Abs(last.DistanceMoved)) / 70, 0.38);
 
-                    distanceAddition += direction_change_bonus / Math.Sqrt(catchLast.StrainTime + 16 / clockRate) * bonusFactor * antiflowFactor
+                    distanceAddition += direction_change_bonus / Math.Sqrt(last.StrainTime + 16 / clockRate) * bonusFactor * antiflowFactor
                                         * Math.Max(1 - DiffUtils.Pow(weightedStrainTime / 1000, 3), 0);
                 }
 
                 // Base bonus for every movement, giving some weight to streams.
-                distanceAddition += 12.5 * Math.Min(Math.Abs(catchCurrent.DistanceMoved), CatchDifficultyHitObject.NORMALIZED_HALF_CATCHER_WIDTH * 2)
+                distanceAddition += 12.5 * Math.Min(Math.Abs(current.DistanceMoved), CatchDifficultyHitObject.NORMALIZED_HALF_CATCHER_WIDTH * 2)
                                     / (CatchDifficultyHitObject.NORMALIZED_HALF_CATCHER_WIDTH * 6) / sqrtStrain;
             }
 
-            if (catchLast != null)
-                distanceAddition *= calculateRepetitiveSpacingPenalty(catchCurrent, catchLast);
+            if (last != null)
+                distanceAddition *= calculateRepetitiveSpacingPenalty(current, last);
 
-            distanceAddition *= calculateLinearSpacingPenalty(catchCurrent);
+            distanceAddition *= calculateLinearSpacingPenalty(current);
 
-            distanceAddition *= calculateEdgeDashBonus(catchCurrent, catchLast, circleSize);
+            distanceAddition *= calculateEdgeDashBonus(current, last, circleSize);
 
             // There is an edge case where horizontal back and forth sliders create "buzz" patterns which are repeated "movements" with a distance lower than
             // the platter's width but high enough to be considered a movement due to the absolute_player_positioning_error and NORMALIZED_HALF_CATCHER_WIDTH offsets
             // We are detecting this exact scenario. The first back and forth is counted but all subsequent ones are nullified.
             // To achieve that, we need to store the exact distances between consecutive objects.
-            if (catchLast != null && catchLastLast != null
-                                  && Math.Abs(catchCurrent.Distance) <= CatchDifficultyHitObject.NORMALIZED_HALF_CATCHER_WIDTH * 2
-                                  && Precision.AlmostEquals(catchCurrent.Distance, -catchLast.Distance)
-                                  && Precision.AlmostEquals(catchLast.Distance, -catchLastLast.Distance)
-                                  && Precision.AlmostEquals(catchCurrent.StrainTime, catchLast.StrainTime)
-                                  && Precision.AlmostEquals(catchLast.StrainTime, catchLastLast.StrainTime))
+            if (last != null && lastLast != null
+                             && Math.Abs(current.Distance) <= CatchDifficultyHitObject.NORMALIZED_HALF_CATCHER_WIDTH * 2
+                             && Precision.AlmostEquals(current.Distance, -last.Distance)
+                             && Precision.AlmostEquals(last.Distance, -lastLast.Distance)
+                             && Precision.AlmostEquals(current.StrainTime, last.StrainTime)
+                             && Precision.AlmostEquals(last.StrainTime, lastLast.StrainTime))
                 distanceAddition = 0;
 
             return distanceAddition / weightedStrainTime;

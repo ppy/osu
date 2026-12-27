@@ -2,7 +2,6 @@
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
-using osu.Game.Rulesets.Difficulty.Preprocessing;
 using osu.Game.Rulesets.Difficulty.Utils;
 using osu.Game.Rulesets.Osu.Difficulty.Preprocessing;
 using osu.Game.Rulesets.Osu.Difficulty.Utils;
@@ -16,59 +15,58 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
         /// <summary>
         /// Evaluates difficulty of "flow aim" - aiming pattern where player doesn't stop their cursor on every object and instead "flows" through them.
         /// </summary>
-        public static double EvaluateDifficultyOf(DifficultyHitObject current, bool withSliderTravelDistance)
+        public static double EvaluateDifficultyOf(OsuDifficultyHitObject current, bool withSliderTravelDistance)
         {
-            var osuNextObj = (OsuDifficultyHitObject?)current.Next();
-            var osuCurrObj = (OsuDifficultyHitObject)current;
-            var osuLastObj = (OsuDifficultyHitObject?)current.Previous();
-            var osuLastLastObj = (OsuDifficultyHitObject?)current.Previous(1);
+            var next = (OsuDifficultyHitObject?)current.Next();
+            var last = (OsuDifficultyHitObject?)current.Previous();
+            var lastLast = (OsuDifficultyHitObject?)current.Previous(1);
 
-            if (current.BaseObject is Spinner || osuLastObj == null || osuLastLastObj == null)
+            if (current.BaseObject is Spinner || last == null || lastLast == null)
                 return 0;
 
-            double currDistance = withSliderTravelDistance ? osuCurrObj.LazyJumpDistance : osuCurrObj.JumpDistance;
-            double prevDistance = withSliderTravelDistance ? osuLastObj.LazyJumpDistance : osuLastObj.JumpDistance;
+            double currDistance = withSliderTravelDistance ? current.LazyJumpDistance : current.JumpDistance;
+            double prevDistance = withSliderTravelDistance ? last.LazyJumpDistance : last.JumpDistance;
 
             double currVelocity = calculateVelocity(
-                osuCurrObj,
-                osuLastObj,
+                current,
+                last,
                 currDistance,
                 withSliderTravelDistance);
 
-            double prevVelocity = prevDistance / osuLastObj.AdjustedDeltaTime;
+            double prevVelocity = prevDistance / last.AdjustedDeltaTime;
 
             double flowDifficulty = currVelocity;
 
-            flowDifficulty *= calculateRhythmChangeBonus(osuCurrObj, osuLastObj);
-            flowDifficulty *= calculateAngularVelocityBonus(osuCurrObj, osuLastObj);
+            flowDifficulty *= calculateRhythmChangeBonus(current, last);
+            flowDifficulty *= calculateAngularVelocityBonus(current, last);
 
             flowDifficulty += calculateAcuteAngleBonus(
-                osuCurrObj,
-                osuLastObj,
-                osuLastLastObj,
-                osuNextObj,
+                current,
+                last,
+                lastLast,
+                next,
                 currVelocity,
                 prevVelocity,
                 withSliderTravelDistance);
 
             flowDifficulty += calculateVelocityChangeBonus(
-                osuCurrObj,
-                osuLastObj,
+                current,
+                last,
                 currVelocity,
                 prevVelocity,
                 currDistance,
-                calculateOverlapWeight(osuCurrObj, osuLastObj, osuLastLastObj),
+                calculateOverlapWeight(current, last, lastLast),
                 withSliderTravelDistance);
 
-            if (osuCurrObj.BaseObject is Slider slider && withSliderTravelDistance)
+            if (current.BaseObject is Slider slider && withSliderTravelDistance)
             {
-                flowDifficulty += calculateSliderBonus(osuCurrObj, slider);
+                flowDifficulty += calculateSliderBonus(current, slider);
             }
 
             // Final velocity is being raised to a power because flow difficulty scales harder with both high distance and time, and we want to account for that
             flowDifficulty = DiffUtils.Pow(flowDifficulty, 1.32);
 
-            flowDifficulty += osuCurrObj.SmallCircleBonus;
+            flowDifficulty += current.SmallCircleBonus;
 
             // Reduce difficulty for low spacing since spacing below radius is always to be flowed
             return flowDifficulty * DiffUtils.Smootherstep(currDistance, 0, OsuDifficultyHitObject.NORMALISED_RADIUS);

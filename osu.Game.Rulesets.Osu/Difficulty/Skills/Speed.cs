@@ -45,16 +45,18 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
             if (Mods.Any(m => m is OsuModRelax))
                 return 0;
 
-            double burstDifficulty = adjustDifficulty(SpeedEvaluator.EvaluateDifficultyOf(current));
-            double staminaDifficulty = adjustDifficulty(StaminaEvaluator.EvaluateDifficultyOf(current));
-            double rhythmDifficulty = RhythmEvaluator.EvaluateDifficultyOf(current);
+            OsuDifficultyHitObject osuCurrent = (OsuDifficultyHitObject)current;
+
+            double burstDifficulty = adjustDifficulty(SpeedEvaluator.EvaluateDifficultyOf(osuCurrent));
+            double staminaDifficulty = adjustDifficulty(StaminaEvaluator.EvaluateDifficultyOf(osuCurrent));
+            double rhythmDifficulty = RhythmEvaluator.EvaluateDifficultyOf(osuCurrent);
 
             currentRhythm = rhythmDifficulty;
 
-            currentBurstStrain *= strainDecayBurst(((OsuDifficultyHitObject)current).AdjustedDeltaTime);
+            currentBurstStrain *= strainDecayBurst(osuCurrent.AdjustedDeltaTime);
             currentBurstStrain += burstDifficulty * burst_multiplier;
 
-            currentStaminaStrain *= strainDecayStamina(((OsuDifficultyHitObject)current).AdjustedDeltaTime);
+            currentStaminaStrain *= strainDecayStamina(osuCurrent.AdjustedDeltaTime);
             currentStaminaStrain += staminaDifficulty * stamina_multiplier;
 
             double totalValue = (currentBurstStrain * currentRhythm +
