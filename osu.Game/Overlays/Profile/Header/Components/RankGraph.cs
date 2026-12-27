@@ -31,7 +31,9 @@ namespace osu.Game.Overlays.Profile.Header.Components
             Data = userRanks?.Select((x, index) => new KeyValuePair<int, int>(index, x)).Where(x => x.Value != 0).ToArray();
         }
 
-        protected override float GetDataPointHeight(int rank) => -MathF.Log(rank);
+        protected override float GetDataPointX(int key) => key;
+
+        protected override float GetDataPointY(int rank) => -MathF.Log(rank);
 
         protected override UserGraphTooltipContent GetTooltipContent(int index, int rank)
         {
