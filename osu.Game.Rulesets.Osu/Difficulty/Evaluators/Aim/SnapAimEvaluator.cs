@@ -65,9 +65,6 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
 
             double wideAngleBonus = AngleUtils.CalculateWideness(osuCurrObj.Angle.Value);
 
-            // Penalize angle repetition. It is important to do it _before_ multiplying by velocity because we compare raw wideness here
-            wideAngleBonus *= 0.25 + 0.75 * (1 - Math.Min(wideAngleBonus, DiffUtils.Pow(AngleUtils.CalculateWideness(osuLastObj.Angle.Value), 3)));
-
             // Rescaling velocity for the wide angle bonus
             const double wide_angle_time_scale = 1.2;
 
@@ -103,6 +100,9 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
                         * DiffUtils.ReverseLerp(osuCurrObj.LazyJumpDistance, OsuDifficultyHitObject.NORMALISED_RADIUS, OsuDifficultyHitObject.NORMALISED_DIAMETER * 1.5);
                 }
             }
+
+            // Penalize rhythm changes.
+            wideAngleBonus *= Math.Min(osuCurrObj.AdjustedDeltaTime, osuLastObj.AdjustedDeltaTime) / Math.Max(osuCurrObj.AdjustedDeltaTime, osuLastObj.AdjustedDeltaTime);
 
             return wideAngleBonus * wide_angle_multiplier;
         }
