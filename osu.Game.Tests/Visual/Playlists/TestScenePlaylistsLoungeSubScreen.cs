@@ -6,6 +6,7 @@ using NUnit.Framework;
 using osu.Framework.Screens;
 using osu.Framework.Testing;
 using osu.Game.Graphics.Containers;
+using osu.Game.Graphics.UserInterface;
 using osu.Game.Online.Rooms;
 using osu.Game.Screens.OnlinePlay.Lounge.Components;
 using osu.Game.Screens.OnlinePlay.Playlists;
@@ -59,6 +60,26 @@ namespace osu.Game.Tests.Visual.Playlists
 
             AddUntilStep("first room is masked", () => !checkRoomVisible(roomListing.DrawableRooms[0]));
             AddUntilStep("last room is not masked", () => checkRoomVisible(roomListing.DrawableRooms[^1]));
+        }
+
+        [Test]
+        public void TestCloseButtonStatesWhenCreatingCopy()
+        {
+            createRooms(GenerateRooms(30));
+
+            AddStep("hover first room", () => InputManager.MoveMouseTo(roomListing.DrawableRooms[0]));
+            AddStep("right click first room", () => InputManager.Click(MouseButton.Right));
+            AddStep("hover create copy menu item",
+                () => InputManager.MoveMouseTo(this.ChildrenOfType<OsuContextMenu>().Single().ChildrenOfType<DrawableOsuMenuItem>().Single(i => i.Item.Text.ToString() == "Create copy...")));
+            AddStep("click create copy", () => InputManager.Click(MouseButton.Left));
+
+            AddUntilStep("wait for screen load", () => Stack.CurrentScreen is PlaylistsRoomSubScreen screen && screen.IsLoaded);
+            AddAssert("close button not present", () => !ScreenFooter.ChildrenOfType<PlaylistsCloseButton>().Any());
+
+            AddStep("press enter", () => InputManager.Key(Key.Enter));
+            AddUntilStep("close button present", () => ScreenFooter.ChildrenOfType<PlaylistsCloseButton>().Any(), () => Is.True);
+            AddStep("press esc", () => InputManager.Key(Key.Escape));
+            AddStep("confirm exit", () => InputManager.Key(Key.Enter));
         }
 
         private bool checkRoomVisible(RoomPanel panel) =>

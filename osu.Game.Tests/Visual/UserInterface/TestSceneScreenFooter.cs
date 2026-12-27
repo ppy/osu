@@ -18,12 +18,16 @@ using osu.Game.Overlays.Mods;
 using osu.Game.Screens;
 using osu.Game.Screens.Footer;
 using osu.Game.Screens.Select;
+using osuTK;
 using osuTK.Input;
 
 namespace osu.Game.Tests.Visual.UserInterface
 {
     public partial class TestSceneScreenFooter : ScreenTestScene
     {
+        [Resolved]
+        private OsuColour colours { get; set; } = null!;
+
         [Test]
         public void TestButtonsIn()
         {
@@ -32,12 +36,33 @@ namespace osu.Game.Tests.Visual.UserInterface
             {
                 FooterContent =
                 {
-                    Value = ScreenFooterContent.Argon(() => new[]
-                    {
-                        new ScreenFooterButton { Text = "Button 1", Action = () => { } },
-                        new ScreenFooterButton { Text = "Button 2", Action = () => { } },
-                        new ScreenFooterButton { Text = "Button 3", Action = () => { } },
-                    }),
+                    Value = ScreenFooterContent.Argon(
+                        leftButtons: () => new[]
+                        {
+                            new ScreenFooterButton { Text = "Button 1", Action = () => { } },
+                            new ScreenFooterButton { Text = "Button 2", Action = () => { } },
+                            new ScreenFooterButton { Text = "Button 3", Action = () => { } },
+                        },
+                        rightButtons: () => new[]
+                        {
+                            new ShearedButton
+                            {
+                                Text = "Main action 1",
+                                Width = 150,
+                                LighterColour = colours.Green1,
+                                DarkerColour = colours.Green3,
+                                Action = () => { }
+                            },
+                            new ShearedButton
+                            {
+                                Text = "Main action 4",
+                                Width = 150,
+                                LighterColour = colours.Purple1,
+                                DarkerColour = colours.Purple3,
+                                Action = () => { }
+                            },
+                        }
+                    ),
                 },
             }));
         }
@@ -50,15 +75,55 @@ namespace osu.Game.Tests.Visual.UserInterface
             {
                 FooterContent =
                 {
-                    Value = ScreenFooterContent.Argon(() => new[]
-                    {
-                        new ScreenFooterButton { Text = "Button 1", Action = () => { } },
-                        new ScreenFooterButton { Text = "Button 2", Action = () => { } },
-                        new ScreenFooterButton { Text = "Button 3", Action = () => { } },
-                    }),
+                    Value = ScreenFooterContent.Argon(
+                        leftButtons: () => new[]
+                        {
+                            new ScreenFooterButton { Text = "Button 1", Action = () => { } },
+                            new ScreenFooterButton { Text = "Button 2", Action = () => { } },
+                            new ScreenFooterButton { Text = "Button 3", Action = () => { } },
+                        },
+                        rightButtons: () => new[]
+                        {
+                            new ShearedButton
+                            {
+                                Text = "Main action 1",
+                                Width = 150,
+                                LighterColour = colours.Green1,
+                                DarkerColour = colours.Green3,
+                                Action = () => { }
+                            },
+                            new ShearedButton
+                            {
+                                Text = "Main action 2",
+                                Width = 150,
+                                LighterColour = colours.Pink1,
+                                DarkerColour = colours.Pink3,
+                                Action = () => { }
+                            },
+                        }
+                    ),
                 },
             }));
             AddStep("exit screen", () => Stack.Exit());
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void TestBackButton(bool allowed)
+        {
+            TestScreen screen = null!;
+
+            AddStep("push empty screen", () => LoadScreen(new TestScreen()));
+            AddStep("push screen", () => LoadScreen(screen = new TestScreen
+            {
+                FooterContent =
+                {
+                    Value = ScreenFooterContent.Argon(allowBackButton: allowed),
+                },
+            }));
+
+            AddUntilStep("wait until screen is loaded", () => screen.IsCurrentScreen(), () => Is.True);
+            AddUntilStep($"check back button is {(allowed ? "enabled" : "disabled")}", () => ScreenFooter.BackButton.Enabled.Value, () => Is.EqualTo(allowed));
         }
 
         [Test]
@@ -68,24 +133,66 @@ namespace osu.Game.Tests.Visual.UserInterface
             {
                 FooterContent =
                 {
-                    Value = ScreenFooterContent.Argon(() => new[]
-                    {
-                        new ScreenFooterButton { Text = "Button 1", Action = () => { } },
-                        new ScreenFooterButton { Text = "Button 2", Action = () => { } },
-                        new ScreenFooterButton { Text = "Button 3", Action = () => { } },
-                    }),
+                    Value = ScreenFooterContent.Argon(
+                        leftButtons: () => new[]
+                        {
+                            new ScreenFooterButton { Text = "Button 1", Action = () => { } },
+                            new ScreenFooterButton { Text = "Button 2", Action = () => { } },
+                            new ScreenFooterButton { Text = "Button 3", Action = () => { } },
+                        },
+                        rightButtons: () => new[]
+                        {
+                            new ShearedButton
+                            {
+                                Text = "Main action 1",
+                                Width = 150,
+                                LighterColour = colours.Green1,
+                                DarkerColour = colours.Green3,
+                                Action = () => { }
+                            },
+                            new ShearedButton
+                            {
+                                Text = "Main action 2",
+                                Width = 150,
+                                LighterColour = colours.Pink1,
+                                DarkerColour = colours.Pink3,
+                                Action = () => { }
+                            },
+                        }
+                    ),
                 },
             }));
             AddStep("push second screen", () => LoadScreen(new TestScreen
             {
                 FooterContent =
                 {
-                    Value = ScreenFooterContent.Argon(() => new[]
-                    {
-                        new ScreenFooterButton { Text = "Button 4", Action = () => { } },
-                        new ScreenFooterButton { Text = "Button 5", Action = () => { } },
-                        new ScreenFooterButton { Text = "Button 6", Action = () => { } },
-                    }),
+                    Value = ScreenFooterContent.Argon(
+                        leftButtons: () => new[]
+                        {
+                            new ScreenFooterButton { Text = "Button 4", Action = () => { } },
+                            new ScreenFooterButton { Text = "Button 5", Action = () => { } },
+                            new ScreenFooterButton { Text = "Button 6", Action = () => { } },
+                        },
+                        rightButtons: () => new[]
+                        {
+                            new ShearedButton
+                            {
+                                Text = "Main action 3",
+                                Width = 150,
+                                LighterColour = colours.Blue1,
+                                DarkerColour = colours.Blue3,
+                                Action = () => { }
+                            },
+                            new ShearedButton
+                            {
+                                Text = "Main action 4",
+                                Width = 150,
+                                LighterColour = colours.Purple1,
+                                DarkerColour = colours.Purple3,
+                                Action = () => { }
+                            },
+                        }
+                    ),
                 },
             }));
         }
@@ -139,17 +246,30 @@ namespace osu.Game.Tests.Visual.UserInterface
                     Overlay = overlay,
                     FooterContent =
                     {
-                        Value = ScreenFooterContent.Argon(() => new[]
-                        {
-                            new ScreenFooterButton(overlay)
+                        Value = ScreenFooterContent.Argon(
+                            leftButtons: () => new[]
                             {
-                                AccentColour = Dependencies.Get<OsuColour>().Orange1,
-                                Icon = FontAwesome.Solid.Toolbox,
-                                Text = "One",
+                                new ScreenFooterButton(overlay)
+                                {
+                                    AccentColour = Dependencies.Get<OsuColour>().Orange1,
+                                    Icon = FontAwesome.Solid.Toolbox,
+                                    Text = "One",
+                                },
+                                new ScreenFooterButton { Text = "Two", Action = () => { } },
+                                new ScreenFooterButton { Text = "Three", Action = () => { } },
                             },
-                            new ScreenFooterButton { Text = "Two", Action = () => { } },
-                            new ScreenFooterButton { Text = "Three", Action = () => { } },
-                        }),
+                            rightButtons: () => new[]
+                            {
+                                new ShearedButton
+                                {
+                                    Text = "Main action 1",
+                                    Width = 150,
+                                    LighterColour = colours.Blue1,
+                                    DarkerColour = colours.Blue3,
+                                    Action = () => { }
+                                }
+                            }
+                        ),
                     },
                 });
             });
@@ -157,11 +277,22 @@ namespace osu.Game.Tests.Visual.UserInterface
 
             AddStep("show overlay", () => screen.Overlay.Show());
             contentDisplayed();
-            AddAssert("other buttons hidden", () => ScreenFooter.ChildrenOfType<ScreenFooterButton>().Skip(1).All(b => b.Child.Parent!.Y > 0));
+            AddAssert("left buttons hidden", () => ScreenFooter.ChildrenOfType<ScreenFooterButton>().Skip(1).All(b => b.Child.Parent!.Y > 0));
+            AddAssert("right buttons hidden", () => ScreenFooter.ChildrenOfType<ShearedButton>().Any(b => b.ChildrenOfType<Container>().ElementAt(1).Y > 0));
+            AddAssert(
+                "right overlay content is at edge of footer",
+                () =>
+                {
+                    var rightContent = ScreenFooter.ChildrenOfType<TestShearedOverlayContainer.TestRightOverlayContent>().Single();
+                    return rightContent.ToSpaceOfOtherDrawable(new Vector2(rightContent.DrawWidth, 0), ScreenFooter).X;
+                },
+                () => Is.EqualTo(ScreenFooter.DrawWidth - OsuGame.SCREEN_EDGE_MARGIN).Within(0.5f)
+            );
 
             AddStep("hide overlay", () => screen.Overlay.Hide());
             contentHidden();
-            AddAssert("other buttons returned", () => ScreenFooter.ChildrenOfType<ScreenFooterButton>().Skip(1).All(b => b.ChildrenOfType<Container>().First().Y == 0));
+            AddAssert("left buttons returned", () => ScreenFooter.ChildrenOfType<ScreenFooterButton>().Skip(1).All(b => b.ChildrenOfType<Container>().First().Y == 0));
+            AddAssert("right buttons returned", () => ScreenFooter.ChildrenOfType<ShearedButton>().All(b => b.ChildrenOfType<Container>().ElementAt(1).Y == 0));
         }
 
         [Test]
@@ -179,17 +310,30 @@ namespace osu.Game.Tests.Visual.UserInterface
                     Overlay = overlay,
                     FooterContent =
                     {
-                        Value = ScreenFooterContent.Argon(() => new[]
-                        {
-                            new ScreenFooterButton(overlay)
+                        Value = ScreenFooterContent.Argon(
+                            leftButtons: () => new[]
                             {
-                                AccentColour = Dependencies.Get<OsuColour>().Orange1,
-                                Icon = FontAwesome.Solid.Toolbox,
-                                Text = "One",
+                                new ScreenFooterButton(overlay)
+                                {
+                                    AccentColour = Dependencies.Get<OsuColour>().Orange1,
+                                    Icon = FontAwesome.Solid.Toolbox,
+                                    Text = "One",
+                                },
+                                new ScreenFooterButton { Text = "Two", Hotkey = GlobalAction.Select, Action = () => buttonTriggered = true },
+                                new ScreenFooterButton { Text = "Three", Action = () => { } },
                             },
-                            new ScreenFooterButton { Text = "Two", Hotkey = GlobalAction.Select, Action = () => buttonTriggered = true },
-                            new ScreenFooterButton { Text = "Three", Action = () => { } },
-                        }),
+                            rightButtons: () => new[]
+                            {
+                                new ShearedButton
+                                {
+                                    Text = "Main action 1",
+                                    Width = 150,
+                                    LighterColour = colours.Blue1,
+                                    DarkerColour = colours.Blue3,
+                                    Action = () => buttonTriggered = true,
+                                }
+                            }
+                        ),
                     },
                 });
             });
@@ -198,10 +342,13 @@ namespace osu.Game.Tests.Visual.UserInterface
             AddStep("show overlay", () => screen.Overlay.Show());
             contentDisplayed();
 
-            AddStep("try direct click", () => ScreenFooter.ChildrenOfType<ScreenFooterButton>().ElementAt(1).TriggerClick());
+            AddStep("try direct click on left button", () => ScreenFooter.ChildrenOfType<ScreenFooterButton>().ElementAt(1).TriggerClick());
             AddAssert("action not triggered", () => buttonTriggered, () => Is.False);
 
-            AddStep("try hotkey", () => InputManager.Key(Key.Enter));
+            AddStep("try left button hotkey", () => InputManager.Key(Key.Enter));
+            AddAssert("action not triggered", () => buttonTriggered, () => Is.False);
+
+            AddStep("try direct click on right button", () => ScreenFooter.ChildrenOfType<ShearedButton>().Single(b => b.Text == "Main action 1").TriggerClick());
             AddAssert("action not triggered", () => buttonTriggered, () => Is.False);
         }
 
@@ -265,6 +412,11 @@ namespace osu.Game.Tests.Visual.UserInterface
 
             AddStep("show test overlay", () => ScreenFooter.ChildrenOfType<ScreenFooterButton>().First(b => b.Text == "One").TriggerClick());
             AddUntilStep("wait until overlay is shown", () => screen.Overlay.State.Value, () => Is.EqualTo(Visibility.Visible));
+            AddAssert(
+                "button container width isn't larger than the visible buttons",
+                () => ScreenFooter.ChildrenOfType<FillFlowContainer<ScreenFooterButton>>().Single(d => d.Name == "Left footer buttons").DrawWidth,
+                () => Is.EqualTo(ScreenFooterButton.BUTTON_WIDTH).Within(0.001f)
+            );
             AddAssert("mod overlay is hidden", () => screen.SecondOverlay.State.Value, () => Is.EqualTo(Visibility.Hidden));
 
             AddStep("hide test overlay", () => screen.Overlay.Hide());
@@ -320,13 +472,69 @@ namespace osu.Game.Tests.Visual.UserInterface
             AddStep("save overlay content position", () => overlayContentX = ScreenFooter.ChildrenOfType<TestShearedOverlayContainer.TestFooterContent>().First().Parent!.Parent!.X);
 
             AddStep("resize active button", () => ScreenFooter.ChildrenOfType<ScreenFooterButton>().First().ResizeWidthTo(initial_width + width_increase, 300, Easing.OutQuint));
-            AddUntilStep("overlay content moved", () => ScreenFooter.ChildrenOfType<TestShearedOverlayContainer.TestFooterContent>().First().Parent!.Parent!.X, () => Is.EqualTo(overlayContentX + width_increase).Within(0.001));
+            AddUntilStep("overlay content moved", () => ScreenFooter.ChildrenOfType<TestShearedOverlayContainer.TestFooterContent>().First().Parent!.Parent!.X,
+                () => Is.EqualTo(overlayContentX + width_increase).Within(0.001));
             AddStep("resize active button back", () => this.ChildrenOfType<ScreenFooterButton>().First().ResizeWidthTo(initial_width, 300, Easing.OutQuint));
-            AddUntilStep("overlay content moved back", () => ScreenFooter.ChildrenOfType<TestShearedOverlayContainer.TestFooterContent>().First().Parent!.Parent!.X, () => Is.EqualTo(overlayContentX).Within(0.001));
+            AddUntilStep("overlay content moved back", () => ScreenFooter.ChildrenOfType<TestShearedOverlayContainer.TestFooterContent>().First().Parent!.Parent!.X,
+                () => Is.EqualTo(overlayContentX).Within(0.001));
 
             AddStep("hide overlay", () => screen.Overlay.Hide());
             contentHidden();
             AddUntilStep("other buttons returned", () => ScreenFooter.ChildrenOfType<ScreenFooterButton>().Skip(1).All(b => b.ChildrenOfType<Container>().First().Y == 0));
+        }
+
+        [Test]
+        public void TestSceneButtonResizedWhenChangingScreens()
+        {
+            TestScreen screen = null!;
+
+            AddStep("push screen", () =>
+            {
+                LoadScreen(screen = new TestScreen
+                {
+                    FooterContent =
+                    {
+                        Value = ScreenFooterContent.Argon(() => new[]
+                        {
+                            new ScreenFooterButton
+                            {
+                                AccentColour = Dependencies.Get<OsuColour>().Orange1,
+                                Icon = FontAwesome.Solid.Toolbox,
+                                Text = "One",
+                            },
+                            new ScreenFooterButton { Text = "Two", Action = () => { } },
+                            new ScreenFooterButton { Text = "Three", Action = () => { } },
+                        }),
+                    },
+                });
+            });
+            AddUntilStep("wait until screen is loaded", () => screen.IsCurrentScreen(), () => Is.True);
+
+            AddStep("resize button and immediately push second screen", () =>
+            {
+                ScreenFooter.ChildrenOfType<ScreenFooterButton>().First().ResizeWidthTo(300, 300, Easing.OutQuint);
+                LoadScreen(new TestScreen());
+            });
+        }
+
+        /// <summary>
+        /// This test is meant to catch a specific edge case where the footer content
+        /// is initially set in the constructor, and then set again sometime before
+        /// or during <see cref="Drawable.LoadComplete"/> (e.g. when the content depends
+        /// on something that gets initialized during load, but we still need to show
+        /// an empty footer before this happens).
+        /// There have been a bug where the second content would appear twice in the footer
+        /// for a brief amount of time.
+        /// </summary>
+        [Test]
+        public void TestScreenChangingContentTwoTimesDuringLoad()
+        {
+            TestScreenWithTwoContentChanges screen = null!;
+
+            AddStep("push screen", () => LoadScreen(screen = new TestScreenWithTwoContentChanges()));
+            AddUntilStep("wait until screen is loaded", () => screen.IsCurrentScreen(), () => Is.True);
+
+            AddAssert("only one button was seen in the footer", () => screen.MaxButtonsSeen, () => Is.EqualTo(1));
         }
 
         private void contentHidden()
@@ -380,6 +588,41 @@ namespace osu.Game.Tests.Visual.UserInterface
             }
         }
 
+        /// <remarks>
+        /// Specific to <see cref="TestScreenChangingContentTwoTimesDuringLoad"/>.
+        /// </remarks>
+        private partial class TestScreenWithTwoContentChanges : TestScreen
+        {
+            public int MaxButtonsSeen { get; private set; }
+
+            public TestScreenWithTwoContentChanges()
+            {
+                FooterContent.Value = ScreenFooterContent.Argon(() =>
+                [
+                    new ScreenFooterButton { Text = "First", Action = () => { } }
+                ]);
+            }
+
+            [BackgroundDependencyLoader]
+            private void load()
+            {
+                FooterContent.Value = ScreenFooterContent.Argon(() =>
+                [
+                    new ScreenFooterButton { Text = "Second", Action = () => { } }
+                ]);
+            }
+
+            protected override void Update()
+            {
+                base.Update();
+
+                // This is kinda ugly, but I would rather this be contained in the
+                // test screen rather than pulled out to the test scene, and thus
+                // running all the time.
+                MaxButtonsSeen = Math.Max(MaxButtonsSeen, Footer.ChildrenOfType<ScreenFooterButton>().Count());
+            }
+        }
+
         private partial class TestShearedOverlayContainer : ShearedOverlayContainer
         {
             public TestShearedOverlayContainer()
@@ -401,16 +644,31 @@ namespace osu.Game.Tests.Visual.UserInterface
                 [BackgroundDependencyLoader]
                 private void load()
                 {
-                    AutoSizeAxes = Axes.Both;
+                    RelativeSizeAxes = Axes.Both;
 
-                    InternalChild = new FillFlowContainer
+                    InternalChildren = new Drawable[]
                     {
-                        AutoSizeAxes = Axes.Both,
-                        Children = new[]
+                        new FillFlowContainer
                         {
-                            new ShearedButton { Width = 200, Text = "Action #1", Action = () => { } },
-                            new ShearedButton { Width = 140, Text = "Action #2", Action = () => { } },
-                        }
+                            AutoSizeAxes = Axes.Both,
+                            Anchor = Anchor.BottomLeft,
+                            Origin = Anchor.BottomLeft,
+                            Children = new[]
+                            {
+                                new ShearedButton { Width = 200, Text = "Action #1", Action = () => { } },
+                                new ShearedButton { Width = 140, Text = "Action #2", Action = () => { } },
+                            }
+                        },
+                        new FillFlowContainer
+                        {
+                            AutoSizeAxes = Axes.Both,
+                            Anchor = Anchor.BottomRight,
+                            Origin = Anchor.BottomRight,
+                            Children = new Drawable[]
+                            {
+                                new TestRightOverlayContent(),
+                            },
+                        },
                     };
                 }
 
@@ -424,6 +682,15 @@ namespace osu.Game.Tests.Visual.UserInterface
                 {
                     this.MoveToY(-20f, 200, Easing.OutQuint)
                         .FadeOut(200, Easing.OutQuint);
+                }
+            }
+
+            public partial class TestRightOverlayContent : ShearedButton
+            {
+                public TestRightOverlayContent()
+                {
+                    Width = 150;
+                    Text = "Right content";
                 }
             }
         }

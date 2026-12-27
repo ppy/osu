@@ -2,13 +2,12 @@
 // See the LICENCE file in the repository root for full licence text.
 
 using System.Diagnostics;
-using System.Linq;
-using System.Threading;
 using osu.Framework.Allocation;
+using osu.Framework.Audio;
 using osu.Framework.Bindables;
-using osu.Framework.Extensions;
 using osu.Framework.Extensions.Color4Extensions;
 using osu.Framework.Graphics;
+using osu.Framework.Graphics.Audio;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Effects;
 using osu.Framework.Graphics.Shapes;
@@ -22,7 +21,6 @@ using osu.Game.Graphics.Sprites;
 using osu.Game.Graphics.UserInterface;
 using osu.Game.Localisation.SkinComponents;
 using osu.Game.Overlays;
-using osu.Game.Resources.Localisation.Web;
 using osu.Game.Scoring;
 using osu.Game.Skinning;
 using osuTK;
@@ -38,6 +36,8 @@ namespace osu.Game.Screens.RankingV2.Argon
         private const float text_padding = 8 + ShearedButton.CORNER_RADIUS;
         private const float icon_size = 24;
 
+        private DrawableSample? popInSample;
+
         public static EdgeEffectParameters CreateShadowEdgeEffect() => new EdgeEffectParameters
         {
             Type = EdgeEffectType.Shadow,
@@ -50,7 +50,7 @@ namespace osu.Game.Screens.RankingV2.Argon
         private IBindable<IScoreInfo> score { get; set; } = null!;
 
         [Resolved]
-        private BeatmapDifficultyCache difficultyCache { get; set; } = null!;
+        private IBindable<StarDifficulty> starDifficulty { get; set; } = null!;
 
         private Container content = null!;
         private BeatmapSetOnlineStatusPill statusPill = null!;
@@ -60,14 +60,17 @@ namespace osu.Game.Screens.RankingV2.Argon
         private StarRatingDisplay starRatingDisplay = null!;
         private MarqueeContainer difficultyText = null!;
 
-        private CancellationTokenSource? difficultyRetrievalCancellation;
-
-        [BackgroundDependencyLoader]
-        private void load(OverlayColourProvider colourProvider)
+        public ArgonBeatmapInfoPanel()
         {
+            // default size specifications must reside in constructor specifically so that users can customise them
+            // putting them in BDL will lead to user values getting overridden by defaults
             Width = WIDTH;
             Height = HEIGHT;
+        }
 
+        [BackgroundDependencyLoader]
+        private void load(OverlayColourProvider colourProvider, AudioManager audio)
+        {
             InternalChildren =
             [
                 content = new Container
@@ -168,6 +171,8 @@ namespace osu.Game.Screens.RankingV2.Argon
                                                 Origin = Anchor.CentreLeft,
                                                 Scale = new Vector2(1.2f),
                                                 Margin = new MarginPadding { Right = 5, },
+
+                                                Current = { BindTarget = starDifficulty },
                                             },
                                             new Container
                                             {
@@ -190,6 +195,12 @@ namespace osu.Game.Screens.RankingV2.Argon
                         },
                     ],
                 },
+                popInSample = new DrawableSample(audio.Samples.Get(@"Results/V2/rank-swoosh-in"))
+                {
+                    Balance = { Value = -OsuGameBase.SFX_STEREO_STRENGTH },
+                    Frequency = { Value = 1.25f },
+                    Volume = { Value = 0.5f },
+                },
             ];
         }
 
@@ -198,6 +209,7 @@ namespace osu.Game.Screens.RankingV2.Argon
             base.LoadComplete();
 
             score.BindValueChanged(_ => updateScore(), true);
+            starDifficulty.BindValueChanged(_ => updateStarDifficulty(), true);
         }
 
         private void updateScore()
@@ -230,44 +242,37 @@ namespace osu.Game.Screens.RankingV2.Argon
                     Margin = new MarginPadding { Bottom = 2, },
                 };
                 flow.AddText(score.Value.Beatmap.DifficultyName, t => t.Font = OsuFont.Style.Heading2.With(size: 22));
-                flow.AddText(" ");
-                flow.AddText(BeatmapsetsStrings.ShowDetailsMappedBy(string.Empty), t => t.Font = OsuFont.Style.Caption1.With(size: 18));
+                // TODO: unlocalised until text flow can do formatting on localisable string placeholders
+                flow.AddText(" mapped by ", t => t.Font = OsuFont.Style.Caption1.With(size: 18));
                 flow.AddText(score.Value.Beatmap.Metadata.Author.Username, t => t.Font = OsuFont.Style.Caption1.With(size: 18, weight: FontWeight.SemiBold));
 
                 return flow;
             };
+        }
 
-            difficultyRetrievalCancellation?.Cancel();
-            difficultyRetrievalCancellation = new CancellationTokenSource();
-            difficultyCache.GetDifficultyAsync(score.Value.Beatmap, ruleset.RulesetInfo, score.Value.Mods.Select(m => m.ToMod(ruleset)),
-                               cancellationToken: difficultyRetrievalCancellation.Token)
-                           .ContinueWith(t =>
-                           {
-                               var difficulty = t.GetResultSafely() ?? new StarDifficulty(score.Value.Beatmap.StarRating, 0);
-                               Schedule(() =>
-                               {
-                                   starRatingDisplay.Current.Value = difficulty;
+        private void updateStarDifficulty()
+        {
+            starRatingDisplay.Current.Value = starDifficulty.Value;
+        }
 
-                                   var col = starRatingDisplay.ForegroundTextColour;
-                                   rulesetIconContainer.Colour = col;
-                                   difficultyText.Colour = col;
-                               });
-                           });
+        protected override void Update()
+        {
+            base.Update();
+
+            var col = starRatingDisplay.ForegroundTextColour;
+            rulesetIconContainer.Colour = col;
+            difficultyText.Colour = col;
         }
 
         #region ISerialisableDrawable
 
         public bool UsesFixedAnchor { get; set; }
 
-        // TODO: temporary to avoid `SkinDeserialisationTest` failures.
-        // Remove when the argon skin supplies a default layout of results with this component included.
-        public bool IsEditable => false;
-
         #endregion
 
         #region IAnimatableSkinnable
 
-        [SettingSource(nameof(SkinnableComponentStrings), nameof(SkinnableComponentStrings.AnimationSequence))]
+        [SettingSource(typeof(SkinnableComponentStrings), nameof(SkinnableComponentStrings.ScreenAnimationGroup), nameof(SkinnableComponentStrings.ScreenAnimationGroupDescription))]
         public BindableInt GroupNumber { get; } = new BindableInt
         {
             MinValue = 0,
@@ -290,6 +295,7 @@ namespace osu.Game.Screens.RankingV2.Argon
                 content.FadeIn(transition_duration, Easing.OutQuint)
                        .MoveToOffset(new Vector2(50, 0), transition_duration, Easing.OutQuint);
 
+                Schedule(() => popInSample?.Play());
                 return content.LatestTransformEndTime;
             }
         }

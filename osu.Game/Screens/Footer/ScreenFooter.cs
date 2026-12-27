@@ -14,6 +14,7 @@ using osu.Framework.Input.Bindings;
 using osu.Framework.Input.Events;
 using osu.Framework.Threading;
 using osu.Game.Graphics.Containers;
+using osu.Game.Graphics.UserInterface;
 using osu.Game.Input.Bindings;
 using osu.Game.Overlays;
 using osu.Game.Overlays.Mods;
@@ -36,22 +37,31 @@ namespace osu.Game.Screens.Footer
         /// </summary>
         public Action? BackButtonPressed { private get; init; }
 
+        public bool HasButtons => leftButtonsFlow.Count > 0 || rightButtonsFlow.Count > 0;
+
         public const int HEIGHT = 50;
 
+        private static readonly Vector2 spacing = new Vector2(7, 0);
         private const int padding = 60;
         private const float delay_per_button = 30;
         private const double transition_duration = 500;
 
         // Disable masking because it breaks due to the height of this container being less than the displayed content.
-        // The height being set as it is is required for transition purposes.
+        // The height being set as it is required for transition purposes.
         public override bool UpdateSubTreeMasking() => false;
 
         private readonly List<OverlayContainer> overlays = new List<OverlayContainer>();
 
         private Box background = null!;
-        private FillFlowContainer<ScreenFooterButton> buttonsFlow = null!;
+        private FillFlowContainer<ScreenFooterButton> leftButtonsFlow = null!;
+        private FillFlowContainer<ShearedButton> rightButtonsFlow = null!;
         private Container overlayContentContainer = null!;
-        private Container<ScreenFooterButton> hiddenButtonsContainer = null!;
+
+        // Note: because these are fill flows, they will relayout the buttons moved to them
+        // if handled in a wrong way (for example, by inserting them into the container
+        // in a different order than they were placed in the original container).
+        private FillFlowContainer<ScreenFooterButton> hiddenLeftButtonsContainer = null!;
+        private FillFlowContainer<ShearedButton> hiddenRightButtonsContainer = null!;
 
         private LogoTrackingContainer logoTrackingContainer = null!;
         private IDisposable? logoTracking;
@@ -64,7 +74,7 @@ namespace osu.Game.Screens.Footer
         [Cached]
         private readonly OverlayColourProvider colourProvider = new OverlayColourProvider(OverlayColourScheme.Blue);
 
-        public ScreenFooter(BackReceptor? receptor = null)
+        public ScreenFooter(InputReceptor? receptor = null)
         {
             RelativeSizeAxes = Axes.X;
             Height = HEIGHT;
@@ -72,9 +82,18 @@ namespace osu.Game.Screens.Footer
             Origin = Anchor.BottomLeft;
 
             if (receptor == null)
-                Add(receptor = new BackReceptor());
+                Add(receptor = new InputReceptor());
 
-            receptor.OnBackPressed = () => BackButton.TriggerClick();
+            receptor.OnBackPressed = () => BackButton.TriggerClickWithSound();
+            receptor.OnSelectPressed = () =>
+            {
+                var button = rightButtonsFlow.LastOrDefault();
+                if (button == null)
+                    return false;
+
+                button.TriggerClickWithSound();
+                return true;
+            };
         }
 
         [BackgroundDependencyLoader]
@@ -90,7 +109,11 @@ namespace osu.Game.Screens.Footer
                 new GridContainer
                 {
                     RelativeSizeAxes = Axes.Both,
-                    Padding = new MarginPadding { Left = OsuGame.SCREEN_EDGE_MARGIN + ScreenBackButton.BUTTON_WIDTH + padding },
+                    Padding = new MarginPadding
+                    {
+                        Left = OsuGame.SCREEN_EDGE_MARGIN + ScreenBackButton.BUTTON_WIDTH + padding,
+                        Right = OsuGame.SCREEN_EDGE_MARGIN,
+                    },
                     ColumnDimensions = new[]
                     {
                         new Dimension(GridSizeMode.AutoSize),
@@ -100,24 +123,35 @@ namespace osu.Game.Screens.Footer
                     {
                         new Drawable[]
                         {
-                            buttonsFlow = new FillFlowContainer<ScreenFooterButton>
+                            leftButtonsFlow = new FillFlowContainer<ScreenFooterButton>
                             {
-                                Name = "Visible footer buttons",
+                                Name = @"Left footer buttons",
                                 Anchor = Anchor.BottomLeft,
                                 Origin = Anchor.BottomLeft,
                                 Y = ScreenFooterButton.CORNER_RADIUS,
                                 Direction = FillDirection.Horizontal,
-                                Spacing = new Vector2(7, 0),
+                                Spacing = spacing,
                                 AutoSizeAxes = Axes.Both,
                             },
                             overlayContentContainer = new Container
                             {
-                                Name = "Overlay-provided extra content",
+                                Name = @"Overlay-provided content",
                                 RelativeSizeAxes = Axes.Both,
                                 Y = -OsuGame.SCREEN_EDGE_MARGIN,
                             },
                         },
                     }
+                },
+                rightButtonsFlow = new FillFlowContainer<ShearedButton>
+                {
+                    Name = @"Right footer buttons",
+                    Anchor = Anchor.BottomRight,
+                    Origin = Anchor.BottomRight,
+                    Y = -OsuGame.SCREEN_EDGE_MARGIN,
+                    Direction = FillDirection.Horizontal,
+                    Spacing = spacing,
+                    AutoSizeAxes = Axes.Both,
+                    Padding = new MarginPadding { Right = OsuGame.SCREEN_EDGE_MARGIN },
                 },
                 BackButton = new ScreenBackButton
                 {
@@ -126,13 +160,25 @@ namespace osu.Game.Screens.Footer
                     Origin = Anchor.BottomLeft,
                     Action = onBackPressed,
                 },
-                hiddenButtonsContainer = new Container<ScreenFooterButton>
+                hiddenLeftButtonsContainer = new FillFlowContainer<ScreenFooterButton>
                 {
-                    Name = "Hidden footer buttons",
+                    Name = "Hidden left footer buttons",
                     Margin = new MarginPadding { Left = OsuGame.SCREEN_EDGE_MARGIN + ScreenBackButton.BUTTON_WIDTH + padding },
                     Y = ScreenFooterButton.CORNER_RADIUS,
                     Anchor = Anchor.BottomLeft,
                     Origin = Anchor.BottomLeft,
+                    Direction = FillDirection.Horizontal,
+                    Spacing = spacing,
+                    AutoSizeAxes = Axes.Both,
+                },
+                hiddenRightButtonsContainer = new FillFlowContainer<ShearedButton>
+                {
+                    Name = "Hidden right footer buttons",
+                    Margin = new MarginPadding { Bottom = OsuGame.SCREEN_EDGE_MARGIN, Right = OsuGame.SCREEN_EDGE_MARGIN },
+                    Anchor = Anchor.BottomRight,
+                    Origin = Anchor.BottomRight,
+                    Direction = FillDirection.Horizontal,
+                    Spacing = spacing,
                     AutoSizeAxes = Axes.Both,
                 },
                 (logoTrackingContainer = new LogoTrackingContainer
@@ -168,7 +214,7 @@ namespace osu.Game.Screens.Footer
 
         protected override void PopIn()
         {
-            buttonsFlow.FadeIn(transition_duration / 4, Easing.OutQuint);
+            leftButtonsFlow.FadeIn(transition_duration / 4, Easing.OutQuint);
 
             this.MoveToY(0, transition_duration, Easing.OutQuint)
                 .FadeIn();
@@ -178,39 +224,39 @@ namespace osu.Game.Screens.Footer
         {
             // Really we shouldn't need to do this, but some buttons protrude vertically more than expected
             // (see FooterButtonMods).
-            buttonsFlow.FadeOut(transition_duration, Easing.OutQuint);
+            leftButtonsFlow.FadeOut(transition_duration, Easing.OutQuint);
 
             this.MoveToY(ScreenFooterButton.HEIGHT, transition_duration, Easing.OutQuint)
                 .Then()
                 .FadeOut();
         }
 
-        public void SetButtons(IReadOnlyList<ScreenFooterButton> buttons)
+        public void SetButtons(IReadOnlyList<ScreenFooterButton> leftButtons, IReadOnlyList<ShearedButton> rightButtons, Direction direction)
         {
             overlays.Clear();
 
             this.HidePopover();
             clearActiveOverlayContainer();
 
-            var oldButtons = buttonsFlow.ToArray();
+            var oldLeftButtons = leftButtonsFlow.ToArray();
 
-            for (int i = 0; i < oldButtons.Length; i++)
+            for (int i = 0; i < oldLeftButtons.Length; i++)
             {
-                var oldButton = oldButtons[i];
+                var oldButton = oldLeftButtons[i];
                 oldButton.State.Value = Visibility.Hidden;
 
-                buttonsFlow.Remove(oldButton, false);
-                hiddenButtonsContainer.Add(oldButton);
+                leftButtonsFlow.Remove(oldButton, false);
+                hiddenLeftButtonsContainer.Add(oldButton);
 
-                if (buttons.Count > 0)
-                    makeButtonDisappearToRight(oldButton, i, oldButtons.Length, true);
+                if (direction == Direction.Horizontal)
+                    makeButtonDisappearToRight(oldButton, i, oldLeftButtons.Length, true);
                 else
-                    makeButtonDisappearToBottom(oldButton, i, oldButtons.Length, true);
+                    makeButtonDisappearToBottom(oldButton, i, oldLeftButtons.Length, true);
             }
 
-            for (int i = 0; i < buttons.Count; i++)
+            for (int i = 0; i < leftButtons.Count; i++)
             {
-                var newButton = buttons[i];
+                var newButton = leftButtons[i];
 
                 if (newButton.Overlay != null)
                 {
@@ -219,15 +265,49 @@ namespace osu.Game.Screens.Footer
                 }
 
                 Debug.Assert(!newButton.IsLoaded);
-                buttonsFlow.Add(newButton);
+                leftButtonsFlow.Add(newButton);
 
                 int index = i;
 
                 // ensure transforms are added after LoadComplete to not be aborted by the FinishTransforms call.
                 newButton.OnLoadComplete += _ =>
                 {
-                    if (oldButtons.Length > 0)
-                        makeButtonAppearFromLeft(newButton, index, buttons.Count, 240);
+                    if (direction == Direction.Horizontal)
+                        makeButtonAppearFromLeft(newButton, index, leftButtons.Count, 240);
+                    else
+                        makeButtonAppearFromBottom(newButton, index);
+                };
+            }
+
+            var oldRightButtons = rightButtonsFlow.ToArray();
+
+            for (int i = 0; i < oldRightButtons.Length; i++)
+            {
+                var oldButton = oldRightButtons[i];
+
+                rightButtonsFlow.Remove(oldButton, false);
+                hiddenRightButtonsContainer.Add(oldButton);
+
+                if (direction == Direction.Horizontal)
+                    makeButtonDisappearToRight(oldButton, i, oldRightButtons.Length, true);
+                else
+                    makeButtonDisappearToBottom(oldButton, i, oldRightButtons.Length, true);
+            }
+
+            for (int i = 0; i < rightButtons.Count; i++)
+            {
+                var newButton = rightButtons[i];
+
+                Debug.Assert(!newButton.IsLoaded);
+                rightButtonsFlow.Add(newButton);
+
+                int index = i;
+
+                // ensure transforms are added after LoadComplete to not be aborted by the FinishTransforms call.
+                newButton.OnLoadComplete += _ =>
+                {
+                    if (direction == Direction.Horizontal)
+                        makeButtonAppearFromLeft(newButton, index, leftButtons.Count, 240);
                     else
                         makeButtonAppearFromBottom(newButton, index);
                 };
@@ -238,7 +318,9 @@ namespace osu.Game.Screens.Footer
 
         private VisibilityContainer? activeOverlayContent;
 
-        private readonly List<ScreenFooterButton> temporarilyHiddenButtons = new List<ScreenFooterButton>();
+        private readonly List<ScreenFooterButton> temporarilyHiddenLeftButtons = new List<ScreenFooterButton>();
+
+        private ScheduledDelegate? autosizeRestoreDelegate;
 
         public IDisposable RegisterActiveOverlayContainer(ShearedOverlayContainer overlay, out VisibilityContainer? overlayContent)
         {
@@ -250,21 +332,50 @@ namespace osu.Game.Screens.Footer
 
             ActiveOverlay = overlay;
 
-            Debug.Assert(temporarilyHiddenButtons.Count == 0);
+            // On a screen with two overlays, if the user were to hide the first, and then
+            // appear the second one before the transforms for reappearing the buttons were
+            // to finish, the register overlay handler for the second overlay would run before
+            // the clear handler for the second one.
+            // Specifically, this would mean that the autosize restore delegate for overlay #1
+            // could potentially run after the content for the overlay #2 has been displayed,
+            // resetting the autosize bypass for all buttons, and especially those that should
+            // be currently hidden.
+            //
+            // To avoid that, we immediately fire the autosize restore delegate if it happens
+            // to exist at this point in time. It has to be forced to run instead of being cancelled,
+            // as the set of the buttons whose autosize will be restored by it is not necessarily
+            // a subset of the set of buttons whose autosize will be bypassed below (i.e. a visible
+            // button would have its autosize bypassed when it shouldn't be, causing the overlay
+            // content to overlap it).
+            if (autosizeRestoreDelegate?.Completed == false)
+                autosizeRestoreDelegate.RunTask();
 
-            var targetButton = buttonsFlow.SingleOrDefault(b => b.Overlay == overlay);
+            Debug.Assert(temporarilyHiddenLeftButtons.Count == 0);
 
-            temporarilyHiddenButtons.AddRange(targetButton != null
-                ? buttonsFlow.SkipWhile(b => b != targetButton).Skip(1)
-                : buttonsFlow);
+            var targetButton = leftButtonsFlow.SingleOrDefault(b => b.Overlay == overlay);
 
-            for (int i = temporarilyHiddenButtons.Count - 1; i >= 0; i--)
+            temporarilyHiddenLeftButtons.AddRange(targetButton != null
+                ? leftButtonsFlow.SkipWhile(b => b != targetButton).Skip(1)
+                : leftButtonsFlow);
+
+            for (int i = temporarilyHiddenLeftButtons.Count - 1; i >= 0; i--)
             {
-                var button = temporarilyHiddenButtons[i];
+                var button = temporarilyHiddenLeftButtons[i];
                 button.State.Value = Visibility.Hidden;
-                buttonsFlow.Remove(button, false);
-                hiddenButtonsContainer.Add(button);
 
+                // Temporarily bypass autosize on the X axis to prevent the buttons taking
+                // up space in the flow while they are replaced by the overlay content.
+                //
+                // Without this, there would be a bunch of empty space between
+                // the overlay content and the buttons that remain visible.
+                button.BypassAutoSizeAxes = Axes.X;
+
+                makeButtonDisappearToBottom(button, 0, 0, false);
+            }
+
+            for (int i = rightButtonsFlow.Count - 1; i >= 0; i--)
+            {
+                var button = rightButtonsFlow[i];
                 makeButtonDisappearToBottom(button, 0, 0, false);
             }
 
@@ -277,7 +388,7 @@ namespace osu.Game.Screens.Footer
             if (content != null)
                 overlayContentContainer.Child = content;
 
-            if (temporarilyHiddenButtons.Count > 0)
+            if (temporarilyHiddenLeftButtons.Count > 0)
                 this.Delay(60).Schedule(() => content?.Show());
             else
                 content?.Show();
@@ -297,29 +408,27 @@ namespace osu.Game.Screens.Footer
 
             double timeUntilRun = activeOverlayContent.LatestTransformEndTime - Time.Current;
 
-            for (int i = 0; i < temporarilyHiddenButtons.Count; i++)
+            for (int i = 0; i < temporarilyHiddenLeftButtons.Count; i++)
             {
-                var button = temporarilyHiddenButtons[i];
+                var button = temporarilyHiddenLeftButtons[i];
                 button.State.Value = Visibility.Visible;
-                hiddenButtonsContainer.Remove(button, false);
-
-                // temporarily bypass autosize on the X axis to prevent the buttons taking space
-                // immediately upon being moved back to the flow.
-                // this prevents the overlay content jumping to the right during its fade-out.
-                button.BypassAutoSizeAxes = Axes.X;
-                buttonsFlow.Add(button);
-
                 makeButtonAppearFromBottom(button, 0);
             }
 
-            temporarilyHiddenButtons.Clear();
+            temporarilyHiddenLeftButtons.Clear();
+
+            for (int i = rightButtonsFlow.Count - 1; i >= 0; i--)
+            {
+                var button = rightButtonsFlow[i];
+                makeButtonAppearFromBottom(button, 0);
+            }
 
             updateColourScheme(OverlayColourScheme.Aquamarine.GetHue());
 
-            Scheduler.AddDelayed(() =>
+            autosizeRestoreDelegate = Scheduler.AddDelayed(() =>
             {
                 // overlay content is done displaying, re-enable autosize on all active buttons
-                foreach (var button in buttonsFlow)
+                foreach (var button in leftButtonsFlow)
                     button.BypassAutoSizeAxes = Axes.None;
             }, timeUntilRun);
 
@@ -333,20 +442,20 @@ namespace osu.Game.Screens.Footer
 
             background.FadeColour(colourProvider.Background5, 150, Easing.OutQuint);
 
-            foreach (var button in buttonsFlow)
+            foreach (var button in leftButtonsFlow)
                 button.UpdateDisplay();
         }
 
-        private void makeButtonAppearFromLeft(ScreenFooterButton button, int index, int count, float startDelay)
+        private void makeButtonAppearFromLeft(IScreenFooterButton button, int index, int count, float startDelay)
             => button.AppearFromLeft(startDelay + (count - index) * delay_per_button);
 
-        private void makeButtonAppearFromBottom(ScreenFooterButton button, int index)
+        private void makeButtonAppearFromBottom(IScreenFooterButton button, int index)
             => button.AppearFromBottom(index * delay_per_button);
 
-        private void makeButtonDisappearToRight(ScreenFooterButton button, int index, int count, bool expire)
+        private void makeButtonDisappearToRight(IScreenFooterButton button, int index, int count, bool expire)
             => button.DisappearToRight((count - index) * delay_per_button, expire);
 
-        private void makeButtonDisappearToBottom(ScreenFooterButton button, int index, int count, bool expire)
+        private void makeButtonDisappearToBottom(IScreenFooterButton button, int index, int count, bool expire)
             => button.DisappearToBottom((count - index) * delay_per_button, expire);
 
         private void showOverlay(OverlayContainer overlay)
@@ -373,9 +482,33 @@ namespace osu.Game.Screens.Footer
             BackButtonPressed?.Invoke();
         }
 
-        public partial class BackReceptor : Drawable, IKeyBindingHandler<GlobalAction>
+        protected override bool OnClick(ClickEvent e)
+        {
+            var lastRightButton = rightButtonsFlow.LastOrDefault();
+
+            // if the user clicks the gap below and to the right of the last button on the right,
+            // they may have made a sweeping movement vaguely towards that corner
+            // with the expectation of hitting the button.
+            // even if they did not, correct this for them by forcibly hitting button.
+            if (lastRightButton != null)
+            {
+                var mousePosition = e.ScreenSpaceMousePosition;
+                var topLeftCornerPosition = lastRightButton.ScreenSpaceDrawQuad.TopLeft;
+
+                if (mousePosition.X >= topLeftCornerPosition.X && mousePosition.Y >= topLeftCornerPosition.Y)
+                {
+                    lastRightButton.TriggerClickWithSound();
+                    return true;
+                }
+            }
+
+            return base.OnClick(e);
+        }
+
+        public partial class InputReceptor : Drawable, IKeyBindingHandler<GlobalAction>
         {
             public Action? OnBackPressed;
+            public Func<bool>? OnSelectPressed;
 
             public bool OnPressed(KeyBindingPressEvent<GlobalAction> e)
             {
@@ -387,6 +520,9 @@ namespace osu.Game.Screens.Footer
                     case GlobalAction.Back:
                         OnBackPressed?.Invoke();
                         return true;
+
+                    case GlobalAction.Select:
+                        return OnSelectPressed?.Invoke() == true;
                 }
 
                 return false;

@@ -5,7 +5,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using osu.Framework.Platform;
 using osu.Game.Extensions;
 using osu.Game.Online.API;
 
@@ -19,8 +18,8 @@ namespace osu.Game.Beatmaps
         private readonly IOnlineBeatmapMetadataSource apiMetadataSource;
         private readonly IOnlineBeatmapMetadataSource localCachedMetadataSource;
 
-        public BeatmapUpdaterMetadataLookup(IAPIProvider api, Storage storage)
-            : this(new APIBeatmapMetadataSource(api), new LocalCachedBeatmapMetadataSource(storage))
+        public BeatmapUpdaterMetadataLookup(IAPIProvider api, LocalCachedBeatmapMetadataSource localMetadataCache)
+            : this(new APIBeatmapMetadataSource(api), localMetadataCache)
         {
         }
 
@@ -91,6 +90,14 @@ namespace osu.Game.Beatmaps
                 beatmapSet.Status = representative.BeatmapSetStatus ?? BeatmapOnlineStatus.None;
                 beatmapSet.DateRanked = representative.DateRanked;
                 beatmapSet.DateSubmitted = representative.DateSubmitted;
+
+                if (beatmapSet.OnlineOffset != representative.OnlineOffset)
+                {
+                    beatmapSet.OnlineOffset = representative.OnlineOffset;
+
+                    foreach (var beatmap in beatmapSet.Beatmaps)
+                        beatmap.UserSettings.Offset = 0;
+                }
             }
         }
 

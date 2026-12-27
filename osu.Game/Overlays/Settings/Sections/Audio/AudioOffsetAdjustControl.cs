@@ -2,6 +2,7 @@
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
+using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Diagnostics;
 using System.Linq;
@@ -11,6 +12,7 @@ using osu.Framework.Extensions.IEnumerableExtensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
+using osu.Framework.Localisation;
 using osu.Game.Configuration;
 using osu.Game.Extensions;
 using osu.Game.Graphics.UserInterfaceV2;
@@ -20,8 +22,19 @@ using osuTK;
 
 namespace osu.Game.Overlays.Settings.Sections.Audio
 {
-    public partial class AudioOffsetAdjustControl : CompositeDrawable
+    public partial class AudioOffsetAdjustControl : CompositeDrawable, IFilterable
     {
+        private const int notch_container_height = 10;
+
+        public IEnumerable<LocalisableString> FilterTerms => filterableGroup.FilterTerms;
+
+        public bool MatchingFilter
+        {
+            set => this.FadeTo(value ? 1 : 0);
+        }
+
+        public bool FilteringActive { get; set; }
+
         public Bindable<double> Current
         {
             get => current.Current;
@@ -34,6 +47,7 @@ namespace osu.Game.Overlays.Settings.Sections.Audio
 
         public readonly Bindable<double?> SuggestedOffset = new Bindable<double?>();
 
+        private SettingsFilterableGroup filterableGroup = null!;
         private Container<Circle> notchContainer = null!;
         private SettingsNote hintNote = null!;
         private RoundedButton applySuggestion = null!;
@@ -48,7 +62,7 @@ namespace osu.Game.Overlays.Settings.Sections.Audio
 
             RelativeSizeAxes = Axes.X;
             AutoSizeAxes = Axes.Y;
-            InternalChild = new FillFlowContainer
+            InternalChild = filterableGroup = new SettingsFilterableGroup
             {
                 RelativeSizeAxes = Axes.X,
                 AutoSizeAxes = Axes.Y,
@@ -76,7 +90,7 @@ namespace osu.Game.Overlays.Settings.Sections.Audio
                             {
                                 RelativeSizeAxes = Axes.X,
                                 Width = 0.5f,
-                                Height = 10,
+                                Height = notch_container_height,
                                 Anchor = Anchor.TopRight,
                                 Origin = Anchor.TopRight,
                                 Padding = new MarginPadding
@@ -161,14 +175,14 @@ namespace osu.Game.Overlays.Settings.Sections.Audio
                 applySuggestion.Enabled.Value = false;
                 notchContainer.Hide();
                 hintNote.Current.Value = new SettingsNote.Data(AudioSettingsStrings.SuggestedOffsetNote, SettingsNote.Type.Informational);
-                hintNote.MoveToY(0, 200, Easing.OutQuint);
+                hintNote.MoveToY(-SettingsSection.ITEM_SPACING_V2, 200, Easing.OutQuint);
             }
             else if (Math.Abs(SuggestedOffset.Value.Value - current.Value) < 1)
             {
                 applySuggestion.Enabled.Value = false;
                 notchContainer.Show();
                 hintNote.Current.Value = new SettingsNote.Data(AudioSettingsStrings.SuggestedOffsetCorrect(averageHitErrorHistory.Count), SettingsNote.Type.Informational);
-                hintNote.MoveToY(10, 200, Easing.OutQuint);
+                hintNote.MoveToY(notch_container_height, 200, Easing.OutQuint);
             }
             else
             {
@@ -177,7 +191,7 @@ namespace osu.Game.Overlays.Settings.Sections.Audio
                 hintNote.Current.Value =
                     new SettingsNote.Data(AudioSettingsStrings.SuggestedOffsetValueReceived(averageHitErrorHistory.Count, SuggestedOffset.Value.Value.ToStandardFormattedString(0)),
                         SettingsNote.Type.Informational);
-                hintNote.MoveToY(10, 200, Easing.OutQuint);
+                hintNote.MoveToY(notch_container_height, 200, Easing.OutQuint);
             }
         }
     }

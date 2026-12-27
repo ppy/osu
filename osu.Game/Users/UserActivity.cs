@@ -278,23 +278,8 @@ namespace osu.Game.Users
 
             public InLobby(MultiplayerRoom room)
             {
-                switch (room.Settings.MatchType)
-                {
-                    case MatchType.Matchmaking:
-                        RoomID = -1;
-                        RoomName = "Quick Play";
-                        break;
-
-                    case MatchType.RankedPlay:
-                        RoomID = -1;
-                        RoomName = "Ranked Play";
-                        break;
-
-                    default:
-                        RoomID = room.RoomID;
-                        RoomName = room.Settings.Name;
-                        break;
-                }
+                RoomID = room.RoomID;
+                RoomName = room.Settings.Name;
             }
 
             [SerializationConstructor]

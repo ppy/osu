@@ -28,6 +28,7 @@ using osu.Game.Screens.Edit;
 using osu.Game.Screens.Edit.Components;
 using osu.Game.Screens.Menu;
 using osu.Game.Screens.Play;
+using osu.Game.Screens.RankingV2;
 using osu.Game.Screens.Select;
 using osu.Game.Users;
 using osu.Game.Utils;
@@ -59,7 +60,7 @@ namespace osu.Game.Overlays.SkinEditor
         private readonly ExternalEditOverlay externalEditOverlay = new ExternalEditOverlay();
 
         [Resolved]
-        private OsuGame game { get; set; } = null!;
+        private OsuGame? game { get; set; }
 
         [Resolved]
         private MusicController music { get; set; } = null!;
@@ -72,6 +73,9 @@ namespace osu.Game.Overlays.SkinEditor
 
         [Resolved]
         private IBindable<WorkingBeatmap> beatmap { get; set; } = null!;
+
+        [Resolved]
+        private ScoreManager? scores { get; set; }
 
         private OsuScreen? lastTargetScreen;
         private InvokeOnDisposal? nestedInputManagerDisable;
@@ -212,6 +216,21 @@ namespace osu.Game.Overlays.SkinEditor
             }, new[] { typeof(Player), typeof(SoloSongSelect) });
         }
 
+        public void PresentResults() => performer?.PerformFromScreen(screen =>
+        {
+            if (State.Value != Visibility.Visible)
+                return;
+
+            if (screen is IResultsScreenV2)
+                return;
+
+            var anyScore = scores?.Query(s => !s.DeletePending && !string.IsNullOrEmpty(s.Hash));
+            if (anyScore == null)
+                return;
+
+            game?.PresentScore(anyScore, ScorePresentType.Results);
+        }, [typeof(IResultsScreenV2)]);
+
         protected override void Update()
         {
             base.Update();
@@ -249,16 +268,16 @@ namespace osu.Game.Overlays.SkinEditor
             {
                 Scheduler.AddOnce(updateScreenSizing);
 
-                game.Toolbar.Hide();
+                game?.Toolbar.Hide();
                 if (externalEditOverlay.State.Value != Visibility.Visible)
-                    game.CloseAllOverlays();
+                    game?.CloseAllOverlays();
             }
             else
             {
                 scalingContainer.SetCustomRect(null);
 
                 if (lastTargetScreen?.HideOverlaysOnEnter != true)
-                    game.Toolbar.Show();
+                    game?.Toolbar.Show();
             }
         }
 

@@ -21,7 +21,7 @@ namespace osu.Game.Graphics.Containers
     ///
     /// This container will also trigger beat events when the beat matching clock is paused at <see cref="TimingControlPoint.DEFAULT"/>'s BPM.
     /// </remarks>
-    public abstract partial class BeatSyncedContainer : Container
+    public partial class BeatSyncedContainer : Container
     {
         private int lastBeat;
 
@@ -33,7 +33,7 @@ namespace osu.Game.Graphics.Containers
         /// The amount of time before a beat we should fire <see cref="OnNewBeat(int, TimingControlPoint, EffectControlPoint, ChannelAmplitudes)"/>.
         /// This allows for adding easing to animations that may be synchronised to the beat.
         /// </summary>
-        protected double EarlyActivationMilliseconds;
+        public double EarlyActivationMilliseconds { get; set; }
 
         /// <summary>
         /// While this container automatically applied an animation delay (meaning any animations inside a <see cref="OnNewBeat"/> implementation will
@@ -41,7 +41,7 @@ namespace osu.Game.Graphics.Containers
         ///
         /// By setting this to false, cases where the event is to be fired more than <see cref="MISTIMED_ALLOWANCE"/> from the related beat will be skipped.
         /// </summary>
-        protected bool AllowMistimedEventFiring = true;
+        public bool AllowMistimedEventFiring { get; set; } = true;
 
         /// <summary>
         /// The maximum deviance from the actual beat that an <see cref="OnNewBeat"/> can fire when <see cref="AllowMistimedEventFiring"/> is set to false.
@@ -89,6 +89,8 @@ namespace osu.Game.Graphics.Containers
         [Resolved]
         protected IBeatSyncProvider BeatSyncSource { get; private set; } = null!;
 
+        public event Action? NewBeat;
+
         protected virtual void OnNewBeat(int beatIndex, TimingControlPoint timingPoint, EffectControlPoint effectPoint, ChannelAmplitudes amplitudes)
         {
         }
@@ -98,6 +100,7 @@ namespace osu.Game.Graphics.Containers
             IsBeatSyncedWithTrack = BeatSyncSource.Clock.IsRunning;
 
             double currentTrackTime;
+            double minimumBeatLength = MinimumBeatLength;
 
             if (IsBeatSyncedWithTrack)
             {
@@ -108,7 +111,12 @@ namespace osu.Game.Graphics.Containers
                 // But other cases like the osu! logo at the main menu won't correctly have this rate information.
                 // We can adjust here to ensure the applied early activation always matches expectations.
                 if (Clock.Rate > 0)
-                    early *= BeatSyncSource.Clock.Rate / Clock.Rate;
+                {
+                    double adjust = BeatSyncSource.Clock.Rate / Clock.Rate;
+
+                    early *= adjust;
+                    minimumBeatLength *= adjust;
+                }
 
                 currentTrackTime = BeatSyncSource.Clock.CurrentTime + early;
 
@@ -127,7 +135,7 @@ namespace osu.Game.Graphics.Containers
 
             double beatLength = TimingPoint.BeatLength / Divisor;
 
-            while (beatLength < MinimumBeatLength)
+            while (beatLength < minimumBeatLength)
                 beatLength *= 2;
 
             int beatIndex = (int)((currentTrackTime - TimingPoint.Time) / beatLength) - (TimingPoint.OmitFirstBarLine ? 1 : 0);
@@ -150,7 +158,10 @@ namespace osu.Game.Graphics.Containers
             if (AllowMistimedEventFiring || Math.Abs(TimeSinceLastBeat) < MISTIMED_ALLOWANCE)
             {
                 using (BeginDelayedSequence(-TimeSinceLastBeat))
+                {
+                    Schedule(() => NewBeat?.Invoke());
                     OnNewBeat(beatIndex, TimingPoint, EffectPoint, BeatSyncSource.CurrentAmplitudes);
+                }
             }
 
             lastBeat = beatIndex;

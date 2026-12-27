@@ -16,6 +16,7 @@ using osu.Game.Overlays;
 using osu.Game.Overlays.Mods;
 using osu.Game.Screens;
 using osu.Game.Screens.Footer;
+using osuTK.Input;
 
 namespace osu.Game.Tests.Visual.Navigation
 {
@@ -299,6 +300,52 @@ namespace osu.Game.Tests.Visual.Navigation
             AddStep("press back again", () => screenFooter.ChildrenOfType<ScreenBackButton>().Single().TriggerClick());
             AddAssert("overlay hidden", () => screen.Overlay.State.Value, () => Is.EqualTo(Visibility.Hidden));
             AddAssert("screen still shown", () => screen.IsCurrentScreen(), () => Is.True);
+        }
+
+        [Test]
+        public void TestKeyboardNavigation()
+        {
+            PushAndConfirm(() => new TestScreen
+            {
+                FooterContent =
+                {
+                    Value = ScreenFooterContent.Argon(null, () =>
+                    [
+                        new ShearedButton
+                        {
+                            Text = "Button One",
+                            Width = 150,
+                            Action = () =>
+                            {
+                                Game.ScreenStack.Push(new TestScreen
+                                {
+                                    FooterContent =
+                                    {
+                                        Value = ScreenFooterContent.Argon(null, () =>
+                                        [
+                                            new ShearedButton
+                                            {
+                                                Text = "Button Two",
+                                                Width = 150,
+                                            }
+                                        ]),
+                                    },
+                                });
+                            }
+                        }
+                    ]),
+                },
+            });
+
+            AddUntilStep("button one shown", () => screenFooter.ChildrenOfType<ShearedButton>().First().Text.ToString(), () => Is.EqualTo("Button One"));
+
+            AddStep("press enter", () => InputManager.Key(Key.Enter));
+
+            AddUntilStep("button two shown", () => screenFooter.ChildrenOfType<ShearedButton>().First().Text.ToString(), () => Is.EqualTo("Button Two"));
+
+            AddStep("press escape", () => InputManager.Key(Key.Escape));
+
+            AddUntilStep("button one shown", () => screenFooter.ChildrenOfType<ShearedButton>().First().Text.ToString(), () => Is.EqualTo("Button One"));
         }
 
         private void pushSubScreenAndConfirm(Func<TestScreenWithSubScreen> target, Func<Screen> newScreen)
