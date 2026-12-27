@@ -4,9 +4,12 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using osu.Framework.Allocation;
+using osu.Framework.Audio;
 using osu.Framework.Bindables;
 using osu.Framework.Extensions;
+using osu.Framework.Extensions.LocalisationExtensions;
 using osu.Framework.Graphics;
+using osu.Framework.Graphics.Audio;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
 using osu.Game.Configuration;
@@ -38,6 +41,8 @@ namespace osu.Game.Screens.RankingV2.Argon
         [Resolved]
         private UserLookupCache userLookupCache { get; set; } = null!;
 
+        private readonly Bindable<bool> prefer24HourTime = new BindableBool();
+
         private CancellationTokenSource? userLookupCancellation;
 
         private Container content = null!;
@@ -47,11 +52,19 @@ namespace osu.Game.Screens.RankingV2.Argon
         private OsuSpriteText usernameText = null!;
         private OsuSpriteText achievedOnText = null!;
 
-        [BackgroundDependencyLoader]
-        private void load(OverlayColourProvider colourProvider)
+        private DrawableSample? popInSample;
+
+        public ArgonPlayerInfoPanel()
         {
+            // default size specifications must reside in constructor specifically so that users can customise them
+            // putting them in BDL will lead to user values getting overridden by defaults
             Width = ArgonBeatmapInfoPanel.WIDTH;
             Height = height;
+        }
+
+        [BackgroundDependencyLoader]
+        private void load(OverlayColourProvider colourProvider, OsuConfigManager configManager, AudioManager audio)
+        {
             InternalChild = content = new Container
             {
                 RelativeSizeAxes = Axes.Both,
@@ -169,13 +182,21 @@ namespace osu.Game.Screens.RankingV2.Argon
                             },
                         },
                     },
+                    popInSample = new DrawableSample(audio.Samples.Get(@"Results/V2/rank-swoosh-in"))
+                    {
+                        Balance = { Value = -OsuGameBase.SFX_STEREO_STRENGTH },
+                        Frequency = { Value = 1.75f },
+                        Volume = { Value = 0.3f },
+                    },
                 ],
             };
+            configManager.BindWith(OsuSetting.Prefer24HourTime, prefer24HourTime);
         }
 
         protected override void LoadComplete()
         {
             base.LoadComplete();
+            prefer24HourTime.BindValueChanged(_ => updateDate());
             score.BindValueChanged(_ => updateState(), true);
         }
 
@@ -199,7 +220,13 @@ namespace osu.Game.Screens.RankingV2.Argon
             }
 
             usernameText.Text = score.Value.User.Username;
-            achievedOnText.Text = ResultsScreenStrings.AchievedOnDate(score.Value.Date);
+            updateDate();
+        }
+
+        private void updateDate()
+        {
+            var timeText = score.Value.Date.ToLocalTime().ToLocalisableString(prefer24HourTime.Value ? @"d MMMM yyyy HH:mm" : @"d MMMM yyyy h:mm tt");
+            achievedOnText.Text = ResultsScreenStrings.AchievedOnDate(timeText);
         }
 
         private bool userHasUsableAssets(IUser user, [NotNullWhen(true)] out APIUser? result)
@@ -224,7 +251,7 @@ namespace osu.Game.Screens.RankingV2.Argon
 
         #region IAnimatableSkinnable
 
-        [SettingSource(typeof(SkinnableComponentStrings), nameof(SkinnableComponentStrings.AnimationSequence))]
+        [SettingSource(typeof(SkinnableComponentStrings), nameof(SkinnableComponentStrings.ScreenAnimationGroup), nameof(SkinnableComponentStrings.ScreenAnimationGroupDescription))]
         public BindableInt GroupNumber { get; } = new BindableInt(1)
         {
             MinValue = 0,
@@ -242,11 +269,12 @@ namespace osu.Game.Screens.RankingV2.Argon
             content.FadeOut()
                    .MoveToOffset(new Vector2(-50, 0));
 
-            using (BeginAbsoluteSequence(startTime))
+            using (BeginAbsoluteSequence(startTime - ArgonScoreRankDisplay.TRANSITION_OVERLAP))
             {
                 content.FadeIn(transition_duration, Easing.OutQuint)
                        .MoveToOffset(new Vector2(50, 0), transition_duration, Easing.OutQuint);
 
+                Schedule(() => popInSample?.Play());
                 return content.LatestTransformEndTime;
             }
         }

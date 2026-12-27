@@ -456,19 +456,23 @@ namespace osu.Game.Rulesets.Mania
                 if (score is IScoreWithReplayData scoreWithReplayData)
                     yield return new TimingStatisticsPanel(scoreWithReplayData);
 
-                // TODO: performance breakdown
+                yield return new PerformanceBreakdownChartV2();
             }
 
             IEnumerable<Drawable> rightColumn()
             {
                 if (score is not IScoreWithReplayData scoreWithReplayData || scoreWithReplayData.HitEvents.Count == 0)
                 {
-                    yield return new MessagePlaceholder(ResultsScreenStrings.NoReplayDataPlaceholder);
+                    yield return new MessagePlaceholder(ResultsScreenStrings.NoReplayDataPlaceholder)
+                    {
+                        AutoSizeAxes = Axes.None,
+                        Height = 300,
+                    };
 
                     yield break;
                 }
 
-                yield return new StatisticItemPanel("Timing Distribution")
+                yield return new StatisticItemPanel(ResultsScreenStrings.TimingDistributionGraphPanelHeader)
                 {
                     Child = new HitEventTimingDistributionGraph(scoreWithReplayData.HitEvents)
                     {
@@ -476,7 +480,8 @@ namespace osu.Game.Rulesets.Mania
                         Height = 200,
                     },
                 };
-                // TODO: health graph
+
+                yield return new HealthGraphPanel(scoreWithReplayData);
             }
 
             return new ExtendedRankingRulesetContent(

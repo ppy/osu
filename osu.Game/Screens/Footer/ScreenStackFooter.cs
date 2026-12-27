@@ -41,19 +41,19 @@ namespace osu.Game.Screens.Footer
 
         private readonly ScreenStackTracker screenTracker;
 
-        public ScreenStackFooter(ScreenStack screenStack, ScreenFooter.BackReceptor? backReceptor = null)
+        public ScreenStackFooter(ScreenStack screenStack, ScreenFooter.InputReceptor? inputReceptor = null)
         {
             RelativeSizeAxes = Axes.Both;
 
             InternalChildren = new Drawable[]
             {
-                BackButton = new BackButton(backReceptor)
+                BackButton = new BackButton(inputReceptor)
                 {
                     Anchor = Anchor.BottomLeft,
                     Origin = Anchor.BottomLeft,
                     Action = () => BackButtonPressed?.Invoke(),
                 },
-                Footer = new ScreenFooter(backReceptor)
+                Footer = new ScreenFooter(inputReceptor)
                 {
                     RequestLogoInFront = v => RequestLogoInFront?.Invoke(v),
                     BackButtonPressed = () => BackButtonPressed?.Invoke()
@@ -96,7 +96,17 @@ namespace osu.Game.Screens.Footer
 
         private void footerContentChanged()
         {
-            switch (footerContent.Value.Mode)
+            // Make a copy of the content so that the later `OnLoadComplete` at the end
+            // of this method doesn't potentially receive incorrect content because the
+            // one inside the bindable has changed.
+            // This can happen if the content is set first in the constructor, and then
+            // a second time sometime before or during `LoadComplete`.
+            ScreenFooterContent content = footerContent.Value;
+
+            // Reset whenever footer content changes else this could get stuck in a disabled state.
+            Footer.BackButton.Enabled.Value = true;
+
+            switch (content.Mode)
             {
                 case ScreenFooterContent.FooterMode.None:
                     Footer.SetButtons([], [], Direction.Vertical);
@@ -107,12 +117,13 @@ namespace osu.Game.Screens.Footer
                 case ScreenFooterContent.FooterMode.Legacy:
                     Footer.SetButtons([], [], Direction.Vertical);
                     Footer.Hide();
-                    BackButton.State.Value = footerContent.Value.BackButton ? Visibility.Visible : Visibility.Hidden;
+                    BackButton.State.Value = content.BackButton ? Visibility.Visible : Visibility.Hidden;
                     break;
 
                 case ScreenFooterContent.FooterMode.Argon:
                     BackButton.State.Value = Visibility.Hidden;
                     Footer.Show();
+                    Footer.BackButton.Enabled.Value = content.BackButton;
 
                     var osuScreen = screenTracker.LeadingScreen as OsuScreen;
                     Debug.Assert(osuScreen != null);
@@ -124,7 +135,7 @@ namespace osu.Game.Screens.Footer
                     // however, the buttons cannot be reliably constructed at this time because the screen is possibly not loaded yet,
                     // and so buttons created at this time may not be hooked up to screen contents properly.
                     // therefore settle for the next best thing. consumers who set the actions to return empty arrays have only themselves to blame.
-                    bool anyNewButtons = footerContent.Value.LeftButtons != null || footerContent.Value.RightButtons != null;
+                    bool anyNewButtons = content.LeftButtons != null || footerContent.Value.RightButtons != null;
 
                     var direction = anyOldButtons && anyNewButtons ? Direction.Horizontal : Direction.Vertical;
 
@@ -143,8 +154,15 @@ namespace osu.Game.Screens.Footer
 
             void updateFooterButtons(OsuScreen osuScreen, Direction direction)
             {
-                var leftButtons = footerContent.Value.LeftButtons?.Invoke().ToArray() ?? [];
-                var rightButtons = footerContent.Value.RightButtons?.Invoke().ToArray() ?? [];
+                // Bail if bindable value changed since the parent function was called,
+                // so that no unnecessary button animations are played.
+                // The newly updated bindable will fire the change handle again, which
+                // will handle them.
+                if (content != footerContent.Value)
+                    return;
+
+                var leftButtons = content.LeftButtons?.Invoke().ToArray() ?? [];
+                var rightButtons = content.RightButtons?.Invoke().ToArray() ?? [];
 
                 osuScreen.LoadComponentsAgainstScreenDependencies(leftButtons);
                 osuScreen.LoadComponentsAgainstScreenDependencies(rightButtons);

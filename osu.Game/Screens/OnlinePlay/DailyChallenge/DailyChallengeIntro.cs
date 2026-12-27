@@ -24,6 +24,7 @@ using osu.Game.Overlays;
 using osu.Game.Resources.Localisation.Web;
 using osu.Game.Rulesets;
 using osu.Game.Scoring;
+using osu.Game.Screens.Footer;
 using osu.Game.Screens.OnlinePlay.Match;
 using osu.Game.Screens.Play.HUD;
 using osuTK;
@@ -92,6 +93,8 @@ namespace osu.Game.Screens.OnlinePlay.DailyChallenge
         {
             this.room = room;
             item = room.Playlist.Single();
+
+            FooterContent.Value = ScreenFooterContent.Argon();
 
             ValidForResume = false;
 
@@ -340,7 +343,7 @@ namespace osu.Game.Screens.OnlinePlay.DailyChallenge
             if (config.Get<bool>(OsuSetting.AutomaticallyDownloadMissingBeatmaps))
             {
                 if (!beatmapManager.IsAvailableLocally(beatmap))
-                    beatmapDownloader.Download(beatmap.BeatmapSet!, config.Get<bool>(OsuSetting.PreferNoVideo));
+                    beatmapDownloader.Download(beatmap.BeatmapSet!, isAutomaticDownload: true);
             }
 
             dateWindupSample = audio.Samples.Get(@"DailyChallenge/date-windup");

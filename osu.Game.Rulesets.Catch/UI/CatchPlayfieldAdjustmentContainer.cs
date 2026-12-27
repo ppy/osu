@@ -1,10 +1,9 @@
 // Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
-using System;
-using osu.Framework.Allocation;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
+using osu.Game.Graphics;
 using osu.Game.Rulesets.UI;
 using osuTK;
 
@@ -17,8 +16,6 @@ namespace osu.Game.Rulesets.Catch.UI
         protected override Container<Drawable> Content => content;
         private readonly Container content;
 
-        private readonly Container scaleContainer;
-
         public CatchPlayfieldAdjustmentContainer()
         {
             const float base_game_width = 1024f;
@@ -30,7 +27,7 @@ namespace osu.Game.Rulesets.Catch.UI
             Anchor = Anchor.Centre;
             Origin = Anchor.Centre;
 
-            InternalChild = scaleContainer = new Container
+            InternalChild = new ScaleRestrainingContainer(unapplyUIScale: false)
             {
                 Anchor = Anchor.Centre,
                 Origin = Anchor.Centre,
@@ -58,19 +55,6 @@ namespace osu.Game.Rulesets.Catch.UI
                     },
                 }
             };
-        }
-
-        [BackgroundDependencyLoader]
-        private void load(OsuGame? osuGame)
-        {
-            if (osuGame != null)
-            {
-                // on mobile platforms where the base aspect ratio is wider, the catch playfield
-                // needs to be scaled down to remain playable.
-                const float base_aspect_ratio = 1024f / 768f;
-                float aspectRatio = osuGame.ScalingContainerTargetDrawSize.X / osuGame.ScalingContainerTargetDrawSize.Y;
-                scaleContainer.Scale = new Vector2(Math.Min(1, base_aspect_ratio / aspectRatio));
-            }
         }
 
         /// <summary>

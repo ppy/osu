@@ -5,14 +5,18 @@ using System.Linq;
 using NUnit.Framework;
 using osu.Framework.Allocation;
 using osu.Framework.Graphics.Containers;
+using osu.Framework.Testing;
 using osu.Framework.Utils;
 using osu.Game.Beatmaps;
 using osu.Game.Database;
+using osu.Game.Graphics.UserInterface;
+using osu.Game.Localisation;
 using osu.Game.Overlays.SkinEditor;
 using osu.Game.Rulesets;
 using osu.Game.Rulesets.Scoring;
 using osu.Game.Scoring;
 using osu.Game.Screens.RankingV2;
+using osu.Game.Screens.RankingV2.Legacy;
 using osu.Game.Skinning;
 using osu.Game.Tests.Resources;
 using osu.Game.Tests.Visual.Ranking;
@@ -52,7 +56,34 @@ namespace osu.Game.Tests.Visual.RankingV2
         }
 
         [Test]
-        public void TestDisplay()
+        public void TestBasic()
+        {
+            AddStep("create screen", () =>
+            {
+                SoloResultsScreenV2 soloResults;
+                SkinEditorOverlay skinEditor;
+
+                skins.CurrentSkinInfo.SetDefault();
+
+                LoadScreen(soloResults = new SoloResultsScreenV2(createTestScore())
+                {
+                    CanRetry = true,
+                    AllowWatchingReplay = true,
+                    IsLocalPlay = true,
+                });
+                // dodgy as hell but it's annoying to set this up otherwise.
+                // TL;DR: the intention is to add the skin editor *outside* of the scaling container
+                // but tricks like `base.Content.Add()` don't work here because that is *inside* the scaling container already
+                // which makes the skin editor look broken
+                ((Container)ScalingContainer.Parent!).Add(skinEditor = new SkinEditorOverlay(ScalingContainer));
+                skinEditor.SetTarget(soloResults);
+
+                soloResults.StartAnimating();
+            });
+        }
+
+        [Test]
+        public void TestStates()
         {
             SoloResultsScreenV2 soloResults = null!;
             SkinEditorOverlay skinEditor = null!;
@@ -60,7 +91,12 @@ namespace osu.Game.Tests.Visual.RankingV2
             AddStep("create screen", () =>
             {
                 var score = createTestScore();
-                LoadScreen(soloResults = new SoloResultsScreenV2(score));
+                LoadScreen(soloResults = new SoloResultsScreenV2(score)
+                {
+                    CanRetry = true,
+                    AllowWatchingReplay = true,
+                    IsLocalPlay = true,
+                });
                 // dodgy as hell but it's annoying to set this up otherwise.
                 // TL;DR: the intention is to add the skin editor *outside* of the scaling container
                 // but tricks like `base.Content.Add()` don't work here because that is *inside* the scaling container already
@@ -74,6 +110,31 @@ namespace osu.Game.Tests.Visual.RankingV2
             AddStep("start animating", () => soloResults.StartAnimating());
             AddStep("finish animating", () => soloResults.FinishAnimating());
             AddToggleStep("toggle skin editor", b => skinEditor.State.Value = b ? Visibility.Visible : Visibility.Hidden);
+        }
+
+        [Test]
+        public void TestWatchReplayButtonAvailability()
+        {
+            SoloResultsScreenV2 soloResults = null!;
+
+            AddStep("set legacy skin", () => skins.CurrentSkinInfo.Value = skins.DefaultClassicSkin.SkinInfo);
+            AddStep("create screen", () =>
+            {
+                var score = createTestScore();
+                LoadScreen(soloResults = new SoloResultsScreenV2(score)
+                {
+                    CanRetry = true,
+                    AllowWatchingReplay = true,
+                    IsLocalPlay = true,
+                });
+            });
+            AddUntilStep("legacy watch replay button visible", () => soloResults.ChildrenOfType<LegacyRankingWatchReplayButton>().SingleOrDefault()?.Alpha, () => Is.EqualTo(1));
+
+            AddStep("scroll to more statistics", () => soloResults.SetExtendedView(ExtendedResultsView.MoreStatistics));
+            AddUntilStep("watch replay button present and enabled", () => this.ChildrenOfType<ShearedButtonWithIcon>().Any(b => b.Text == ResultsScreenStrings.WatchReplayFooterButtonText && b.Enabled.Value));
+
+            AddStep("scroll back up", () => soloResults.SetExtendedView(null));
+            AddAssert("legacy watch replay button visible", () => soloResults.ChildrenOfType<LegacyRankingWatchReplayButton>().Single().Alpha, () => Is.EqualTo(1));
         }
 
         private IScoreInfo createTestScore()
@@ -93,6 +154,8 @@ namespace osu.Game.Tests.Visual.RankingV2
 
             score.BeatmapInfo = Beatmap.Value.BeatmapInfo;
             score.MaxCombo = RNG.NextBool() ? score.GetMaximumAchievableCombo() : 999;
+
+            score.HasOnlineReplay = true;
 
             for (int i = 0; i < 500; ++i)
                 score.HealthGraph.Add(new HealthValue(1500 * i, RNG.NextDouble()));

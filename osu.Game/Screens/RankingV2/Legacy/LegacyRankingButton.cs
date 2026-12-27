@@ -95,6 +95,15 @@ namespace osu.Game.Screens.RankingV2.Legacy
             : base(@"ranking-retry", @"pause-retry")
         {
         }
+
+        [BackgroundDependencyLoader]
+        private void load(IResultsScreenV2? results)
+        {
+            if (results?.CanRetry == true)
+                Action = () => results.PerformRetry(quick: false);
+            else
+                Alpha = 0;
+        }
     }
 
     public partial class LegacyRankingWatchReplayButton : LegacyRankingButton
@@ -103,6 +112,25 @@ namespace osu.Game.Screens.RankingV2.Legacy
         public LegacyRankingWatchReplayButton()
             : base(@"ranking-replay", @"pause-replay")
         {
+        }
+
+        private readonly IBindable<bool> canWatchReplay = new BindableBool(true);
+
+        [BackgroundDependencyLoader]
+        private void load(IResultsScreenV2? results)
+        {
+            if (results != null)
+            {
+                canWatchReplay.BindTo(results.CanWatchReplay);
+                Action = results.WatchReplay;
+            }
+        }
+
+        protected override void LoadComplete()
+        {
+            base.LoadComplete();
+
+            canWatchReplay.BindValueChanged(val => Alpha = val.NewValue ? 1 : 0, true);
         }
     }
 }

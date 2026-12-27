@@ -5,8 +5,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using osu.Framework.Allocation;
+using osu.Framework.Audio;
 using osu.Framework.Bindables;
 using osu.Framework.Graphics;
+using osu.Framework.Graphics.Audio;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Effects;
 using osu.Framework.Graphics.Shapes;
@@ -22,47 +24,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
 {
     public partial class TierProgressBar : Container
     {
-        private readonly Bindable<MatchmakingUserStats> currentState = new Bindable<MatchmakingUserStats>();
-        private readonly BindableFloat currentRatingInstantaneous = new BindableFloat();
-
-        public required IReadOnlyList<APIRankedPlayDivision> Divisions
-        {
-            private get;
-            set
-            {
-                if (Transforms.Any() || segmentFlow.Transforms.Any())
-                    throw new InvalidOperationException("Cannot set divisions while a transform is in progress.");
-
-                field = value;
-
-                int ratingClamped = Math.Clamp(currentState.Value.Rating, lowerBound, upperBound);
-
-                // This is mostly a sanity check, even if we were to update divisions
-                // mid-session, it shouldn't be possible for someone's rating to end up
-                // outside the division bounds.
-                currentState.Value = currentState.Value with { Rating = ratingClamped };
-                currentRatingInstantaneous.Value = ratingClamped;
-
-                segmentFlow.Clear();
-
-                // Insert a blank/grayed out segment starting at 0 rating and ending
-                // at the beginning of the first real division. This is done so that
-                // there is no empty space on the left side of the drawable for low
-                // ratings.
-                segmentFlow.Add(new Segment(lowerBound - 1));
-
-                segmentFlow.AddRange(Divisions.Select(d => new DivisionSegment(d)
-                {
-                    CurrentRating = { BindTarget = currentRatingInstantaneous },
-                }));
-
-                // Similarly, insert a blank segment at the end of the progress bar
-                // to fill the empty space that would otherwise be shown at high ratings.
-                segmentFlow.Add(new Segment(displayed_rating_range));
-
-                updateSegmentSizes();
-            }
-        }
+        public required IReadOnlyList<APIRankedPlayDivision> Divisions { get; init; }
 
         /// <summary>
         /// The initial state that should be displayed upon load.
@@ -72,9 +34,22 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
         /// rating, for instance on a results screen, when it should animate
         /// from the old rating to the new one after a completed match.
         /// </remarks>
-        public MatchmakingUserStats? InitialState { private get; init; }
+        public MatchmakingUserStats? InitialState
+        {
+            init
+            {
+                if (value == null)
+                    return;
+
+                currentState.Value = value.Value;
+                currentRatingInstantaneous.Value = currentState.Value.Rating;
+            }
+        }
 
         private const int displayed_rating_range = 800;
+
+        private readonly Bindable<MatchmakingUserStats> currentState = new Bindable<MatchmakingUserStats>();
+        private readonly BindableFloat currentRatingInstantaneous = new BindableFloat();
 
         // Should we assume that ratings in the provided list of divisions
         // are always continuous? The list is coming from a trusted source
@@ -94,6 +69,11 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
         private readonly RatingToNextDivisionDisplay nextDivDisplay;
 
         private readonly LayoutValue layout = new LayoutValue(Invalidation.DrawSize);
+
+        /// <summary>
+        /// Whether to play samples and additional fla
+        /// </summary>
+        public readonly Bindable<bool> WithFlair = new Bindable<bool>(true);
 
         public TierProgressBar()
         {
@@ -148,9 +128,17 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
         }
 
         [BackgroundDependencyLoader]
-        private void load(OverlayColourProvider colourProvider)
+        private void load(OverlayColourProvider colourProvider, AudioManager audio)
         {
             background.Colour = colourProvider.Background5;
+
+            createDivisionSegments();
+            updateDivisionSegmentSizes();
+
+            AddInternal(tickSample = new DrawableSample(audio.Samples.Get(@"Multiplayer/Matchmaking/Ranked/rank-tier-xp")));
+            tickSample.Frequency.BindTo(tickPlaybackPitch);
+
+            currentRatingInstantaneous.ValueChanged += playRatingChangeAudioFeedback;
         }
 
         protected override void Update()
@@ -165,19 +153,37 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
                 // so we can no longer rely on it after a resize.
                 FinishTransforms(true);
 
-                updateSegmentSizes();
+                updateDivisionSegmentSizes();
                 layout.Validate();
             }
         }
 
-        protected override void LoadComplete()
+        private void createDivisionSegments()
         {
-            base.LoadComplete();
+            // Clamp displayed rating to division bounds so that the component
+            // doesn't display an invalid state if an initial state isn't provided.
+            int ratingClamped = Math.Clamp(currentState.Value.Rating, lowerBound, upperBound);
 
-            currentState.Value = InitialState ?? new MatchmakingUserStats(Divisions[0].StartRating, 150, null);
-            currentRatingInstantaneous.Value = currentState.Value.Rating;
+            currentState.Value = currentState.Value with { Rating = ratingClamped };
+            currentRatingInstantaneous.Value = ratingClamped;
 
-            updateSegmentSizes();
+            segmentFlow.Clear();
+
+            // Insert a blank/grayed out segment starting at 0 rating and ending
+            // at the beginning of the first real division. This is done so that
+            // there is no empty space on the left side of the drawable for low
+            // ratings.
+            segmentFlow.Add(new Segment(lowerBound - 1));
+
+            segmentFlow.AddRange(Divisions.Select(d => new DivisionSegment(d)
+            {
+                WithFlair = { BindTarget = WithFlair },
+                CurrentRating = { BindTarget = currentRatingInstantaneous },
+            }));
+
+            // Similarly, insert a blank segment at the end of the progress bar
+            // to fill the empty space that would otherwise be shown at high ratings.
+            segmentFlow.Add(new Segment(displayed_rating_range));
         }
 
         private const int rating_change_duration = 1600;
@@ -188,7 +194,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
 
         private static readonly IEasingFunction next_div_display_fade = new CubicBezierEasingFunction(0.5, 0, 0.5, 1);
 
-        public void UpdateState(MatchmakingUserStats newState)
+        public void UpdateState(MatchmakingUserStats newState) // TODO: why isn't this a bindable?
         {
             if (newState.Rating < lowerBound || newState.Rating > upperBound)
                 throw new ArgumentException("Rating is outside the division bounds.");
@@ -200,6 +206,8 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
             IEasingFunction flowEasing = Math.Abs(currentState.Value.Rating - newState.Rating) <= 300
                 ? flow_easing_small_change
                 : flow_easing;
+
+            playChangeSample(newState.Rating - currentState.Value.Rating);
 
             currentState.Value = newState;
 
@@ -218,7 +226,7 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
                 .FadeIn(200, next_div_display_fade);
         }
 
-        private void updateSegmentSizes()
+        private void updateDivisionSegmentSizes()
         {
             // We want the amount of displayed divisions/segments to remain consistent
             // regardless of screen dimensions.
@@ -244,5 +252,41 @@ namespace osu.Game.Screens.OnlinePlay.Matchmaking.Queue
             float filledBarLength = rating * widthPerRating;
             return -filledBarLength + segmentWindow.DrawWidth / 2;
         }
+
+        #region sound design
+
+        private double sampleLastPlaybackTime;
+        private float lastTickValue;
+        private readonly Bindable<double> tickPlaybackPitch = new Bindable<double>();
+        private DrawableSample? tickSample;
+
+        private void playRatingChangeAudioFeedback(ValueChangedEvent<float> obj)
+        {
+            if (!WithFlair.Value || Time.Current - sampleLastPlaybackTime <= 30)
+                return;
+
+            if (Math.Abs(obj.NewValue - lastTickValue) < 1)
+                return;
+
+            tickSample?.Play();
+
+            sampleLastPlaybackTime = Time.Current;
+            lastTickValue = obj.NewValue;
+        }
+
+        private void playChangeSample(int change)
+        {
+            if (!WithFlair.Value)
+                return;
+
+            int distance = Math.Abs(change);
+            double pitchChangeAmount = Math.Min(1, (double)distance / displayed_rating_range);
+            double targetPitch = Math.Clamp(change > 0 ? 1 + pitchChangeAmount : 1 - pitchChangeAmount, 0.7f, 3f);
+
+            tickPlaybackPitch.Value = 1;
+            this.TransformBindableTo(tickPlaybackPitch, targetPitch, rating_change_duration, rating_change_easing);
+        }
+
+        #endregion
     }
 }

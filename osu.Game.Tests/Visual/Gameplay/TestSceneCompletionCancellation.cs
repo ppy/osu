@@ -13,7 +13,7 @@ using osu.Game.Beatmaps;
 using osu.Game.Rulesets;
 using osu.Game.Rulesets.Osu.Objects;
 using osu.Game.Scoring;
-using osu.Game.Screens.Ranking;
+using osu.Game.Screens;
 using osu.Game.Storyboards;
 using osuTK;
 
@@ -128,7 +128,7 @@ namespace osu.Game.Tests.Visual.Gameplay
         {
             public bool ResultsCreated { get; private set; }
 
-            protected override ResultsScreen CreateResults(ScoreInfo score)
+            protected override IOsuScreen CreateResults(ScoreInfo score)
             {
                 var results = base.CreateResults(score);
                 ResultsCreated = true;

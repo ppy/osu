@@ -2,6 +2,7 @@
 // See the LICENCE file in the repository root for full licence text.
 
 using System;
+using System.Globalization;
 using System.Linq;
 using NUnit.Framework;
 using osu.Framework.Allocation;
@@ -22,7 +23,7 @@ namespace osu.Game.Tests.Visual.UserInterface
     public partial class TestSceneScoreAttributeText : OsuTestScene
     {
         [Cached(typeof(IBindable<IScoreInfo>))]
-        private Bindable<IScoreInfo> score = new Bindable<IScoreInfo>();
+        private readonly Bindable<IScoreInfo> score = new Bindable<IScoreInfo>();
 
         [Resolved]
         private OsuConfigManager configManager { get; set; } = null!;
@@ -38,8 +39,16 @@ namespace osu.Game.Tests.Visual.UserInterface
                 scoreInfo.Date = new DateTimeOffset(2026, 10, 16, 9, 30, 0, TimeSpan.FromHours(2));
                 scoreInfo.Mods =
                 [
-                    new OsuModHidden(),
-                    new OsuModDoubleTime { SpeedChange = { Value = 1.3 } },
+                    new OsuModHidden
+                    {
+                        OnlyFadeApproachCircles = { Value = true },
+                    },
+                    new OsuModDoubleTime
+                    {
+                        SpeedChange = { Value = 1.3 },
+                        AdjustPitch = { Value = true },
+                    },
+                    new OsuModClassic(),
                 ];
                 scoreInfo.PP = 134;
                 score.Value = scoreInfo;
@@ -57,14 +66,26 @@ namespace osu.Game.Tests.Visual.UserInterface
         [TestCase(ScoreAttribute.Username, "Played by: peppy")]
         [TestCase(ScoreAttribute.MaxCombo, "Max Combo: 999x")]
         [TestCase(ScoreAttribute.Accuracy, "Accuracy: 95.00%")]
-        [TestCase(ScoreAttribute.Date, "Date: 10/16/2026 09:30:00")]
         [TestCase(ScoreAttribute.PP, "Performance: 134pp")]
         [TestCase(ScoreAttribute.Rank, "Rank: S")]
-        [TestCase(ScoreAttribute.Mods, "Mods: HD, DT (Speed change: 1.30x)")]
+        [TestCase(ScoreAttribute.Mods, "Mods: DT (Speed change: 1.30x, Adjust pitch: On), HD (Only fade approach circles: On), CL")]
         public void TestAttributeDisplay(ScoreAttribute attribute, string expectedText)
         {
             AddStep($"set attribute: {attribute}", () => text.Attribute.Value = attribute);
             AddAssert("check correct text", getText, () => Is.EqualTo(expectedText));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TestDateAttributeDisplay(bool use24HourTime)
+        {
+            AddStep("set 24 hour mode", () => configManager.SetValue(OsuSetting.Prefer24HourTime, use24HourTime));
+            AddStep($"set attribute: {ScoreAttribute.Date}", () => text.Attribute.Value = ScoreAttribute.Date);
+            AddAssert("check correct text", getText, () =>
+            {
+                string expectedDate = score.Value.Date.ToLocalTime().ToString(use24HourTime ? "d MMMM yyyy HH:mm:ss" : "d MMMM yyyy h:mm:ss tt", CultureInfo.InvariantCulture);
+                return Is.EqualTo($"Date: {expectedDate}");
+            });
         }
 
         [Test]
