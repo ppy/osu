@@ -50,7 +50,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
 
         private static double calculateWideAngleBonus(OsuDifficultyHitObject osuCurrObj, OsuDifficultyHitObject? osuPrevObj)
         {
-            const double wide_bonus_multiplier = 2.7;
+            const double wide_bonus_multiplier = 2.5;
 
             if (osuCurrObj.Angle == null || osuPrevObj?.Angle == null)
                 return 0;
