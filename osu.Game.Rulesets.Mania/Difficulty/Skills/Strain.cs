@@ -45,9 +45,9 @@ namespace osu.Game.Rulesets.Mania.Difficulty.Skills
             return highestIndividualStrain + overallStrain;
         }
 
-        protected override double CalculateInitialStrain(double offset, DifficultyHitObject current) =>
-            applyDecay(highestIndividualStrain, offset - current.Previous()!.StartTime, individual_decay_base)
-            + applyDecay(overallStrain, offset - current.Previous()!.StartTime, overall_decay_base);
+        protected override double CalculateInitialStrain(double deltaTime) =>
+            applyDecay(highestIndividualStrain, deltaTime, individual_decay_base)
+            + applyDecay(overallStrain, deltaTime, overall_decay_base);
 
         private double applyDecay(double value, double deltaTime, double decayBase)
             => value * DiffUtils.Pow(decayBase, deltaTime / 1000);
