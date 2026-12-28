@@ -39,7 +39,7 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
             if (catchLast != null && catchCurrent.MovementDirection != catchLast.MovementDirection)
             {
                 const double direction_change_bonus = 21;
-                const double full_distance_cutoff = 50;
+                const double full_distance_cutoff = 70;
 
                 double currentDistanceFactor = Math.Min(Math.Abs(distanceMoved), full_distance_cutoff) / full_distance_cutoff;
                 double lastDistanceFactor = Math.Min(Math.Abs(catchLast.DistanceMoved), full_distance_cutoff) / full_distance_cutoff;
