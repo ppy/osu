@@ -41,10 +41,7 @@ namespace osu.Game.Rulesets.Difficulty.Skills
         /// </summary>
         protected abstract double StrainValueAt(DifficultyHitObject current);
 
-        /// <summary>
-        /// Process a <see cref="DifficultyHitObject"/> and update current strain values accordingly.
-        /// </summary>
-        protected sealed override double ProcessInternal(DifficultyHitObject current)
+        public sealed override void Process(DifficultyHitObject current)
         {
             // The first object doesn't generate a strain, so we begin with an incremented section end
             if (current.Index == 0)
@@ -60,7 +57,7 @@ namespace osu.Game.Rulesets.Difficulty.Skills
             double strain = StrainValueAt(current);
             currentSectionPeak = Math.Max(strain, currentSectionPeak);
 
-            return strain;
+            AddDifficulty(strain);
         }
 
         /// <summary>
@@ -69,16 +66,16 @@ namespace osu.Game.Rulesets.Difficulty.Skills
         /// </summary>
         public double CountTopWeightedStrains(double difficultyValue)
         {
-            if (ObjectDifficulties.Count == 0)
+            if (Difficulties.Count == 0)
                 return 0.0;
 
             double consistentTopStrain = difficultyValue * (1 - DecayWeight); // What would the top strain be if all strain values were identical
 
             if (consistentTopStrain == 0)
-                return ObjectDifficulties.Count;
+                return Difficulties.Count;
 
             // Use a weighted sum of all strains. Constants are arbitrary and give nice values
-            return ObjectDifficulties.Sum(s => DiffUtils.Logistic(s / consistentTopStrain, 0.88, 10, 1.1));
+            return Difficulties.Sum(s => DiffUtils.Logistic(s / consistentTopStrain, 0.88, 10, 1.1));
         }
 
         /// <summary>
