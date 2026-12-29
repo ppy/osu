@@ -121,8 +121,8 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators
             double sliderBonus = DiffUtils.Pow(osuCurrent.LazyTravelDistance, 0.8) *
                                  DiffUtils.Logistic(slider.Velocity * osuCurrent.ClockRate, 1.2, 10.0);
 
-                // Nerf sliders whose movement is easily seen from the Flashlight radius and slider follow circle.
-                sliderBonus *= Math.Min(1.0, pixelTravelDistance / (flashlightRadius + 75.0));
+            // Nerf sliders whose movement is easily seen from the Flashlight radius and slider follow circle.
+            sliderBonus *= Math.Min(1.0, pixelTravelDistance / (flashlightRadius + 75.0));
 
             // Nerf sliders whose lazy distance is much shorter than the path distance.
             if (slider.Path.Distance > 0)
