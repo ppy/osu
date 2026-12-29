@@ -15,8 +15,6 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators
 {
     public static class FlashlightEvaluator
     {
-        private const double flashlight_radius = 75.0; // The distance objects can be _easily_ seen.
-
         /// <summary>
         /// Evaluates the difficulty of memorising and hitting an object, based on:
         /// <list type="bullet">
@@ -31,6 +29,8 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators
         {
             if (current.BaseObject is Spinner)
                 return 0;
+
+            const double flashlight_radius_before_scaling = 120.0; // The distance objects can be _easily_ seen.
 
             const double max_opacity_bonus = 0.4;
             const double hidden_bonus = 1.2;
@@ -49,6 +49,12 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators
 
             OsuDifficultyHitObject lastObj = osuCurrent;
 
+            var flashlight = mods.OfType<OsuModFlashlight>().First();
+
+            double flashlightRadius = flashlight_radius_before_scaling * flashlight.SizeMultiplier.Value;
+            if (flashlight.ComboBasedSize.Value)
+                flashlightRadius *= getComboScaleFor(current.Index + 1); // Index doesn't equal combo, but it's a worthy simplification.
+
             // This is iterating backwards in time from the current object.
             for (int i = 0; i < Math.Min(current.Index, 10); i++)
             {
@@ -61,7 +67,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators
 
                 // We want to nerf objects that can be easily seen within the Flashlight circle radius.
                 if (i == 0)
-                    smallDistNerf = Math.Min(1.0, jumpDistance / flashlight_radius);
+                    smallDistNerf = Math.Min(1.0, jumpDistance / flashlightRadius);
 
                 // We also want to nerf stacks so that only the first object of the stack is accounted for.
                 double stackNerf = Math.Min(1.0, (currentObj.LazyJumpDistance / scalingFactor) / 25.0);
@@ -90,7 +96,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators
                 flashlightDifficulty *= hidden_bonus; // Additional bonus for Hidden due to there being no approach circles.
 
             if (osuCurrent.BaseObject is Slider slider)
-                flashlightDifficulty += calculateSliderBonus(osuCurrent, slider, scalingFactor);
+                flashlightDifficulty += calculateSliderBonus(osuCurrent, slider, scalingFactor, flashlightRadius);
 
             return flashlightDifficulty;
         }
@@ -103,7 +109,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators
             return min_angle_multiplier + (1.0 - min_angle_multiplier) / (angleRepeatCount + 1.0);
         }
 
-        private static double calculateSliderBonus(OsuDifficultyHitObject osuCurrent, Slider slider, double scalingFactor)
+        private static double calculateSliderBonus(OsuDifficultyHitObject osuCurrent, Slider slider, double scalingFactor, double flashlightRadius)
         {
             const double slider_multiplier = 2.5;
             const double repeat_nerf = 0.1;
@@ -116,7 +122,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators
                                  DiffUtils.Logistic(slider.Velocity * osuCurrent.ClockRate, 1.2, 10.0);
 
             // Nerf sliders whose movement is easily seen from the Flashlight radius and slider follow circle.
-            sliderBonus *= Math.Min(1.0, pixelTravelDistance / (flashlight_radius + 75.0));
+            sliderBonus *= Math.Min(1.0, pixelTravelDistance / (flashlightRadius + 75.0));
 
             // Nerf sliders whose lazy distance is much shorter than the path distance.
             if (slider.Path.Distance > 0)
@@ -127,6 +133,17 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators
                 sliderBonus /= repeat_nerf * slider.RepeatCount + 1;
 
             return sliderBonus * slider_multiplier;
+        }
+
+        // https://github.com/ppy/osu/blob/efe47bc175ab83401905c61d69c374961d08d21c/osu.Game/Rulesets/Mods/ModFlashlight.cs#L190
+        private static float getComboScaleFor(int combo)
+        {
+            if (combo >= 200)
+                return 0.625f; // = 2.0 / 3.2
+            if (combo >= 100)
+                return 0.8125f; // = 2.6 / 3.2
+
+            return 1.0f;
         }
     }
 }
