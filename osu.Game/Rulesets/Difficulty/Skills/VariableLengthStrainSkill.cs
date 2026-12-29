@@ -91,49 +91,22 @@ namespace osu.Game.Rulesets.Difficulty.Skills
         /// </summary>
         protected sealed override double ProcessInternal(DifficultyHitObject current)
         {
-            double currentStrain;
+            double currentStrain = StrainValueAt(current);
 
-            // If we're on the first object, set up the first section to end `MaxSectionLength` after it.
-            if (current.Index == 0)
-            {
-                currentStrain = StrainValueAt(current);
-                addFirstStrain(currentStrain, current.StartTime);
-            }
-            else
-            {
-                // Calling StrainValueAt() changes currentStrain in subclasses, which affects CalculateInitialStrain()
-                // Therefore, backfilling must be done before calling StrainValueAt()
-                backfillPeaks(current.StartTime, current.Previous()!.StartTime);
-
-                currentStrain = StrainValueAt(current);
-                addStrain(currentStrain, current.StartTime, current.Previous()!.StartTime);
-            }
+            addStrain(currentStrain, current.StartTime);
 
             return currentStrain;
         }
 
         /// <summary>
-        /// Initializes the strain graph, and adds the first strain.
-        /// </summary>
-        /// <param name="currentStrain">The strain value at the current object.</param>
-        /// <param name="currStartTime">The start time of the current object.</param>
-        private void addFirstStrain(double currentStrain, double currStartTime)
-        {
-            currentSectionBegin = currStartTime;
-            currentSectionEnd = currentSectionBegin + MaxSectionLength;
-
-            // No work is required for first object after calculating difficulty
-            currentSectionPeak = currentStrain;
-        }
-
-        /// <summary>
-        /// Adds a strain to the strain graph. Backfill before calling this function.
+        /// Adds a strain to the strain graph.
         /// </summary>
         /// <param name="currentStrain">The strain value of the current object.</param>
         /// <param name="currStartTime">The start time of the current object.</param>
-        /// <param name="prevStartTime">The start time of the previous object.</param>
-        private void addStrain(double currentStrain, double currStartTime, double prevStartTime)
+        private void addStrain(double currentStrain, double currStartTime)
         {
+            backfillPeaks(currStartTime);
+
             // If the current strain is larger than the current peak, begin a new peak
             // Otherwise, add the current strain to the queue
             if (currentStrain > currentSectionPeak)
@@ -163,8 +136,7 @@ namespace osu.Game.Rulesets.Difficulty.Skills
         /// Fills the space between the end of the current section and the current object, if there is any.
         /// </summary>
         /// <param name="currStartTime">The time to backfill to.</param>
-        /// <param name="prevStartTime">The time to start backfilling from.</param>
-        private void backfillPeaks(double currStartTime, double prevStartTime)
+        private void backfillPeaks(double currStartTime)
         {
             // If the current object starts after the current section ends
             // then we want to start a new section without any harsh drop-off.
@@ -186,20 +158,17 @@ namespace osu.Game.Rulesets.Difficulty.Skills
                     // This effectively means the queued strain will exist in its own section if the gap between the queued strain and current object is large enough.
                     // This is required to make sure there's no harsh difficulty difference between 2 sections if there was a large gap.
                     currentSectionEnd = startTime + MaxSectionLength;
-                    startNewSectionFrom(currentSectionBegin, prevStartTime);
-
-                    // If the current object's peak was higher, we don't want to override it with a lower strain.
-                    // Only use the queued strain if it contributes more difficulty.
-                    currentSectionPeak = Math.Max(currentSectionPeak, strain);
+                    currentSectionPeak = strain;
                 }
                 // If the queue is empty then we should start the section from the current object instead.
                 // The queue can be empty if we're starting off of the back of a new peak, or if we drained through all the queue
                 // and the current object is still later than the section end.
                 else
                 {
-                    // We don't have any prior strains to take as a reference, so end the new section `MaxSectionLength` after it starts.
+                    // We don't have any prior strains to take as a reference, so start the section at the new object.
+                    currentSectionBegin = currStartTime;
                     currentSectionEnd = currentSectionBegin + MaxSectionLength;
-                    startNewSectionFrom(currentSectionBegin, prevStartTime);
+                    currentSectionPeak = 0;
                 }
             }
         }
@@ -209,6 +178,9 @@ namespace osu.Game.Rulesets.Difficulty.Skills
         /// </summary>
         private void saveCurrentPeak(double sectionLength)
         {
+            if (currentSectionPeak == 0)
+                return;
+
             if (finalPeak != null)
             {
                 strainPeaks.Remove(finalPeak.Value);
@@ -235,25 +207,6 @@ namespace osu.Game.Rulesets.Difficulty.Skills
                 strainPeaks.RemoveAt(strainPeaks.Count - 1);
             }
         }
-
-        /// <summary>
-        /// Sets the initial strain level for a new section.
-        /// </summary>
-        /// <param name="time">The beginning of the new section in milliseconds.</param>
-        /// <param name="prevStartTime">The time of the previous object.</param>
-        private void startNewSectionFrom(double time, double prevStartTime)
-        {
-            // The maximum strain of the new section is not zero by default
-            // This means we need to capture the strain level at the beginning of the new section, and use that as the initial peak level.
-            currentSectionPeak = CalculateInitialStrain(time - prevStartTime);
-        }
-
-        /// <summary>
-        /// Retrieves the peak strain at a point in time.
-        /// </summary>
-        /// <param name="deltaTime">The time to retrieve the peak strain, minus the time of the previous object.</param>
-        /// <returns>The peak strain.</returns>
-        protected abstract double CalculateInitialStrain(double deltaTime);
 
         private StrainPeak? finalPeak;
 

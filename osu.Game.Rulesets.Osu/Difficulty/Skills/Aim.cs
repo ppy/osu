@@ -36,9 +36,6 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
 
         private double strainDecay(double ms) => DiffUtils.Pow(0.2, ms / 1000);
 
-        protected override double CalculateInitialStrain(double deltaTime) =>
-            currentStrain * strainDecay(deltaTime);
-
         protected override double StrainValueAt(DifficultyHitObject current)
         {
             if (Mods.Any(m => m is OsuModAutopilot))
