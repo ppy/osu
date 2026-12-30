@@ -11,39 +11,42 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
 {
     public static class MovementEvaluator
     {
-        private const double direction_change_bonus = 21.0;
-
         public static double EvaluateDifficultyOf(DifficultyHitObject current, double circleSize)
         {
             var catchCurrent = (CatchDifficultyHitObject)current;
             var catchLast = (CatchDifficultyHitObject?)current.Previous();
             var catchLastLast = (CatchDifficultyHitObject?)current.Previous(1);
 
-            // In catch, clockrate adjustments do not only affect the timings of hitobjects,
-            // but also the speed of the player's catcher, which has an impact on difficulty
-            double clockRate = current.ClockRate;
+            double catcherWidth = CatchDifficultyHitObject.NORMALIZED_HALF_CATCHER_WIDTH * 2;
 
-            double weightedStrainTime = catchCurrent.StrainTime + 16 / clockRate;
+            double clockRate = current.ClockRate; // clockRate affects both times of objects and the catcher's velocity.
+            double time_shift = 16 / clockRate; // We add 16 milliseconds to each StrainTime to decrease the relative differences between the fastest timings.
+            double shiftedStrainTime = catchCurrent.StrainTime + time_shift;
 
-            double distanceAddition = (DiffUtils.Pow(Math.Abs(catchCurrent.DistanceMoved), 1.3) / 510);
-            double sqrtStrain = Math.Sqrt(weightedStrainTime);
+            const double distance_multiplier = 0.002;
+            const double distance_power = 1.3;
+
+            double distanceMoved = catchCurrent.DistanceMoved;
+            double distanceAddition = DiffUtils.Pow(Math.Abs(distanceMoved), distance_power) * distance_multiplier;
+
+            // Base bonus for every object.
+            const double base_distance_bonus = 4.2;
+
+            double catcherFactor = Math.Min(Math.Abs(distanceMoved), catcherWidth) / catcherWidth;
+            distanceAddition += base_distance_bonus * catcherFactor / Math.Sqrt(shiftedStrainTime);
 
             // Direction change bonus.
-            if (Math.Abs(catchCurrent.DistanceMoved) > 0.1)
+            if (catchLast != null && catchCurrent.MovementDirection != catchLast.MovementDirection)
             {
-                if (catchLast != null && Math.Abs(catchLast.DistanceMoved) > 0.1 && catchCurrent.MovementDirection != catchLast.MovementDirection)
-                {
-                    double bonusFactor = Math.Min(50, Math.Abs(catchCurrent.DistanceMoved)) / 50;
-                    double antiflowFactor = Math.Max(Math.Min(70, Math.Abs(catchLast.DistanceMoved)) / 70, 0.38);
+                const double direction_change_bonus = 21;
+                const double full_distance_cutoff = 70;
 
-                    distanceAddition += direction_change_bonus / Math.Sqrt(catchLast.StrainTime + 16 / clockRate) * bonusFactor * antiflowFactor
-                                        * Math.Max(1 - DiffUtils.Pow(weightedStrainTime / 1000, 3), 0);
-                }
+                double currentDistanceFactor = Math.Min(Math.Abs(distanceMoved), full_distance_cutoff) / full_distance_cutoff;
+                double lastDistanceFactor = Math.Min(Math.Abs(catchLast.DistanceMoved), full_distance_cutoff) / full_distance_cutoff;
 
-                // Base bonus for every movement, giving some weight to streams.
-                distanceAddition += 12.5 * Math.Min(Math.Abs(catchCurrent.DistanceMoved), CatchDifficultyHitObject.NORMALIZED_HALF_CATCHER_WIDTH * 2)
-                                    / (CatchDifficultyHitObject.NORMALIZED_HALF_CATCHER_WIDTH * 6) / sqrtStrain;
+                distanceAddition += direction_change_bonus / Math.Sqrt(catchLast.StrainTime + time_shift) * currentDistanceFactor * lastDistanceFactor;
             }
+
 
             if (catchLast != null)
                 distanceAddition *= calculateRepetitiveSpacingPenalty(catchCurrent, catchLast);
@@ -53,18 +56,18 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
             distanceAddition *= calculateEdgeDashBonus(catchCurrent, catchLast, circleSize);
 
             // There is an edge case where horizontal back and forth sliders create "buzz" patterns which are repeated "movements" with a distance lower than
-            // the platter's width but high enough to be considered a movement due to the absolute_player_positioning_error and NORMALIZED_HALF_CATCHER_WIDTH offsets
+            // the catcher's width but high enough to be considered a movement due to the absolute_player_positioning_error and catcherWidth offsets
             // We are detecting this exact scenario. The first back and forth is counted but all subsequent ones are nullified.
             // To achieve that, we need to store the exact distances between consecutive objects.
             if (catchLast != null && catchLastLast != null
-                                  && Math.Abs(catchCurrent.Distance) <= CatchDifficultyHitObject.NORMALIZED_HALF_CATCHER_WIDTH * 2
+                                  && Math.Abs(catchCurrent.Distance) <= catcherWidth
                                   && Precision.AlmostEquals(catchCurrent.Distance, -catchLast.Distance)
                                   && Precision.AlmostEquals(catchLast.Distance, -catchLastLast.Distance)
                                   && Precision.AlmostEquals(catchCurrent.StrainTime, catchLast.StrainTime)
                                   && Precision.AlmostEquals(catchLast.StrainTime, catchLastLast.StrainTime))
                 distanceAddition = 0;
 
-            return distanceAddition / weightedStrainTime;
+            return distanceAddition / shiftedStrainTime;
         }
 
         /// <summary>
@@ -106,7 +109,7 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
 
                 // Scaling by time relative time difference: additional penalty for maintaining the rhythm.
                 double relativeTimeDifference = Math.Abs(lastFlow.StrainTime / prevFlow.StrainTime - 1);
-                relativeTimeDifference = 5.0 * Math.Clamp(relativeTimeDifference, 0, repetitive_timing_cutoff); // We apply only 50% of the penalty for different time interval than the current one.
+                relativeTimeDifference = 5 * Math.Clamp(relativeTimeDifference, 0, repetitive_timing_cutoff); // We apply only 50% of the penalty for different time interval than the current one.
 
                 if (relativeDifference > repetitive_spacing_cutoff)
                     continue;
@@ -153,11 +156,15 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Evaluators
 
         private static double calculateEdgeDashBonus(CatchDifficultyHitObject current, CatchDifficultyHitObject? last, double circleSize)
         {
-            if (current.LastObject.DistanceToHyperDash > 30.0f || current.LastObject.HyperDash)
+            if (current.LastObject.DistanceToHyperDash > 30f || current.LastObject.HyperDash)
                 return 1;
 
+            const double edge_dash_bonus = 2.9;
+            const double edge_dash_circle_size_factor = 0.035;
+            const double edge_dash_circle_size_power = 0.8;
+
             // Precision value (time window to hit the note) is lower for higher CS assuming the distance to the hyperdash is fixed.
-            double edgeDashMultiplier = 2.9 + 0.1 * DiffUtils.Pow(circleSize, 0.8);
+            double edgeDashMultiplier = edge_dash_bonus * (1 + edge_dash_circle_size_factor * DiffUtils.Pow(circleSize, edge_dash_circle_size_power));
 
             if (last != null && last.LastObject.HyperDash)
                 edgeDashMultiplier *= 1.3; // Edge dashes are harder when they appear right after a hyperdash.
