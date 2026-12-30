@@ -203,9 +203,8 @@ namespace osu.Game.Tests.NonVisual
                 {
                 }
 
-                protected override double ProcessInternal(DifficultyHitObject current)
+                public override void Process(DifficultyHitObject current)
                 {
-                    return 0;
                 }
 
                 public override double DifficultyValue() => 1;

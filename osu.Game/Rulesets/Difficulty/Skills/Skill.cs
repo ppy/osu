@@ -21,34 +21,29 @@ namespace osu.Game.Rulesets.Difficulty.Skills
         protected IReadOnlyList<Mod> Mods => mods;
 
         /// <summary>
-        /// List of calculated per-object difficulties, populated by Process
+        /// List of calculated difficulties
         /// </summary>
-        protected readonly List<double> ObjectDifficulties = new List<double>();
+        public IReadOnlyList<double> Difficulties => difficulties;
 
         private readonly Mod[] mods;
+        private readonly List<double> difficulties = [];
 
         protected Skill(Mod[] mods)
         {
             this.mods = mods;
         }
 
+        protected void AddDifficulty(double difficulty) => difficulties.Add(difficulty);
+
         /// <summary>
         /// Process a <see cref="DifficultyHitObject"/>.
         /// </summary>
         /// <param name="current">The <see cref="DifficultyHitObject"/> to process.</param>
-        public void Process(DifficultyHitObject current)
-        {
-            double difficultyValue = ProcessInternal(current);
-            ObjectDifficulties.Add(difficultyValue);
-        }
-
-        protected abstract double ProcessInternal(DifficultyHitObject current);
+        public abstract void Process(DifficultyHitObject current);
 
         /// <summary>
         /// Returns the calculated difficulty value representing all <see cref="DifficultyHitObject"/>s that have been processed up to this point.
         /// </summary>
         public abstract double DifficultyValue();
-
-        public IReadOnlyList<double> GetObjectDifficulties() => ObjectDifficulties;
     }
 }

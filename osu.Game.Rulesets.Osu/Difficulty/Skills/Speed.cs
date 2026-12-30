@@ -36,14 +36,14 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
         private double strainDecayBurst(double ms) => DiffUtils.Pow(0.3, ms / 1000);
         private double strainDecayStamina(double ms) => DiffUtils.Pow(0.1, DiffUtils.Pow(ms / 1000, 2.5) * 2.75);
 
-        protected override double ProcessInternal(DifficultyHitObject current)
+        public override void Process(DifficultyHitObject current)
         {
             const double total_multiplier = 1.0;
             const double burst_multiplier = 0.985;
             const double stamina_multiplier = 0.043;
 
             if (Mods.Any(m => m is OsuModRelax))
-                return 0;
+                return;
 
             double burstDifficulty = adjustDifficulty(SpeedEvaluator.EvaluateDifficultyOf(current));
             double staminaDifficulty = adjustDifficulty(StaminaEvaluator.EvaluateDifficultyOf(current));
@@ -63,7 +63,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
             if (current.BaseObject is Slider)
                 sliderStrains.Add(totalValue);
 
-            return totalValue;
+            AddDifficulty(totalValue);
         }
 
         private double adjustDifficulty(double difficulty)
@@ -76,30 +76,30 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
 
         public override double DifficultyValue()
         {
-            if (ObjectDifficulties.Count == 0)
+            if (Difficulties.Count == 0)
                 return 0;
 
-            (double difficulty, harmonicWeightSum) = HarmonicSeries.Aggregate(ObjectDifficulties, harmonicScale: 20);
+            (double difficulty, harmonicWeightSum) = HarmonicSeries.Aggregate(Difficulties, harmonicScale: 20);
 
             return difficulty;
         }
 
         public double RelevantObjectCount()
         {
-            if (ObjectDifficulties.Count == 0)
+            if (Difficulties.Count == 0)
                 return 0;
 
-            double maxStrain = ObjectDifficulties.Max();
+            double maxStrain = Difficulties.Max();
 
             if (maxStrain == 0)
                 return 0;
 
-            return ObjectDifficulties.Sum(strain => DiffUtils.Logistic(strain / maxStrain, 0.5, 12.0));
+            return Difficulties.Sum(strain => DiffUtils.Logistic(strain / maxStrain, 0.5, 12.0));
         }
 
         public virtual double CountTopWeightedObjectDifficulties(double difficultyValue)
         {
-            if (ObjectDifficulties.Count == 0)
+            if (Difficulties.Count == 0)
                 return 0.0;
 
             if (harmonicWeightSum == 0)
@@ -110,7 +110,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
             if (consistentTopObject == 0)
                 return 0;
 
-            return ObjectDifficulties.Sum(d => DiffUtils.Logistic(d / consistentTopObject, 0.88, 10, 1.1));
+            return Difficulties.Sum(d => DiffUtils.Logistic(d / consistentTopObject, 0.88, 10, 1.1));
         }
 
         public double CountTopWeightedSliders(double difficultyValue)

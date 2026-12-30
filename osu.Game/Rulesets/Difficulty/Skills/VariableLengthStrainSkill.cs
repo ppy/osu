@@ -5,7 +5,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using osu.Framework.Extensions;
-using osu.Game.Rulesets.Difficulty.Preprocessing;
 using osu.Game.Rulesets.Difficulty.Utils;
 using osu.Game.Rulesets.Mods;
 
@@ -13,7 +12,7 @@ namespace osu.Game.Rulesets.Difficulty.Skills
 {
     /// <summary>
     /// Similar to <see cref="StrainSkill"/>, but instead of strains having a fixed length, strains can be any length.
-    /// A new <see cref="StrainPeak"/> is created for each <see cref="DifficultyHitObject"/>.
+    /// A new <see cref="StrainPeak"/> is created for each pushed strain.
     /// </summary>
     /// <remarks>
     /// This class intends to replace <see cref="StrainSkill"/> eventually as it fixes bugs with that implementation.
@@ -59,8 +58,13 @@ namespace osu.Game.Rulesets.Difficulty.Skills
         private double totalLength;
 
         /// <summary>
-        /// Stores previous strains so that, if a high difficulty hit object is followed by a lower
-        /// difficulty hit object, the high difficulty hit object gets a full strain instead of being cut short.
+        /// The startTime of the most recently pushed strain.
+        /// </summary>
+        private double previousStartTime;
+
+        /// <summary>
+        /// Stores previous strains so that, if a high difficulty strain is followed by a lower
+        /// strain, the high difficulty strain gets a full strain instead of being cut short.
         /// </summary>
         private readonly List<(double StrainValue, double StartTime)> queuedStrains = new List<(double, double)>();
 
@@ -82,97 +86,84 @@ namespace osu.Game.Rulesets.Difficulty.Skills
         }
 
         /// <summary>
-        /// Returns the strain value at <see cref="DifficultyHitObject"/>. This value is calculated with or without respect to previous objects.
+        /// Pushes a strain.
         /// </summary>
-        protected abstract double StrainValueAt(DifficultyHitObject current);
-
-        /// <summary>
-        /// Process a <see cref="DifficultyHitObject"/> and update current strain values accordingly.
-        /// </summary>
-        protected sealed override double ProcessInternal(DifficultyHitObject current)
+        /// <param name="strainValue">The strain value.</param>
+        /// <param name="startTime">The start time.</param>
+        /// <exception cref="InvalidOperationException">Thrown when <paramref name="startTime"/> is before <see cref="previousStartTime"/>.</exception>
+        protected void PushStrain(double strainValue, double startTime)
         {
-            // If we're on the first object, set up the first section to end `MaxSectionLength` after it.
-            if (current.Index == 0)
-            {
-                currentSectionBegin = current.StartTime;
-                currentSectionEnd = currentSectionBegin + MaxSectionLength;
+            // Pushing strains out of order is leads to unintended behavior.
+            if (startTime < previousStartTime)
+                throw new InvalidOperationException($"{nameof(startTime)} ({startTime}) must be greater than or equal to {nameof(previousStartTime)} ({previousStartTime}).");
 
-                // No work is required for first object after calculating difficulty
-                currentSectionPeak = StrainValueAt(current);
-                return currentSectionPeak;
-            }
-
-            backfillPeaks(current);
-
-            double currentStrain = StrainValueAt(current);
+            backfillPeaks(startTime);
 
             // If the current strain is larger than the current peak, begin a new peak
             // Otherwise, add the current strain to the queue
-            if (currentStrain > currentSectionPeak)
+            if (strainValue > currentSectionPeak)
             {
                 // Clear the queue since none of the strains inside of it will be contributing to the difficulty.
                 queuedStrains.Clear();
 
                 // End the current section with the new peak
-                saveCurrentPeak(current.StartTime - currentSectionBegin);
+                saveCurrentPeak(startTime - currentSectionBegin);
 
-                // Set up the new section to start at the current object with the current strain
-                currentSectionBegin = current.StartTime;
+                // Set up the new section to start at the current strain
+                currentSectionBegin = startTime;
                 currentSectionEnd = currentSectionBegin + MaxSectionLength;
-                currentSectionPeak = currentStrain;
+                currentSectionPeak = strainValue;
             }
             else
             {
                 // Empty the queue of smaller elements as they won't be relevant to difficulty
-                while (queuedStrains.Count > 0 && queuedStrains[^1].StrainValue < currentStrain)
+                while (queuedStrains.Count > 0 && queuedStrains[^1].StrainValue < strainValue)
                     queuedStrains.RemoveAt(queuedStrains.Count - 1);
 
-                queuedStrains.Add((currentStrain, current.StartTime));
+                queuedStrains.Add((strainValue, startTime));
             }
 
-            return currentStrain;
+            previousStartTime = startTime;
+
+            AddDifficulty(strainValue);
         }
 
         /// <summary>
-        /// Fills the space between the end of the current section and the current object, if there is any.
+        /// Fills the space between the end of the current section and the current strain, if there is any.
         /// </summary>
-        /// <param name="current">The object who's <see cref="DifficultyHitObject.StartTime"/> is backfilled to.</param>
-        private void backfillPeaks(DifficultyHitObject current)
+        /// <param name="currStartTime">The time to backfill to.</param>
+        private void backfillPeaks(double currStartTime)
         {
-            // If the current object starts after the current section ends
+            // If the current strain starts after the current section ends
             // then we want to start a new section without any harsh drop-off.
             // If we have previous strains that influence the current difficulty we will prioritise those first.
-            // Otherwise, start with the current object's initial strain.
-            while (current.StartTime > currentSectionEnd)
+            while (currStartTime > currentSectionEnd)
             {
                 // Save the current peak, marking the end of the section.
                 saveCurrentPeak(currentSectionEnd - currentSectionBegin);
                 currentSectionBegin = currentSectionEnd;
 
-                // If we have any strains queued, then we will use those until the object falls into the new section.
+                // If we have any strains queued, then we will use those until the strain falls into the new section.
                 if (queuedStrains.Count > 0)
                 {
                     (double strain, double startTime) = queuedStrains[0];
                     queuedStrains.RemoveAt(0);
 
                     // We want the section to end `MaxSectionLength` after the strain we're using as an influence.
-                    // This effectively means the queued strain will exist in its own section if the gap between the queued strain and current object is large enough.
+                    // This effectively means the queued strain will exist in its own section if the gap between the queued strain and current strain is large enough.
                     // This is required to make sure there's no harsh difficulty difference between 2 sections if there was a large gap.
                     currentSectionEnd = startTime + MaxSectionLength;
-                    startNewSectionFrom(currentSectionBegin, current);
-
-                    // If the current object's peak was higher, we don't want to override it with a lower strain.
-                    // Only use the queued strain if it contributes more difficulty.
-                    currentSectionPeak = Math.Max(currentSectionPeak, strain);
+                    currentSectionPeak = strain;
                 }
-                // If the queue is empty then we should start the section from the current object instead.
+                // If the queue is empty then we should start the section from the current strain instead.
                 // The queue can be empty if we're starting off of the back of a new peak, or if we drained through all the queue
-                // and the current object is still later than the section end.
+                // and the current strain is still later than the section end.
                 else
                 {
-                    // We don't have any prior strains to take as a reference, so end the new section `MaxSectionLength` after it starts.
+                    // We don't have any prior strains to take as a reference, so start the section at the new strain.
+                    currentSectionBegin = currStartTime;
                     currentSectionEnd = currentSectionBegin + MaxSectionLength;
-                    startNewSectionFrom(currentSectionBegin, current);
+                    currentSectionPeak = 0;
                 }
             }
         }
@@ -182,6 +173,9 @@ namespace osu.Game.Rulesets.Difficulty.Skills
         /// </summary>
         private void saveCurrentPeak(double sectionLength)
         {
+            if (currentSectionPeak == 0)
+                return;
+
             if (finalPeak != null)
             {
                 strainPeaks.Remove(finalPeak.Value);
@@ -209,26 +203,6 @@ namespace osu.Game.Rulesets.Difficulty.Skills
             }
         }
 
-        /// <summary>
-        /// Sets the initial strain level for a new section.
-        /// </summary>
-        /// <param name="time">The beginning of the new section in milliseconds.</param>
-        /// <param name="current">The current hit object.</param>
-        private void startNewSectionFrom(double time, DifficultyHitObject current)
-        {
-            // The maximum strain of the new section is not zero by default
-            // This means we need to capture the strain level at the beginning of the new section, and use that as the initial peak level.
-            currentSectionPeak = CalculateInitialStrain(time, current);
-        }
-
-        /// <summary>
-        /// Retrieves the peak strain at a point in time.
-        /// </summary>
-        /// <param name="time">The time to retrieve the peak strain at.</param>
-        /// <param name="current">The current hit object.</param>
-        /// <returns>The peak strain.</returns>
-        protected abstract double CalculateInitialStrain(double time, DifficultyHitObject current);
-
         private StrainPeak? finalPeak;
 
         /// <summary>
@@ -252,16 +226,16 @@ namespace osu.Game.Rulesets.Difficulty.Skills
         /// </summary>
         public virtual double CountTopWeightedStrains(double difficultyValue)
         {
-            if (ObjectDifficulties.Count == 0)
+            if (Difficulties.Count == 0)
                 return 0.0;
 
             double consistentTopStrain = difficultyValue * Math.Log(1 / DecayWeight); // What would the top strain be if all strain values were identical
 
             if (consistentTopStrain == 0)
-                return ObjectDifficulties.Count;
+                return Difficulties.Count;
 
             // Use a weighted sum of all strains. Constants are arbitrary and give nice values
-            return ObjectDifficulties.Sum(s => DiffUtils.Logistic(s / consistentTopStrain, 0.88, 10, 1.1));
+            return Difficulties.Sum(s => DiffUtils.Logistic(s / consistentTopStrain, 0.88, 10, 1.1));
         }
 
         /// <summary>

@@ -184,10 +184,10 @@ namespace osu.Game.Rulesets.Taiko.Difficulty
             }
 
             List<double> hitObjectStrainPeaks = combinePeaks(
-                rhythm.GetObjectDifficulties(),
-                reading.GetObjectDifficulties(),
-                colour.GetObjectDifficulties(),
-                stamina.GetObjectDifficulties()
+                rhythm.Difficulties,
+                reading.Difficulties,
+                colour.Difficulties,
+                stamina.Difficulties
             );
 
             if (hitObjectStrainPeaks.Count == 0)

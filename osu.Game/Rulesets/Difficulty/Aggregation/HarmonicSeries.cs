@@ -25,7 +25,7 @@ namespace osu.Game.Rulesets.Difficulty.Aggregation
         /// difficulty: Summation result.
         /// weightSum: The sum of difficulty weights, calculated during summation.
         /// </returns>
-        public static (double difficulty, double weightSum) Aggregate(List<double> difficulties, double harmonicScale = 1.0, double decayExponent = 0.9)
+        public static (double difficulty, double weightSum) Aggregate(IReadOnlyCollection<double> difficulties, double harmonicScale = 1.0, double decayExponent = 0.9)
         {
             if (difficulties.Count == 0)
                 return (0, 0);

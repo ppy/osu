@@ -28,7 +28,7 @@ namespace osu.Game.Rulesets.Mania.Difficulty.Skills
             overallStrain = 1;
         }
 
-        protected override double StrainValueAt(DifficultyHitObject current)
+        public override void Process(DifficultyHitObject current)
         {
             var maniaCurrent = (ManiaDifficultyHitObject)current;
 
@@ -42,12 +42,8 @@ namespace osu.Game.Rulesets.Mania.Difficulty.Skills
             overallStrain = applyDecay(overallStrain, maniaCurrent.DeltaTime, overall_decay_base);
             overallStrain += OverallStrainEvaluator.EvaluateDifficultyOf(current);
 
-            return highestIndividualStrain + overallStrain;
+            PushStrain(highestIndividualStrain + overallStrain, current.StartTime);
         }
-
-        protected override double CalculateInitialStrain(double offset, DifficultyHitObject current) =>
-            applyDecay(highestIndividualStrain, offset - current.Previous()!.StartTime, individual_decay_base)
-            + applyDecay(overallStrain, offset - current.Previous()!.StartTime, overall_decay_base);
 
         private double applyDecay(double value, double deltaTime, double decayBase)
             => value * DiffUtils.Pow(decayBase, deltaTime / 1000);

@@ -61,10 +61,10 @@ namespace osu.Game.Rulesets.Taiko.Difficulty.Skills
             return SingleColourStamina ? DiffUtils.Logistic(-(index - 10) / 2.0, currentStrain) : currentStrain;
         }
 
-        protected override double CalculateInitialStrain(double time, DifficultyHitObject current) =>
+        protected override double CalculateInitialStrain(double deltaTime) =>
             SingleColourStamina
                 ? 0
-                : currentStrain * strainDecay(time - current.Previous(0)!.StartTime);
+                : currentStrain * strainDecay(deltaTime);
 
         public override double DifficultyValue()
         {

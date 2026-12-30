@@ -36,7 +36,7 @@ namespace osu.Game.Rulesets.Catch.Difficulty.Skills
         {
             var peaks = GetCurrentStrainPeaks().ToList();
 
-            if (ObjectDifficulties.Count == 0)
+            if (Difficulties.Count == 0)
                 return 0;
 
             // Difficulty reduction based on time: the earlier strain is, the easier it is to catch

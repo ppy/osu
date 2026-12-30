@@ -31,7 +31,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
 
         private double strainDecay(double ms) => DiffUtils.Pow(0.8, ms / 1000);
 
-        protected override double ProcessInternal(DifficultyHitObject current)
+        public override void Process(DifficultyHitObject current)
         {
             const double skill_multiplier = 2.24;
             const double reduced_difficulty_duration = 40 * 1000;
@@ -55,7 +55,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
             currentStrain *= decay;
             currentStrain += currentObjectStrain;
 
-            return currentStrain;
+            AddDifficulty(currentStrain);
         }
 
         private double calculateAdjustedDifficulty(DifficultyHitObject current)
@@ -86,17 +86,17 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
         {
             const double harmonic_scale = 4;
 
-            if (ObjectDifficulties.Count == 0)
+            if (Difficulties.Count == 0)
                 return 0;
 
-            (double difficulty, harmonicWeightSum) = HarmonicSeries.Aggregate(ObjectDifficulties, harmonic_scale);
+            (double difficulty, harmonicWeightSum) = HarmonicSeries.Aggregate(Difficulties, harmonic_scale);
 
             return difficulty;
         }
 
         public double CountTopWeightedObjectDifficulties(double difficultyValue)
         {
-            if (ObjectDifficulties.Count == 0)
+            if (Difficulties.Count == 0)
                 return 0.0;
 
             if (harmonicWeightSum == 0)
@@ -107,7 +107,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
             if (consistentTopNote == 0)
                 return 0;
 
-            return ObjectDifficulties.Sum(d => DiffUtils.Logistic(d / consistentTopNote, 1.15, 5, 1.1));
+            return Difficulties.Sum(d => DiffUtils.Logistic(d / consistentTopNote, 1.15, 5, 1.1));
         }
     }
 }

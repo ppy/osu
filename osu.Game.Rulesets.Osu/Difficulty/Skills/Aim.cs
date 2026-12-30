@@ -36,13 +36,10 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
 
         private double strainDecay(double ms) => DiffUtils.Pow(0.2, ms / 1000);
 
-        protected override double CalculateInitialStrain(double time, DifficultyHitObject current) =>
-            currentStrain * strainDecay(time - current.Previous()!.StartTime);
-
-        protected override double StrainValueAt(DifficultyHitObject current)
+        public override void Process(DifficultyHitObject current)
         {
             if (Mods.Any(m => m is OsuModAutopilot))
-                return 0;
+                return;
 
             double decay = strainDecay(((OsuDifficultyHitObject)current).AdjustedDeltaTime);
 
@@ -52,7 +49,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
             if (current.BaseObject is Slider)
                 sliderStrains.Add(currentStrain);
 
-            return currentStrain;
+            PushStrain(currentStrain, current.StartTime);
         }
 
         private double calculateAdjustedDifficulty(DifficultyHitObject current)
