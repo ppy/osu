@@ -58,6 +58,11 @@ namespace osu.Game.Rulesets.Difficulty.Skills
         private double totalLength;
 
         /// <summary>
+        /// The startTime of the most recently pushed strain.
+        /// </summary>
+        private double previousStartTime;
+
+        /// <summary>
         /// Stores previous strains so that, if a high difficulty strain is followed by a lower
         /// strain, the high difficulty strain gets a full strain instead of being cut short.
         /// </summary>
@@ -85,8 +90,13 @@ namespace osu.Game.Rulesets.Difficulty.Skills
         /// </summary>
         /// <param name="strainValue">The strain value.</param>
         /// <param name="startTime">The start time.</param>
+        /// <exception cref="InvalidOperationException">Thrown when <paramref name="startTime"/> is before <see cref="previousStartTime"/>.</exception>
         protected void PushStrain(double strainValue, double startTime)
         {
+            // Pushing strains out of order is leads to unintended behavior.
+            if (startTime < previousStartTime)
+                throw new InvalidOperationException($"{nameof(startTime)} ({startTime}) must be greater than or equal to {nameof(previousStartTime)} ({previousStartTime}).");
+
             backfillPeaks(startTime);
 
             // If the current strain is larger than the current peak, begin a new peak
@@ -112,6 +122,8 @@ namespace osu.Game.Rulesets.Difficulty.Skills
 
                 queuedStrains.Add((strainValue, startTime));
             }
+
+            previousStartTime = startTime;
 
             AddDifficulty(strainValue);
         }
