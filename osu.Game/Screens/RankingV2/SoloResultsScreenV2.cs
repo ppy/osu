@@ -13,6 +13,8 @@ using osu.Framework.Extensions.ObjectExtensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
+using osu.Framework.Input.Bindings;
+using osu.Framework.Input.Events;
 using osu.Framework.Logging;
 using osu.Framework.Screens;
 using osu.Framework.Threading;
@@ -22,6 +24,7 @@ using osu.Game.Extensions;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Containers;
 using osu.Game.Graphics.UserInterface;
+using osu.Game.Input.Bindings;
 using osu.Game.Localisation;
 using osu.Game.Online;
 using osu.Game.Overlays;
@@ -37,10 +40,11 @@ using osu.Game.Screens.Play.Leaderboards;
 using osu.Game.Screens.RankingV2.Extended;
 using osu.Game.Skinning;
 using osu.Game.Utils;
+using osuTK.Input;
 
 namespace osu.Game.Screens.RankingV2
 {
-    public partial class SoloResultsScreenV2 : ScreenWithBeatmapBackground, IResultsScreenV2, ISamplePlaybackDisabler
+    public partial class SoloResultsScreenV2 : ScreenWithBeatmapBackground, IResultsScreenV2, ISamplePlaybackDisabler, IKeyBindingHandler<GlobalAction>
     {
         public override bool DisallowExternalBeatmapRulesetChanges => true;
 
@@ -90,6 +94,8 @@ namespace osu.Game.Screens.RankingV2
         private readonly Bindable<ExtendedResultsView?> activeExtendedView = new Bindable<ExtendedResultsView?>();
 
         private UserTrackingScrollContainer scroll = null!;
+
+        public const double SCROLL_THRESHOLD = 100;
 
         private SkinnableContainer mainScreen = null!;
 
@@ -242,12 +248,10 @@ namespace osu.Game.Screens.RankingV2
                     postUserScrollCheck = null;
                     scrolledSinceLastCheck = 0;
 
-                    const double scroll_threshold = 100;
-
                     if (activeExtendedView.Value == null)
-                        SetExtendedView(scroll.Current > scroll_threshold ? lastView : null);
+                        SetExtendedView(scroll.Current > SCROLL_THRESHOLD ? lastView : null);
                     else if (scroll.Current < scaleContainer.DrawHeight)
-                        SetExtendedView(scroll.Current < scaleContainer.DrawHeight - scroll_threshold ? null : activeExtendedView.Value);
+                        SetExtendedView(scroll.Current < scaleContainer.DrawHeight - SCROLL_THRESHOLD ? null : activeExtendedView.Value);
                 }
             };
 
@@ -349,6 +353,26 @@ namespace osu.Game.Screens.RankingV2
 
             samplePlaybackDisabled.Value = true;
             return base.OnExiting(e);
+        }
+
+        public bool OnPressed(KeyBindingPressEvent<GlobalAction> e)
+        {
+            if (e.Repeat)
+                return false;
+
+            // match stable space to scroll
+            // OnKeyDown doesn't work in this case cause of ScreenFooter's InputReceptor causing the footers rightmost control to to handle the space
+            if (e.Action == GlobalAction.Select && e.CurrentState.Keyboard.Keys.Any(k => k == Key.Space))
+            {
+                scroll.ScrollTo(extendedView);
+                return true;
+            }
+
+            return false;
+        }
+
+        public void OnReleased(KeyBindingReleaseEvent<GlobalAction> e)
+        {
         }
 
         #region Operations

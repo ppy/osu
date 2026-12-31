@@ -9,6 +9,7 @@ using osu.Framework.Testing;
 using osu.Framework.Utils;
 using osu.Game.Beatmaps;
 using osu.Game.Database;
+using osu.Game.Graphics.Containers;
 using osu.Game.Graphics.UserInterface;
 using osu.Game.Localisation;
 using osu.Game.Overlays.SkinEditor;
@@ -20,6 +21,7 @@ using osu.Game.Screens.RankingV2.Legacy;
 using osu.Game.Skinning;
 using osu.Game.Tests.Resources;
 using osu.Game.Tests.Visual.Ranking;
+using osuTK.Input;
 using Realms;
 
 namespace osu.Game.Tests.Visual.RankingV2
@@ -135,6 +137,33 @@ namespace osu.Game.Tests.Visual.RankingV2
 
             AddStep("scroll back up", () => soloResults.SetExtendedView(null));
             AddAssert("legacy watch replay button visible", () => soloResults.ChildrenOfType<LegacyRankingWatchReplayButton>().Single().Alpha, () => Is.EqualTo(1));
+        }
+
+        [Test]
+        public void TestSpaceToScroll()
+        {
+            SoloResultsScreenV2 soloResults = null!;
+
+            AddStep("set legacy skin", () => skins.CurrentSkinInfo.Value = skins.DefaultClassicSkin.SkinInfo);
+            AddStep("create screen", () =>
+            {
+                var score = createTestScore();
+                LoadScreen(soloResults = new SoloResultsScreenV2(score)
+                {
+                    CanRetry = true,
+                    AllowWatchingReplay = true,
+                    IsLocalPlay = true,
+                });
+            });
+            AddUntilStep("legacy watch replay button visible", () => soloResults.ChildrenOfType<LegacyRankingWatchReplayButton>().SingleOrDefault()?.Alpha, () => Is.EqualTo(1));
+
+            AddStep("press space", () => InputManager.PressKey(Key.Space));
+            AddUntilStep("wait for scroll", () => soloResults.ChildrenOfType<UserTrackingScrollContainer>().Any());
+            AddAssert("scrolled to more statistics", () =>
+            {
+                var scroll = soloResults.ChildrenOfType<UserTrackingScrollContainer>().First();
+                return scroll.Current > SoloResultsScreenV2.SCROLL_THRESHOLD;
+            });
         }
 
         private IScoreInfo createTestScore()
