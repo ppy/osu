@@ -176,7 +176,7 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
                         new Container
                         {
                             RelativeSizeAxes = Axes.Both,
-                            Padding = new MarginPadding(30),
+                            Padding = new MarginPadding(30) { Top = 0 },
                             Children = new[]
                             {
                                 roomContent = new GridContainer
