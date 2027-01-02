@@ -48,8 +48,11 @@ namespace osu.Game.Rulesets.Taiko.Mods
             {
                 case DrawableDrumRollTick:
                 case DrawableHit:
-                    double preempt = drawableRuleset.TimeRange.Value / drawableRuleset.ControlPointAt(hitObject.HitObject.StartTime).Multiplier;
-                    double start = hitObject.HitObject.StartTime - preempt * fade_out_start_time;
+                    double startTime = hitObject.HitObject.StartTime;
+                    var scrollingInfo = drawableRuleset.ScrollingInfo;
+
+                    double preempt = startTime - scrollingInfo.Algorithm.Value.GetDisplayStartTime(startTime, 0, scrollingInfo.TimeRange.Value, 1);
+                    double start = startTime - preempt * fade_out_start_time;
                     double duration = preempt * fade_out_duration;
 
                     using (hitObject.BeginAbsoluteSequence(start))
