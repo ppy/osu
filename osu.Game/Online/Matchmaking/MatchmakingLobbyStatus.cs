@@ -46,5 +46,11 @@ namespace osu.Game.Online.Matchmaking
         /// </summary>
         [Key(5)]
         public int? UserRank { get; set; }
+
+        /// <summary>
+        /// The number of currently active matches for this pool.
+        /// </summary>
+        [Key(6)]
+        public int OngoingMatches { get; set; }
     }
 }
