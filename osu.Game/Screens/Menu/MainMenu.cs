@@ -232,6 +232,9 @@ namespace osu.Game.Screens.Menu
 
             Buttons.StateChanged += _ => updateState();
 
+            DateTimeOffset newYear = new DateTimeOffset(new DateTime(DateTime.Now.Year + 1, 1, 1, 0, 0, 0, DateTimeKind.Local));
+            LoadComponentAsync(new MainMenuCountdownLighting(newYear), AddInternal);
+
             festiveTheming.BindValueChanged(theming => Scheduler.AddOnce(() =>
             {
                 updateState();
