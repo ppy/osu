@@ -29,8 +29,8 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
 
             double deltaDifferenceEpsilon = ((OsuDifficultyHitObject)current).HitWindowGreat * 0.3;
 
-            var island = new Island(int.MaxValue);
-            var previousIsland = new Island(int.MaxValue);
+            var island = new Island(double.MaxValue);
+            var previousIsland = new Island(double.MaxValue);
 
             var islands = new List<Island>();
 
@@ -71,8 +71,8 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
                 double deltaDifference = Math.Abs(prevDelta - currDelta);
 
                 // Make sure to always have the current island initialised - if we don't do it here it will only initialise on the next rhythm change
-                if (island.Delta == int.MaxValue)
-                    island = new Island((int)currDelta);
+                if (island.Delta == double.MaxValue)
+                    island = new Island(currDelta);
 
                 // calculate how much current delta difference deserves a rhythm bonus
                 // this function is meant to reduce rhythm bonus for deltas that are multiples of each other (i.e 100 and 200)
@@ -105,7 +105,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
                 if (deltaDifference < deltaDifferenceEpsilon)
                 {
                     // island is still progressing
-                    island.AddDelta((int)currDelta);
+                    island.AddDelta(currDelta);
                 }
 
                 if (firstDeltaSwitch)
@@ -172,7 +172,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
                             firstDeltaSwitch = false; // if we're speeding up, this stays true and we keep counting island size.
 
                         previousIsland = island;
-                        island = new Island((int)currDelta);
+                        island = new Island(currDelta);
                     }
                 }
                 else if (prevDelta > currDelta + deltaDifferenceEpsilon) // we're speeding up
@@ -191,7 +191,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
 
                     startDifficulty = effectiveDifficulty;
 
-                    island = new Island((int)currDelta);
+                    island = new Island(currDelta);
                 }
 
                 prevPrevObj = prevObj;
@@ -226,7 +226,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
             /// <summary>
             /// Delta time of every object in this island
             /// </summary>
-            public int Delta { get; private set; }
+            public double Delta { get; private set; }
 
             /// <summary>
             /// How long the island is
@@ -238,17 +238,17 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
             /// </summary>
             public int Occurrences { get; set; } = 1;
 
-            public Island(int delta)
+            public Island(double delta)
             {
-                Delta = Math.Max(delta, OsuDifficultyHitObject.MIN_DELTA_TIME);
+                Delta = delta;
             }
 
-            public void AddDelta(int delta)
+            public void AddDelta(double delta)
             {
-                if (Delta == int.MaxValue)
-                    Delta = Math.Max(delta, OsuDifficultyHitObject.MIN_DELTA_TIME);
-
-                DeltaCount++;
+                if (Delta == double.MaxValue)
+                    Delta = delta;
+                else
+                    DeltaCount++;
             }
 
             public bool IsSimilarPolarity(Island other, double epsilon)
