@@ -36,7 +36,7 @@ namespace osu.Game.Overlays.Settings
                     filterTerms.AddRange(getFilterTerms(child));
             }
 
-            if (drawable is IFilterable filterable)
+            if (drawable is IHasFilterTerms filterable)
                 filterTerms.AddRange(filterable.FilterTerms);
 
             return filterTerms;
