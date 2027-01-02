@@ -71,7 +71,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
                 double deltaDifference = Math.Abs(prevDelta - currDelta);
 
                 // Make sure to always have the current island initialised - if we don't do it here it will only initialise on the next rhythm change
-                if (island.Delta == int.MaxValue)
+                if (island.Delta == double.MaxValue)
                     island = new Island(currDelta);
 
                 // calculate how much current delta difference deserves a rhythm bonus
