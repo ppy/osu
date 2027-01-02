@@ -196,7 +196,7 @@ namespace osu.Game.Skinning.Components
 
                 case ScoreAttribute.PP:
                     double? pp = performanceBreakdown?.Value?.Performance.Total ?? score.Value.PP;
-                    return pp != null ? LocalisableString.Interpolate($@"{(int)Math.Round(pp.Value, MidpointRounding.AwayFromZero)}pp") : "-";
+                    return pp != null ? LocalisableString.Interpolate($@"{(int)Math.Round(pp.Value, MidpointRounding.AwayFromZero)}") : "-";
 
                 case ScoreAttribute.Rank:
                     return score.Value.Rank.ToLocalisableString();
@@ -207,7 +207,7 @@ namespace osu.Game.Skinning.Components
 
                 case ScoreAttribute.MaxPP:
                     double? maxPP = performanceBreakdown?.Value?.PerfectPerformance.Total;
-                    return maxPP != null ? LocalisableString.Interpolate($@"{(int)Math.Round(maxPP.Value, MidpointRounding.AwayFromZero)}pp") : "-";
+                    return maxPP != null ? LocalisableString.Interpolate($@"{(int)Math.Round(maxPP.Value, MidpointRounding.AwayFromZero)}") : "-";
 
                 default:
                     return string.Empty;
