@@ -392,6 +392,23 @@ namespace osu.Game.Skinning
                             {
                                 return new DefaultSkinComponentsContainer(container =>
                                 {
+                                    var score = container.OfType<LegacyScoreCounter>().FirstOrDefault();
+                                    var accuracy = container.OfType<GameplayAccuracyCounter>().FirstOrDefault();
+                                    var songProgress = container.OfType<LegacySongProgress>().FirstOrDefault();
+
+                                    if (score != null && accuracy != null)
+                                    {
+                                        accuracy.Y = container.ToLocalSpace(score.ScreenSpaceDrawQuad.BottomRight).Y;
+                                    }
+
+                                    if (songProgress != null && accuracy != null)
+                                    {
+                                        songProgress.Anchor = Anchor.TopRight;
+                                        songProgress.Origin = Anchor.CentreRight;
+                                        songProgress.X = -accuracy.ScreenSpaceDeltaToParentSpace(accuracy.ScreenSpaceDrawQuad.Size).X - 18;
+                                        songProgress.Y = container.ToLocalSpace(accuracy.ScreenSpaceDrawQuad.TopLeft).Y + (accuracy.ScreenSpaceDeltaToParentSpace(accuracy.ScreenSpaceDrawQuad.Size).Y / 2);
+                                    }
+
                                     var combo = container.OfType<LegacyDefaultComboCounter>().FirstOrDefault();
                                     var spectatorList = container.OfType<SpectatorList>().FirstOrDefault();
                                     var leaderboard = container.OfType<DrawableGameplayLeaderboard>().FirstOrDefault();
@@ -436,35 +453,7 @@ namespace osu.Game.Skinning
                                     new SpectatorList(),
                                     new DrawableGameplayLeaderboard(),
                                     new LegacyBarHitErrorMeter(),
-                                };
-                            }
 
-                            return new DefaultSkinComponentsContainer(container =>
-                            {
-                                var score = container.OfType<LegacyScoreCounter>().FirstOrDefault();
-                                var accuracy = container.OfType<GameplayAccuracyCounter>().FirstOrDefault();
-
-                                if (score != null && accuracy != null)
-                                {
-                                    accuracy.Y = container.ToLocalSpace(score.ScreenSpaceDrawQuad.BottomRight).Y;
-                                }
-
-                                var songProgress = container.OfType<LegacySongProgress>().FirstOrDefault();
-
-                                if (songProgress != null && accuracy != null)
-                                {
-                                    songProgress.Anchor = Anchor.TopRight;
-                                    songProgress.Origin = Anchor.CentreRight;
-                                    songProgress.X = -accuracy.ScreenSpaceDeltaToParentSpace(accuracy.ScreenSpaceDrawQuad.Size).X - 18;
-                                    songProgress.Y = container.ToLocalSpace(accuracy.ScreenSpaceDrawQuad.TopLeft).Y + (accuracy.ScreenSpaceDeltaToParentSpace(accuracy.ScreenSpaceDrawQuad.Size).Y / 2);
-                                }
-
-                                foreach (var d in container.OfType<ISerialisableDrawable>())
-                                    d.UsesFixedAnchor = true;
-                            })
-                            {
-                                Children = new Drawable[]
-                                {
                                     new LegacyScoreCounter(),
                                     new LegacyAccuracyCounter(),
                                     new LegacySongProgress(),
@@ -472,8 +461,12 @@ namespace osu.Game.Skinning
                                     // to match stable, health bars are in front of everything else
                                     // for the sake of hacky full screen area health bars
                                     new LegacyHealthDisplay(),
-                                }
-                            };
+                                };
+                            }
+
+                            return new DefaultSkinComponentsContainer(container =>
+                            {
+                            });
 
                         case GlobalSkinnableContainers.Results:
                             return new DefaultSkinComponentsContainer(container =>
