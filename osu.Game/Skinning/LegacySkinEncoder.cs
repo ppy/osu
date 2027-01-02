@@ -47,7 +47,11 @@ namespace osu.Game.Skinning
             writeGenericValue(textWriter, skin.Configuration.ConfigDictionary, @"AllowSliderBallTint");
             writeGenericValue(textWriter, skin.Configuration.ConfigDictionary, @"AnimationFramerate");
             writeGenericValue(textWriter, skin.Configuration.ConfigDictionary, @"CursorTrailRotate");
+
+            // note that when this is implemented, it should work across all rulesets
+            // (unlike stable where it was only implemented for osu! ruleset for no good reason).
             writeGenericValue(textWriter, skin.Configuration.ConfigDictionary, @"CustomComboBurstSounds");
+
             writeGenericValue(textWriter, skin.Configuration.ConfigDictionary, @"ComboBurstRandom");
             writeGenericValue(textWriter, skin.Configuration.ConfigDictionary, @"SliderStyle");
             writeValue(textWriter, @"Version", skin.Configuration.IsLatestVersion ? @"latest" : skin.Configuration.LegacyVersion?.ToString(CultureInfo.InvariantCulture));
