@@ -24,7 +24,6 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
 
         private double currentBurstStrain;
         private double currentStaminaStrain;
-        private double currentRhythm;
 
         private double harmonicWeightSum;
 
@@ -49,15 +48,15 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Skills
             double staminaDifficulty = adjustDifficulty(StaminaEvaluator.EvaluateDifficultyOf(current));
             double rhythmDifficulty = RhythmEvaluator.EvaluateDifficultyOf(current);
 
-            currentRhythm = rhythmDifficulty;
+            double deltaTime = ((OsuDifficultyHitObject)current).AdjustedDeltaTime;
 
-            currentBurstStrain *= strainDecayBurst(((OsuDifficultyHitObject)current).AdjustedDeltaTime);
+            currentBurstStrain *= strainDecayBurst(deltaTime);
             currentBurstStrain += burstDifficulty * burst_multiplier;
 
-            currentStaminaStrain *= strainDecayStamina(((OsuDifficultyHitObject)current).AdjustedDeltaTime);
+            currentStaminaStrain *= strainDecayStamina(deltaTime);
             currentStaminaStrain += staminaDifficulty * stamina_multiplier;
 
-            double totalValue = (currentBurstStrain * currentRhythm +
+            double totalValue = (currentBurstStrain * rhythmDifficulty +
                                  currentStaminaStrain) * total_multiplier;
 
             if (current.BaseObject is Slider)
