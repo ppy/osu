@@ -7,9 +7,9 @@ using System.Linq;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
 using osu.Framework.Graphics;
-using osu.Framework.Graphics.Containers;
 using osu.Framework.Localisation;
 using osu.Framework.Screens;
+using osu.Game.Graphics.UserInterface;
 using osu.Game.Localisation;
 using osu.Game.Online.API;
 using osu.Game.Online.Rooms;
@@ -34,7 +34,7 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
         [Resolved]
         private IOverlayManager? overlayManager { get; set; }
 
-        private readonly AddToPlaylistFooterButton addToPlaylistFooterButton;
+        private AddToPlaylistFooterButton addToPlaylistFooterButton = null!;
 
         private readonly Room room;
         private ModSelectOverlay modSelect = null!;
@@ -51,18 +51,7 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
             Padding = new MarginPadding { Horizontal = HORIZONTAL_OVERFLOW_PADDING };
             TopPadding = Header.HEIGHT - 10;
 
-            addToPlaylistFooterButton = new AddToPlaylistFooterButton
-            {
-                Anchor = Anchor.BottomRight,
-                Origin = Anchor.BottomRight,
-                Margin = new MarginPadding
-                {
-                    Bottom = OsuGame.SCREEN_EDGE_MARGIN,
-                    Right = OsuGame.SCREEN_EDGE_MARGIN * 2
-                },
-                Alpha = 0,
-                Action = AddNewItem
-            };
+            FooterContent.Value = ScreenFooterContent.Argon(CreateFooterButtons, createRightFooterButtons);
         }
 
         [BackgroundDependencyLoader]
@@ -92,29 +81,16 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
 
             modSelectOverlayRegistration = overlayManager?.RegisterBlockingOverlay(freeModSelect);
 
-            modSelect.State.BindValueChanged(onModSelectStateChanged, true);
-            freeModSelect.State.BindValueChanged(onModSelectStateChanged, true);
-
             Mods.BindValueChanged(onGlobalModsChanged);
             Ruleset.BindValueChanged(onRulesetChanged);
             Freestyle.BindValueChanged(onFreestyleChanged);
 
             updateValidMods();
-
-            Footer?.Add(addToPlaylistFooterButton);
         }
 
         public void AddNewItem()
         {
             room.Playlist = room.Playlist.Append(createItem()).ToArray();
-        }
-
-        private void onModSelectStateChanged(ValueChangedEvent<Visibility> state)
-        {
-            if (state.NewValue == Visibility.Visible)
-                addToPlaylistFooterButton.Disappear();
-            else
-                addToPlaylistFooterButton.Appear();
         }
 
         private void onGlobalModsChanged(ValueChangedEvent<IReadOnlyList<Mod>> mods)
@@ -172,33 +148,11 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
             addToPlaylistFooterButton.TriggerClick();
         }
 
-        public override void OnEntering(ScreenTransitionEvent e)
-        {
-            base.OnEntering(e);
-
-            addToPlaylistFooterButton.Appear();
-        }
-
-        public override void OnResuming(ScreenTransitionEvent e)
-        {
-            base.OnResuming(e);
-
-            addToPlaylistFooterButton.Appear();
-        }
-
-        public override void OnSuspending(ScreenTransitionEvent e)
-        {
-            base.OnSuspending(e);
-
-            addToPlaylistFooterButton.Disappear();
-        }
-
         public override bool OnExiting(ScreenExitEvent e)
         {
             if (base.OnExiting(e))
                 return true;
 
-            addToPlaylistFooterButton.Disappear().Expire();
             freeModSelect.Hide();
             return false;
         }
@@ -224,6 +178,14 @@ namespace osu.Game.Screens.OnlinePlay.Playlists
 
             return buttons;
         }
+
+        private IReadOnlyList<ShearedButton> createRightFooterButtons() =>
+        [
+            addToPlaylistFooterButton = new AddToPlaylistFooterButton
+            {
+                Action = AddNewItem
+            }
+        ];
 
         protected override ModSelectOverlay CreateModSelectOverlay() => modSelect = new UserModSelectOverlay(OverlayColourScheme.Plum)
         {
