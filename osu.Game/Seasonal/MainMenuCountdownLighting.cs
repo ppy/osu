@@ -82,6 +82,8 @@ namespace osu.Game.Seasonal
 
                 InternalChildren = new Drawable[]
                 {
+                    // TODO: Next time we set this up, these should not be skinnable.
+                    // User skins can make things sound wrong or silent.
                     tickSound = new PausableSkinnableSound(new SampleInfo("Gameplay/catch-banana")),
                     bonusSound = new PausableSkinnableSound(new SampleInfo("Gameplay/spinnerbonus")),
                     finalSound = new PausableSkinnableSound(new SampleInfo("UI/bss-complete")),
