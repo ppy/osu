@@ -133,8 +133,7 @@ namespace osu.Game.Overlays.Profile
 
             if (data?.Length > 1)
             {
-                graph.DefaultValueCount = data.Length;
-                graph.Values = data.Select(pair => GetDataPointHeight(pair.Value)).ToArray();
+                graph.Points = data.Select(p => new KeyValuePair<float, float>(GetDataPointX(p.Key), GetDataPointY(p.Value))).ToArray();
                 ShowGraph();
 
                 if (IsHovered)
@@ -146,10 +145,18 @@ namespace osu.Game.Overlays.Profile
         }
 
         /// <summary>
-        /// Function used to convert <see cref="Data"/> point to it's Y-axis position on the graph.
+        /// Function used to convert the X value of a <see cref="Data"/> point to its actual
+        /// X-axis position on the graph.
         /// </summary>
         /// <param name="value">Value to convert.</param>
-        protected abstract float GetDataPointHeight(TValue value);
+        protected abstract float GetDataPointX(TKey value);
+
+        /// <summary>
+        /// Function used to convert the Y value of a <see cref="Data"/> point to its actual
+        /// Y-axis position on the graph.
+        /// </summary>
+        /// <param name="value">Value to convert.</param>
+        protected abstract float GetDataPointY(TValue value);
 
         protected virtual void ShowGraph()
         {
@@ -241,12 +248,46 @@ namespace osu.Game.Overlays.Profile
 
             public void HideBar() => bar.FadeOut(FADE_DURATION);
 
-            private int calculateIndex(float mouseXPosition) => (int)Math.Clamp(MathF.Round(mouseXPosition / DrawWidth * (DefaultValueCount - 1)), 0, DefaultValueCount - 1);
+            private int calculateIndex(float mouseXPosition)
+            {
+                // Adapted from https://github.com/ppy/osu-web/blob/1fc73b8e857e1dba69c10fbf2648960165dd474d/resources/js/charts/line-chart.ts#L269.
+
+                if (Points == null || Points.Length < 2)
+                    return 0;
+
+                // Convert mouse X position inside drawable to points array index, so it can be
+                // binary searched. This is effectively the inverse of `GetXPosition`.
+                float positionRelative = mouseXPosition / DrawWidth;
+                float position = Points[0].Key + positionRelative * (Points[^1].Key - Points[0].Key);
+
+                int search = Points.BinarySearch(new KeyValuePair<float, float>(position, 0), new PointComparer());
+
+                if (search >= 0)
+                    return search;
+
+                int index = Math.Clamp(~search, 1, Points.Length - 1);
+
+                if (position - Points[index - 1].Key <= Points[index].Key - position)
+                    return index - 1;
+
+                return index;
+            }
 
             private Vector2 calculateBallPosition(int index)
             {
-                float y = GetYPosition(Values.ElementAt(index));
-                return new Vector2(index / (float)(DefaultValueCount - 1), y);
+                if (Points == null)
+                    return Vector2.Zero;
+
+                float x = GetXPosition(Points[index].Key);
+                float y = GetYPosition(Points[index].Value);
+                return new Vector2(x, y);
+            }
+
+            // This is clunky, but there seems to be no other way to tell the builtin
+            // binary search implementation to compare by a specific property.
+            private class PointComparer : IComparer<KeyValuePair<float, float>>
+            {
+                public int Compare(KeyValuePair<float, float> x, KeyValuePair<float, float> y) => x.Key.CompareTo(y.Key);
             }
         }
 

@@ -162,7 +162,7 @@ namespace osu.Game.Tests.Visual.Online
                 RankHistory = new APIRankHistory
                 {
                     Mode = @"osu",
-                    Data = Enumerable.Range(2345, 45).Concat(Enumerable.Range(2109, 40)).ToArray()
+                    Data = Enumerable.Range(2345, 45).Concat(Enumerable.Range(2109, 45)).ToArray()
                 },
                 GradesCount = new UserStatistics.Grades
                 {

@@ -258,7 +258,7 @@ namespace osu.Game.Tests.Visual.Gameplay
                 long maxScore = legend.Where(entry => entry.Visible.Value).Max(entry => entry.FinalScore);
 
                 foreach (var graph in graphs)
-                    graph.Height = graph.Values.Max() / maxScore;
+                    graph.Height = graph.Points!.Max(p => p.Value) / maxScore;
             }
             else
             {
@@ -286,7 +286,7 @@ namespace osu.Game.Tests.Visual.Gameplay
         {
             int maxCombo = sliderMaxCombo.Current.Value;
 
-            List<float> results = new List<float>();
+            List<KeyValuePair<float, float>> results = new List<KeyValuePair<float, float>>();
 
             for (int i = 0; i < maxCombo; i++)
             {
@@ -297,7 +297,7 @@ namespace osu.Game.Tests.Visual.Gameplay
                 else
                     algorithmInfo.Algorithm.ApplyHit();
 
-                results.Add(algorithmInfo.Algorithm.TotalScore);
+                results.Add(new KeyValuePair<float, float>(i, algorithmInfo.Algorithm.TotalScore));
             }
 
             LineGraph graph;
@@ -308,7 +308,7 @@ namespace osu.Game.Tests.Visual.Gameplay
                 Origin = Anchor.BottomLeft,
                 RelativeSizeAxes = Axes.Both,
                 LineColour = algorithmInfo.Colour,
-                Values = results
+                Points = results.ToArray(),
             });
 
             legend.Add(new LegendEntry(algorithmInfo, graph)
@@ -570,8 +570,8 @@ namespace osu.Game.Tests.Visual.Gameplay
                     {
                         if (graph.Alpha == 0) continue;
 
-                        float valueAtHover = graph.Values.ElementAt(relevantCombo);
-                        float ofTotal = valueAtHover / graph.Values.Last();
+                        float valueAtHover = graph.Points![relevantCombo].Value;
+                        float ofTotal = valueAtHover / graph.Points![^1].Value;
 
                         textFlow.AddParagraph($"{graph.Name}: {valueAtHover:#,0} ({ofTotal * 100:N0}% of final)\n", st => st.Colour = graph.LineColour);
                     }

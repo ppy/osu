@@ -1,9 +1,6 @@
 ﻿// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
-#nullable disable
-
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using osuTK;
@@ -32,32 +29,28 @@ namespace osu.Game.Graphics.UserInterface
 
         private const double transform_duration = 1500;
 
-        /// <summary>
-        /// Hold an empty area if values are less.
-        /// </summary>
-        public int DefaultValueCount;
-
         private readonly Container<Path> maskingContainer;
         private readonly Path path;
 
-        private float[] values;
+        private KeyValuePair<float, float>[]? values;
 
         /// <summary>
-        /// A list of floats decides position of each line node.
+        /// Array of key-value pairs corresponding to the X and Y coordinates
+        /// of the points of the graph.
         /// </summary>
-        public IEnumerable<float> Values
+        public KeyValuePair<float, float>[]? Points
         {
             get => values;
             set
             {
-                values = value.ToArray();
+                values = value;
 
-                float max = values.Max(), min = values.Min();
+                float? max = values?.Max(p => p.Value), min = values?.Min(p => p.Value);
                 if (MaxValue > max) max = MaxValue.Value;
                 if (MinValue < min) min = MinValue.Value;
 
-                ActualMaxValue = max;
-                ActualMinValue = min;
+                ActualMaxValue = max ?? float.NaN;
+                ActualMinValue = min ?? float.NaN;
 
                 pathCached.Invalidate();
 
@@ -105,18 +98,25 @@ namespace osu.Game.Graphics.UserInterface
         private void applyPath()
         {
             path.ClearVertices();
-            if (values == null) return;
+            if (Points == null) return;
 
-            int count = Math.Max(values.Length, DefaultValueCount);
-
-            for (int i = 0; i < values.Length; i++)
+            for (int i = 0; i < Points.Length; i++)
             {
                 // Make sure that we are accounting for path width when calculating vertex positions
                 // We need to apply 2x the path radius to account for it because the full diameter of the line accounts into height
-                float x = (i + count - values.Length) / (float)(count - 1) * (DrawWidth - 2 * path.PathRadius);
-                float y = GetYPosition(values[i]) * (DrawHeight - 2 * path.PathRadius);
+                float x = GetXPosition(Points[i].Key) * (DrawWidth - 2 * path.PathRadius);
+                float y = GetYPosition(Points[i].Value) * (DrawHeight - 2 * path.PathRadius);
                 path.AddVertex(new Vector2(x, y));
             }
+        }
+
+        protected float GetXPosition(float value)
+        {
+            if (Points == null || Points.Length < 2)
+                return 0;
+
+            // This assumes the points are ordered ascending by the key.
+            return (value - Points[0].Key) / (Points[^1].Key - Points[0].Key);
         }
 
         protected float GetYPosition(float value)

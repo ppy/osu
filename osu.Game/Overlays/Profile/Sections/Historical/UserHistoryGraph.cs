@@ -24,7 +24,9 @@ namespace osu.Game.Overlays.Profile.Sections.Historical
             this.tooltipCounterName = tooltipCounterName;
         }
 
-        protected override float GetDataPointHeight(long playCount) => playCount;
+        protected override float GetDataPointX(DateTime dateTime) => dateTime.Ticks;
+
+        protected override float GetDataPointY(long playCount) => playCount;
 
         protected override UserGraphTooltipContent GetTooltipContent(DateTime date, long playCount) =>
             new UserGraphTooltipContent
